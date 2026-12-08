@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, tag } from '../components/ui'
 import { cardsForDeck, deckById } from '../data/sample'
+import CardList from '../components/CardList'
 
 const stats = [
   { label: 'Known', value: '[ # ]' },
@@ -66,31 +67,14 @@ export default function DeckDetail() {
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-300">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-600">
-              <tr>
-                <th className="w-8 px-3.5 py-3"><input type="checkbox" aria-label="Select all" /></th>
-                <th className="px-3.5 py-3">Front</th>
-                <th className="px-3.5 py-3">Back</th>
-                <th className="px-3.5 py-3">Type</th>
-                <th className="px-3.5 py-3">Tags</th>
-                <th className="px-3.5 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cardsForDeck(deck.id).map((c) => (
-                <tr key={c.front} className="border-t border-neutral-200 align-top">
-                  <td className="px-3.5 py-3"><input type="checkbox" aria-label={`Select ${c.front}`} /></td>
-                  <td className="px-3.5 py-3">{c.front}</td>
-                  <td className="px-3.5 py-3 text-neutral-700">{c.back}</td>
-                  <td className="px-3.5 py-3 text-neutral-600">{c.type}</td>
-                  <td className="px-3.5 py-3 text-neutral-600">{c.tags}</td>
-                  <td className="px-3.5 py-3 text-neutral-600">{c.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="border border-neutral-300 bg-white">
+          <CardList
+            cards={cardsForDeck(deck.id)}
+            groupBy="section"
+            meta={['type', 'status']}
+            inset="px-4"
+            leading={(c) => <input type="checkbox" aria-label={`Select ${c.front}`} className="size-4" />}
+          />
         </div>
       </section>
     </div>

@@ -4,6 +4,7 @@ import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import Modal from '../components/Modal'
+import CardList from '../components/CardList'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import { useStarred } from '../study/starred'
@@ -252,17 +253,10 @@ function StudySession({ deck }: { deck: Deck }) {
       </main>
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
-        <ul className="max-h-80 overflow-y-auto">
-          {missedIds(state).map((id) => {
-            const c = cardById.get(id)!
-            return (
-              <li key={id} className="flex flex-col gap-0.5 border-b border-neutral-200 px-5 py-2.5 text-sm last:border-b-0">
-                <span className="font-medium">{c.front}</span>
-                <span className="text-neutral-600">{c.back}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="max-h-80 overflow-y-auto">
+          {/* Grouped by deck when a custom session mixed decks. */}
+          <CardList cards={missedIds(state).map((id) => cardById.get(id)!)} groupBy="deck" />
+        </div>
         <footer className="flex justify-end border-t border-neutral-300 bg-neutral-50 px-5 py-3">
           <button
             type="button"
