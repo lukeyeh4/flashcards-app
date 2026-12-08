@@ -3,17 +3,34 @@ import { useNavigate } from 'react-router-dom'
 import { keycapClass, keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import Select, { type SelectOption } from './Select'
-import { addDeck, folderPath, folders } from '../data/sample'
+import { addDeck, addFolder, folderPath, folders } from '../data/sample'
 
-// "+ New deck": name + folder, then open the new (empty) deck. Wireframe: decks last until reload.
+// "+ New deck" / "New folder": a name and where it goes, then open it. Wireframe: lasts until reload.
 
 const TOP = 'top'
 
-export default function NewDeckDialog({ open, onClose, folderId }: { open: boolean; onClose: () => void; folderId?: string }) {
+const copy = {
+  deck: { title: 'New deck', where: 'Folder', example: 'e.g. Progressive Era', create: 'Create deck' },
+  folder: { title: 'New folder', where: 'Inside', example: 'e.g. Period 7 · 1890–1945', create: 'Create folder' },
+}
+
+export default function NewItemDialog({
+  kind,
+  open,
+  onClose,
+  folderId,
+}: {
+  kind: 'deck' | 'folder'
+  open: boolean
+  onClose: () => void
+  /** Where it goes by default: the folder being viewed. */
+  folderId?: string
+}) {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [folder, setFolder] = useState(folderId ?? TOP)
+  const text = copy[kind]
 
   // Fresh form each time it opens. This effect runs after Modal's showModal (child effects run first), so focus sticks.
   useEffect(() => {
@@ -33,13 +50,14 @@ export default function NewDeckDialog({ open, onClose, folderId }: { open: boole
   function create(e: FormEvent) {
     e.preventDefault()
     if (!trimmed) return
-    const deck = addDeck(trimmed, folder === TOP ? undefined : folder)
+    const parent = folder === TOP ? undefined : folder
+    const path = kind === 'deck' ? `/decks/${addDeck(trimmed, parent).id}` : `/decks/folder/${addFolder(trimmed, parent).id}`
     onClose()
-    navigate(`/decks/${deck.id}`)
+    navigate(path)
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="New deck" width="max-w-md">
+    <Modal open={open} onClose={onClose} title={text.title} width="max-w-md">
       <form onSubmit={create}>
         <div className="flex flex-col gap-4 px-5 py-4">
           <label className="flex flex-col gap-1.5 text-sm">
@@ -48,18 +66,18 @@ export default function NewDeckDialog({ open, onClose, folderId }: { open: boole
               ref={inputRef}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Progressive Era"
+              placeholder={text.example}
               className="h-11 border border-neutral-300 px-3 text-base outline-none focus:border-neutral-500"
             />
           </label>
-          <Select label="Folder" value={folder} options={options} onChange={setFolder} />
+          <Select label={text.where} value={folder} options={options} onChange={setFolder} />
         </div>
         <footer className="flex items-center justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
           <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>
             Cancel
           </button>
           <button type="submit" disabled={!trimmed} className={`h-8 ${keycapPrimaryClass}`}>
-            Create deck
+            {text.create}
           </button>
         </footer>
       </form>

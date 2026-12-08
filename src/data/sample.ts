@@ -80,13 +80,26 @@ export function deckById(id: string | undefined): Deck {
  * Wireframe: add an empty deck for this session (not saved; gone after a reload).
  * The id is a slug of the name, made unique.
  */
-export function addDeck(name: string, folderId?: string): Deck {
-  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deck'
+/** A url-safe id from a name, not already `taken`. */
+function uniqueSlug(name: string, fallback: string, taken: (id: string) => boolean): string {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback
   let id = base
-  for (let i = 2; decks.some((d) => d.id === id) || id === 'folder'; i++) id = `${base}-${i}`
+  for (let i = 2; taken(id); i++) id = `${base}-${i}`
+  return id
+}
+
+export function addDeck(name: string, folderId?: string): Deck {
+  const id = uniqueSlug(name, 'deck', (x) => x === 'folder' || decks.some((d) => d.id === x))
   const deck: Deck = { id, name, cardCount: 0, lastStudied: 'never', tag: '', folderId }
   decks.push(deck)
   return deck
+}
+
+/** Wireframe: add an empty folder for this session (not saved). */
+export function addFolder(name: string, parentId?: string): Folder {
+  const folder: Folder = { id: uniqueSlug(name, 'folder', (x) => folders.some((f) => f.id === x)), name, parentId }
+  folders.push(folder)
+  return folder
 }
 
 export function folderById(id: string | undefined): Folder | undefined {

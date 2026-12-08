@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DeckGrid from '../components/DeckGrid'
 import { keycapPrimaryClass, keycapSurfaceClass } from '../components/Dropdown'
-import NewDeckDialog from '../components/NewDeckDialog'
+import NewItemDialog from '../components/NewItemDialog'
 import SearchField from '../components/SearchField'
 import { decksIn, decksUnder, folderById, folderPath, foldersIn, type Folder } from '../data/sample'
 
@@ -22,7 +22,13 @@ export default function Decks() {
 function DecksView({ folderId }: { folderId?: string }) {
   const folder = folderById(folderId)
   const [query, setQuery] = useState('')
+  /** The "new" dialog: its kind is kept while it fades out. */
+  const [newKind, setNewKind] = useState<'deck' | 'folder'>('deck')
   const [newOpen, setNewOpen] = useState(false)
+  const startNew = (kind: 'deck' | 'folder') => {
+    setNewKind(kind)
+    setNewOpen(true)
+  }
   const q = query.trim().toLowerCase()
 
   const shownFolders = q ? foldersUnder(folder?.id).filter((f) => f.name.toLowerCase().includes(q)) : foldersIn(folder?.id)
@@ -33,7 +39,7 @@ function DecksView({ folderId }: { folderId?: string }) {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end gap-2">
-        <div className="min-w-60 flex-1">
+        <div className="min-w-60 flex-1 basis-full sm:basis-0">
           {folder && (
             <nav aria-label="Breadcrumb" className="mb-2 text-sm text-neutral-600">
               <Link to="/decks" className="hover:text-neutral-900">Decks</Link> /
@@ -50,7 +56,10 @@ function DecksView({ folderId }: { folderId?: string }) {
         <button type="button" className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
           Import
         </button>
-        <button type="button" onClick={() => setNewOpen(true)} className={`h-11 px-5 ${keycapPrimaryClass}`}>
+        <button type="button" onClick={() => startNew('folder')} className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
+          New folder
+        </button>
+        <button type="button" onClick={() => startNew('deck')} className={`h-11 px-5 ${keycapPrimaryClass}`}>
           + New deck
         </button>
       </header>
@@ -58,7 +67,7 @@ function DecksView({ folderId }: { folderId?: string }) {
       <div className="flex flex-col gap-4">
         <SearchField label={folder ? `Search ${folder.name}` : 'Search decks'} value={query} onChange={setQuery} className="w-full sm:w-72" />
         {shownFolders.length + shownDecks.length === 0 ? (
-          <p className="text-sm text-neutral-600">{q ? `No decks or folders match “${query.trim()}”.` : 'This folder is empty.'}</p>
+          <p className="text-sm text-neutral-600">{q ? `No decks or folders match “${query.trim()}”.` : 'This folder is empty. Add a deck or a folder above.'}</p>
         ) : (
           <DeckGrid
             folders={shownFolders}
@@ -68,7 +77,7 @@ function DecksView({ folderId }: { folderId?: string }) {
         )}
       </div>
 
-      <NewDeckDialog open={newOpen} onClose={() => setNewOpen(false)} folderId={folder?.id} />
+      <NewItemDialog kind={newKind} open={newOpen} onClose={() => setNewOpen(false)} folderId={folder?.id} />
     </div>
   )
 }

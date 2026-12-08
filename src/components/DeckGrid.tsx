@@ -18,6 +18,8 @@ function progress(ds: Deck[]) {
 /** Square stacked bar: known dark, learning mid, new empty; counts underneath. */
 function Progress({ decks }: { decks: Deck[] }) {
   const p = progress(decks)
+  // Nothing to show until there are cards.
+  if (p.total === 0) return null
   const pct = (n: number) => `${(n / Math.max(1, p.total)) * 100}%`
   return (
     <span className="flex flex-col gap-1.5">
@@ -46,7 +48,7 @@ function FolderBox({ folder, context }: { folder: Folder; context?: string }) {
           <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{folder.name}</span>
         </span>
         <span className="text-sm text-neutral-600">
-          {all.length} {all.length === 1 ? 'deck' : 'decks'} · {cards} cards
+          {inside.length === 0 ? 'Empty' : `${all.length} ${all.length === 1 ? 'deck' : 'decks'} · ${cards} cards`}
         </span>
         <span className="mt-auto pt-2">
           <Progress decks={all} />
