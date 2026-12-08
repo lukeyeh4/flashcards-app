@@ -3,7 +3,7 @@ import { keycapClass, keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
-import { cardById, deckTree, missedLastSession } from '../data/sample'
+import { cardById, getDeckTree, missedLastSession } from '../data/sample'
 import { useStarred } from '../study/starred'
 import { shuffled } from '../study/session'
 import { useFlashcardSettings, type Front } from '../settings/flashcardSettings'
@@ -69,6 +69,7 @@ export default function CustomSessionDialog({
   onStart: (config: SessionConfig) => void
   deckId: string
 }) {
+  const [deckTree] = useState(getDeckTree)
   const startDeck = deckTree.find((n) => n.id === deckId)
   const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
   const [include, setInclude] = useState<Include>('all')

@@ -1,11 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ItemActionDialog, ItemMenu, type Action, type Item } from './ItemActions'
 import { keycapSurfaceClass } from './Dropdown'
 import { cardsForDeck, decksIn, decksUnder, foldersIn, type Deck, type Folder } from '../data/sample'
 
 // Decks as boxes (see DESIGN.md › Deck grid). Folders first, then decks; both square boxes.
 
 const quietKey = `${keycapSurfaceClass} inline-flex h-8 flex-none items-center active:translate-y-px active:border-b!`
-const box = 'flex flex-col border border-neutral-300 bg-white hover:border-neutral-400'
+const box = 'group/box relative flex flex-col border border-neutral-300 bg-white hover:border-neutral-400'
+/** Top-right corner slot for the box menu; names leave room for it. */
+const corner = 'absolute right-2 top-2'
 
 /** Known / learning / new counts over some decks. */
 function progress(ds: Deck[]) {
@@ -35,15 +39,17 @@ function Progress({ decks }: { decks: Deck[] }) {
 }
 
 /** A folder: offset "stack" edge, its counts, combined progress, and what's inside. */
-function FolderBox({ folder, context }: { folder: Folder; context?: string }) {
+type OnAction = (item: Item, action: Action) => void
+
+function FolderBox({ folder, context, onAction }: { folder: Folder; context?: string; onAction: OnAction }) {
   const all = decksUnder(folder.id)
   const inside = [...foldersIn(folder.id).map((f) => f.name), ...decksIn(folder.id).map((d) => d.name)]
   const cards = all.reduce((n, d) => n + d.cardCount, 0)
   return (
     <li className={`${box} shadow-[4px_4px_0_-1px_white,4px_4px_0_0_var(--color-neutral-300)]`}>
       <Link to={`/decks/folder/${folder.id}`} aria-label={`Folder ${folder.name}`} className="group flex flex-1 flex-col gap-3 p-4">
-        {context && <span className="text-xs text-neutral-600">{context}</span>}
-        <span className="flex items-start gap-2">
+        {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
+        <span className="flex items-start gap-2 pr-8">
           <FolderIcon />
           <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{folder.name}</span>
         </span>
@@ -62,18 +68,21 @@ function FolderBox({ folder, context }: { folder: Folder; context?: string }) {
           {inside.length > 3 && <li className="py-0.5 text-xs text-neutral-600">+{inside.length - 3} more</li>}
         </ul>
       )}
+      <div className={corner}>
+        <ItemMenu item={{ kind: 'folder', id: folder.id }} name={folder.name} onAction={(a) => onAction({ kind: 'folder', id: folder.id }, a)} />
+      </div>
     </li>
   )
 }
 
-function DeckBox({ deck, context }: { deck: Deck; context?: string }) {
+function DeckBox({ deck, context, onAction }: { deck: Deck; context?: string; onAction: OnAction }) {
   return (
     <li className={box}>
       <Link to={`/decks/${deck.id}`} className="group flex flex-1 flex-col gap-3 p-4">
-        {context && <span className="text-xs text-neutral-600">{context}</span>}
-        <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{deck.name}</span>
+        {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
+        <span className="pr-8 text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{deck.name}</span>
         <span className="text-sm text-neutral-600">
-          {deck.cardCount === 0 ? 'No cards yet' : `${deck.cardCount} cards · studied ${deck.lastStudied}`}
+          {deck.cardCount === 0 ? 'No cards yet' : `${deck.cardCount} cards · ${deck.lastStudied === 'never' ? 'not studied yet' : `studied ${deck.lastStudied}`}`}
         </span>
         <span className="mt-auto pt-2">
           <Progress decks={[deck]} />
@@ -86,6 +95,9 @@ function DeckBox({ deck, context }: { deck: Deck; context?: string }) {
         <Link to={`/decks/${deck.id}/test`} aria-label={`Test ${deck.name}`} className="inline-flex h-8 items-center px-2 text-sm text-neutral-700 hover:bg-neutral-100">
           Test
         </Link>
+      </div>
+      <div className={corner}>
+        <ItemMenu item={{ kind: 'deck', id: deck.id }} name={deck.name} onAction={(a) => onAction({ kind: 'deck', id: deck.id }, a)} />
       </div>
     </li>
   )
@@ -103,20 +115,34 @@ export default function DeckGrid({
   folders,
   decks,
   context,
+  onNewDeckIn,
 }: {
   folders: Folder[]
   decks: Deck[]
   /** Small line above each name, e.g. the containing folder while searching. */
   context?: (item: Folder | Deck) => string | undefined
+  /** A folder's "New deck here…". */
+  onNewDeckIn: (folderId: string) => void
 }) {
+  // The box whose Rename / Move / Delete dialog is showing (kept while it fades out).
+  const [target, setTarget] = useState<{ item: Item; action: Exclude<Action, 'new-deck'> } | null>(null)
+  const [open, setOpen] = useState(false)
+  const onAction: OnAction = (item, action) => {
+    if (action === 'new-deck') return onNewDeckIn(item.id)
+    setTarget({ item, action })
+    setOpen(true)
+  }
   return (
-    <ul aria-label="Decks" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {folders.map((f) => (
-        <FolderBox key={f.id} folder={f} context={context?.(f)} />
-      ))}
-      {decks.map((d) => (
-        <DeckBox key={d.id} deck={d} context={context?.(d)} />
-      ))}
-    </ul>
+    <>
+      <ul aria-label="Decks" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {folders.map((f) => (
+          <FolderBox key={f.id} folder={f} context={context?.(f)} onAction={onAction} />
+        ))}
+        {decks.map((d) => (
+          <DeckBox key={d.id} deck={d} context={context?.(d)} onAction={onAction} />
+        ))}
+      </ul>
+      <ItemActionDialog item={target?.item ?? null} action={target?.action ?? 'rename'} open={open} onClose={() => setOpen(false)} />
+    </>
   )
 }

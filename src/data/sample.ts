@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 // Placeholder content for the wireframe. Replaced by real data (Dexie) later.
 
 export const currentClass = { name: 'AP US History', short: 'AP' }
@@ -92,13 +94,97 @@ export function addDeck(name: string, folderId?: string): Deck {
   const id = uniqueSlug(name, 'deck', (x) => x === 'folder' || decks.some((d) => d.id === x))
   const deck: Deck = { id, name, cardCount: 0, lastStudied: 'never', tag: '', folderId }
   decks.push(deck)
+  changed()
   return deck
+}
+
+// --- Wireframe edits (this session only; gone after a reload) ---
+// Pages call useDataVersion() so they re-render after any change.
+
+let version = 0
+const listeners = new Set<() => void>()
+function changed() {
+  version++
+  listeners.forEach((l) => l())
+}
+export function useDataVersion(): number {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => version,
+  )
+}
+
+/** Folders that can't hold `folderId`: itself and everything inside it. */
+export function folderAndDescendants(folderId: string): Set<string> {
+  const out = new Set([folderId])
+  for (const f of folders) if (f.parentId === folderId) folderAndDescendants(f.id).forEach((id) => out.add(id))
+  return out
+}
+
+export function renameItem(kind: 'deck' | 'folder', id: string, name: string) {
+  const item = kind === 'deck' ? decks.find((d) => d.id === id) : folderById(id)
+  if (item) item.name = name
+  changed()
+}
+
+/** Move into `to` (top level when undefined). A folder can't move into itself or its subfolders. */
+export function moveItem(kind: 'deck' | 'folder', id: string, to?: string) {
+  if (kind === 'deck') {
+    const deck = decks.find((d) => d.id === id)
+    if (deck) deck.folderId = to
+  } else {
+    const folder = folderById(id)
+    if (folder && !(to && folderAndDescendants(id).has(to))) folder.parentId = to
+  }
+  changed()
+}
+
+/** Copy a deck and its cards into the same folder, named "… (copy)". */
+export function duplicateDeck(id: string): Deck {
+  const source = deckById(id)
+  const copy = addDeck(`${source.name} (copy)`, source.folderId)
+  cardsForDeck(source.id).forEach((c, i) => {
+    const card = { ...c, id: `${copy.id}:${i + 1}`, deckId: copy.id }
+    allCards.push(card)
+    cardById.set(card.id, card)
+  })
+  copy.cardCount = cardsForDeck(copy.id).length
+  copy.lastStudied = 'never'
+  changed()
+  return copy
+}
+
+/** Delete a deck and its cards. */
+export function deleteDeck(id: string) {
+  for (let i = allCards.length - 1; i >= 0; i--) {
+    if (allCards[i].deckId === id) {
+      cardById.delete(allCards[i].id)
+      allCards.splice(i, 1)
+    }
+  }
+  const i = decks.findIndex((d) => d.id === id)
+  if (i >= 0) decks.splice(i, 1)
+  changed()
+}
+
+/** Delete a folder; its decks and subfolders move up into its parent. */
+export function deleteFolder(id: string) {
+  const folder = folderById(id)
+  if (!folder) return
+  decks.forEach((d) => d.folderId === id && (d.folderId = folder.parentId))
+  folders.forEach((f) => f.parentId === id && (f.parentId = folder.parentId))
+  folders.splice(folders.indexOf(folder), 1)
+  changed()
 }
 
 /** Wireframe: add an empty folder for this session (not saved). */
 export function addFolder(name: string, parentId?: string): Folder {
   const folder: Folder = { id: uniqueSlug(name, 'folder', (x) => folders.some((f) => f.id === x)), name, parentId }
   folders.push(folder)
+  changed()
   return folder
 }
 
@@ -139,15 +225,19 @@ const sections: Record<string, Record<string, string[]>> = {
   'gilded-age': { 'Industry & Labor': ['g2', 'g4'], 'Politics & Reform': ['g1', 'g3'] },
 }
 
-export const deckTree: TreeNode[] = decks.map((d) => {
-  const children = Object.entries(sections[d.id] ?? {}).map(([name, cardIds]) => ({
-    id: `${d.id}/${name}`,
-    name,
-    cardIds,
-    children: [],
-  }))
-  return { id: d.id, name: d.name, cardIds: children.flatMap((c) => c.cardIds), children }
-})
+/** Decks (with their sections) as a tree, built from the current decks. */
+export function getDeckTree(): TreeNode[] {
+  return decks.map((d) => {
+    const children = Object.entries(sections[d.id] ?? {}).map(([name, cardIds]) => ({
+      id: `${d.id}/${name}`,
+      name,
+      cardIds,
+      children: [],
+    }))
+    const cardIds = children.length ? children.flatMap((c) => c.cardIds) : cardsForDeck(d.id).map((c) => c.id)
+    return { id: d.id, name: d.name, cardIds, children }
+  })
+}
 
 export const cardById = new Map(allCards.map((c) => [c.id, c]))
 export const missedLastSession = new Set(['c2', 'c3', 'r4', 'w2', 'g3'])

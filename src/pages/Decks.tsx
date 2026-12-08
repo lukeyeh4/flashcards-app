@@ -4,7 +4,7 @@ import DeckGrid from '../components/DeckGrid'
 import { keycapPrimaryClass, keycapSurfaceClass } from '../components/Dropdown'
 import NewItemDialog from '../components/NewItemDialog'
 import SearchField from '../components/SearchField'
-import { decksIn, decksUnder, folderById, folderPath, foldersIn, type Folder } from '../data/sample'
+import { decksIn, decksUnder, folderById, folderPath, foldersIn, useDataVersion, type Folder } from '../data/sample'
 
 // Decks page and folder pages (/decks/folder/:id): folders, then decks, as boxes. Search looks inside the current folder.
 
@@ -20,13 +20,17 @@ export default function Decks() {
 }
 
 function DecksView({ folderId }: { folderId?: string }) {
+  useDataVersion() // re-render after renames, moves, deletes
   const folder = folderById(folderId)
   const [query, setQuery] = useState('')
   /** The "new" dialog: its kind is kept while it fades out. */
   const [newKind, setNewKind] = useState<'deck' | 'folder'>('deck')
   const [newOpen, setNewOpen] = useState(false)
-  const startNew = (kind: 'deck' | 'folder') => {
+  /** Where the new item goes: this folder, or another via a folder box's "New deck here…". */
+  const [newIn, setNewIn] = useState<string | undefined>(folderId)
+  const startNew = (kind: 'deck' | 'folder', inFolder = folder?.id) => {
     setNewKind(kind)
+    setNewIn(inFolder)
     setNewOpen(true)
   }
   const q = query.trim().toLowerCase()
@@ -73,11 +77,12 @@ function DecksView({ folderId }: { folderId?: string }) {
             folders={shownFolders}
             decks={shownDecks}
             context={q ? (item) => where('cardCount' in item ? item.folderId : item.parentId) : undefined}
+            onNewDeckIn={(id) => startNew('deck', id)}
           />
         )}
       </div>
 
-      <NewItemDialog kind={newKind} open={newOpen} onClose={() => setNewOpen(false)} folderId={folder?.id} />
+      <NewItemDialog kind={newKind} open={newOpen} onClose={() => setNewOpen(false)} folderId={newIn} />
     </div>
   )
 }
