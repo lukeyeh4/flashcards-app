@@ -4,8 +4,9 @@ import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
 import SettingsCog from '../components/SettingsCog'
+import FlashcardSettingsDialog, { type FlashcardSettings } from '../components/FlashcardSettingsDialog'
 import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
-import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
+import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60)
@@ -45,7 +46,18 @@ function StudySession({ deck }: { deck: Deck }) {
   const done = isDone(state)
   const elapsed = useElapsed(!done)
   const current = done ? undefined : cardById.get(state.order[state.index])
-  const front: Front = custom?.front ?? 'term'
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settings, setSettings] = useState<FlashcardSettings>({ front: 'term', shuffle: false, repeatMissed: false, animate: true })
+  const front: Front = settings.front
+  /** The session's cards in their unshuffled order. */
+  const baseIds = custom?.ids ?? deckIds
+  const orderedIds = (ids: string[]) => (settings.shuffle ? shuffled(ids) : ids)
+
+  function updateSettings(patch: Partial<FlashcardSettings>) {
+    setSettings((s) => ({ ...s, ...patch }))
+    if (patch.shuffle !== undefined) dispatch(patch.shuffle ? { type: 'shuffle' } : { type: 'unshuffle', ids: baseIds })
+    if (patch.repeatMissed !== undefined) dispatch({ type: 'setRepeatMissed', on: patch.repeatMissed })
+  }
 
   const cardRef = useRef<HTMLButtonElement>(null)
   // After starting a custom session, put focus on the card so Space/1/2 work right away.
@@ -53,15 +65,23 @@ function StudySession({ deck }: { deck: Deck }) {
   useEffect(() => {
     if (custom) cardRef.current?.focus()
   }, [custom])
+  // Same after closing settings, instead of leaving focus on the cog.
+  const settingsWasOpen = useRef(false)
+  useEffect(() => {
+    if (settingsWasOpen.current && !settingsOpen) cardRef.current?.focus()
+    settingsWasOpen.current = settingsOpen
+  }, [settingsOpen])
 
   function startCustom(config: SessionConfig) {
     setCustom(config)
+    // The custom dialog's choices become the current flashcard settings.
+    setSettings((s) => ({ ...s, front: config.front, repeatMissed: config.repeatMissed, shuffle: config.shuffled }))
     dispatch({ type: 'restart', ids: config.ids, repeatMissed: config.repeatMissed })
   }
 
   function studyWholeDeck() {
     setCustom(null)
-    dispatch({ type: 'restart', ids: deckIds, repeatMissed: false })
+    dispatch({ type: 'restart', ids: orderedIds(deckIds) })
   }
 
   const total = state.order.length
@@ -148,25 +168,26 @@ function StudySession({ deck }: { deck: Deck }) {
             )}
           </Dropdown>
         </h1>
-        <SettingsCog />
+        <SettingsCog onClick={() => setSettingsOpen(true)} />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
         {total === 0 ? (
           <EmptyDeck deckPath={deckPath} />
         ) : current ? (
-          <FlipCard buttonRef={cardRef} card={current} front={front} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
+          <FlipCard buttonRef={cardRef} card={current} front={front} animate={settings.animate} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
         ) : (
           <Summary
             state={state}
             elapsed={elapsed}
             deckPath={deckPath}
             onStudyMissed={() => dispatch({ type: 'restart', ids: missedIds(state) })}
-            onRestart={() => dispatch({ type: 'restart', ids: custom?.ids ?? deckIds })}
+            onRestart={() => dispatch({ type: 'restart', ids: orderedIds(baseIds) })}
           />
         )}
       </main>
 
+      <FlashcardSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} />
       <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckId={deck.id} />
     </div>
   )
@@ -176,12 +197,14 @@ function FlipCard({
   buttonRef,
   card,
   front,
+  animate,
   flipped,
   onFlip,
 }: {
   buttonRef?: Ref<HTMLButtonElement>
   card: Card
   front: Front
+  animate: boolean
   flipped: boolean
   onFlip: () => void
 }) {
@@ -199,7 +222,7 @@ function FlipCard({
       className="w-full max-w-2xl perspective-[1200px]"
     >
       <div
-        className={`grid aspect-[3/2] transition-transform duration-500 transform-3d motion-reduce:transition-none ${flipped ? 'rotate-y-180' : ''}`}
+        className={`grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
         <div className={face}>{c.front}</div>
         <div className={`${face} rotate-y-180`}>{c.back}</div>

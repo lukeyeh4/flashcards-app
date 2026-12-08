@@ -21,6 +21,8 @@ export type SessionAction =
   | { type: 'undo' }
   | { type: 'shuffle' }
   | { type: 'restart'; ids: string[]; repeatMissed?: boolean }
+  | { type: 'unshuffle'; ids: string[] }
+  | { type: 'setRepeatMissed'; on: boolean }
 
 export function startSession(ids: string[], repeatMissed = false): SessionState {
   return { order: [...ids], index: 0, flipped: false, grades: [], repeatMissed }
@@ -75,6 +77,15 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
         ...s,
         order: [...s.order.slice(0, s.index + 1), ...shuffled(s.order.slice(s.index + 1))],
       }
+    case 'unshuffle': {
+      // Put cards not yet seen back in the given order; the current card stays put.
+      if (isDone(s)) return s
+      const rank = new Map(action.ids.map((id, i) => [id, i]))
+      const rest = [...s.order.slice(s.index + 1)].sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0))
+      return { ...s, order: [...s.order.slice(0, s.index + 1), ...rest] }
+    }
+    case 'setRepeatMissed':
+      return { ...s, repeatMissed: action.on }
     case 'restart':
       return startSession(action.ids, action.repeatMissed ?? s.repeatMissed)
   }

@@ -38,8 +38,10 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Menu label | square, `neutral-50` fill | 1px `neutral-200` bottom | — |
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
-| Dialog | square, `max-w-lg` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
+| Dialog | square, `max-w-lg (settings: max-w-sm)` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
 | Icon button | keycap, square 32×32, 18px icon, 1.75 stroke | as keycap; press: 1px bottom + 1px down | — |
+| Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
+| Settings row | label left, control right; min-h-12, 1px neutral-200 rule; no subtext | — | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
@@ -59,6 +61,8 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
 - `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
+- `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
+- `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save.
 - `src/components/SettingsCog.tsx`: icon button pattern.
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { keycapClass } from './Dropdown'
+import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
 import { cardById, deckTree, flaggedCards, missedLastSession } from '../data/sample'
@@ -8,7 +9,7 @@ import { shuffled } from '../study/session'
 // Builds a study session from decks/sections + include filter, ordered by Sorting.
 
 export type Front = 'term' | 'definition'
-export type SessionConfig = { ids: string[]; front: Front; repeatMissed: boolean }
+export type SessionConfig = { ids: string[]; front: Front; repeatMissed: boolean; shuffled: boolean }
 
 type Sorting = 'shuffled' | 'deck' | 'weakest' | 'recent'
 type Repetition = 'once' | 'repeat-missed' | 'spaced'
@@ -68,20 +69,12 @@ export default function CustomSessionDialog({
   onStart: (config: SessionConfig) => void
   deckId: string
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const startDeck = deckTree.find((n) => n.id === deckId)
   const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
   const [include, setInclude] = useState<Include>('all')
   const [sorting, setSorting] = useState<Sorting>('shuffled')
   const [repetition, setRepetition] = useState<Repetition>('once')
   const [front, setFront] = useState<Front>('term')
-
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
-  }, [open])
 
   const test = includeOptions.find((o) => o.value === include)!.test
   const countCards = (ids: string[]) => ids.filter(test).length
@@ -90,27 +83,12 @@ export default function CustomSessionDialog({
   const total = ids.length
 
   function start() {
-    onStart({ ids: sortIds(ids, sorting), front, repeatMissed: repetition === 'repeat-missed' })
+    onStart({ ids: sortIds(ids, sorting), front, repeatMissed: repetition === 'repeat-missed', shuffled: sorting === 'shuffled' })
     onClose()
   }
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby="custom-session-title"
-      onClose={onClose}
-      // A click on the backdrop lands on the dialog element itself.
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="modal m-auto w-[calc(100%-2rem)] max-w-lg border border-neutral-300 bg-white p-0 text-neutral-900"
-    >
-      <header className="flex items-center justify-between border-b border-neutral-300 px-5 py-3">
-        <h2 id="custom-session-title" className="font-semibold">Custom study session</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center text-neutral-600 hover:bg-neutral-100">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </header>
+    <Modal open={open} onClose={onClose} title="Custom study session">
 
       <section aria-labelledby="cs-decks" className="flex flex-col gap-3 border-b border-neutral-200 px-5 py-4">
         <h3 id="cs-decks" className={sectionLabel}>Decks</h3>
@@ -153,6 +131,6 @@ export default function CustomSessionDialog({
         <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>Cancel</button>
         <button type="button" onClick={start} disabled={total === 0} className={keycapPrimary}>Start session</button>
       </footer>
-    </dialog>
+    </Modal>
   )
 }
