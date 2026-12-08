@@ -68,7 +68,7 @@ function FolderBox({ folder, context, onAction }: { folder: Folder; context?: st
   const { all, meta } = folderInfo(folder)
   return (
     <li className={`${box.replace('bg-white', 'bg-neutral-50')}`}>
-      <span aria-hidden="true" className="absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50" />
+      <span aria-hidden="true" className="absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50 group-hover/box:border-neutral-400" />
       <Link to={`/decks/folder/${folder.id}`} aria-label={`Folder ${folder.name}`} className="group flex flex-1 flex-col gap-3 p-4">
         {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
         <span className="flex items-start gap-2 pr-8">
