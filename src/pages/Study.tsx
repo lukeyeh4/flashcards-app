@@ -254,8 +254,7 @@ function StudySession({ deck }: { deck: Deck }) {
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
         <div className="max-h-80 overflow-y-auto">
-          {/* Grouped by deck when a custom session mixed decks. */}
-          <CardList cards={missedIds(state).map((id) => cardById.get(id)!)} groupBy="deck" />
+          <CardList cards={missedIds(state).map((id) => cardById.get(id)!)} />
         </div>
         <footer className="flex justify-end border-t border-neutral-300 bg-neutral-50 px-5 py-3">
           <button

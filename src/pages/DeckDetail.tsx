@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
-import Dropdown, { keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
+import Dropdown, { keycapOpenClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
 import { cardsForDeck, deckById } from '../data/sample'
 
 // Deck page: title + one primary action (Study), real counts, then the cards. See DESIGN.md.
@@ -15,6 +15,7 @@ export default function DeckDetail() {
   const cards = cardsForDeck(deck.id)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [hideBacks, setHideBacks] = useState(false)
 
   const q = query.trim().toLowerCase()
   const shown = q ? cards.filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q)) : cards
@@ -79,33 +80,33 @@ export default function DeckDetail() {
             </svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search cards" className="min-w-0 flex-1 outline-none" />
           </label>
+          <button type="button" aria-pressed={hideBacks} onClick={() => setHideBacks((h) => !h)} className={`${toolKey} ${hideBacks ? keycapOpenClass : ''}`}>
+            Hide definitions
+          </button>
           <Link to={`/decks/${deck.id}/cards/new`} className={toolKey}>+ Add card</Link>
         </div>
 
-        <div className="border border-neutral-300 bg-white">
-          {/* Bulk actions appear only while cards are selected. */}
-          {selected.size > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-neutral-300 bg-neutral-50 px-4 py-2 text-sm">
-              <span className="flex-1 font-medium tabular-nums">{selected.size} selected</span>
-              {['Move to deck', 'Reset progress', 'Delete'].map((a) => (
-                <button key={a} type="button" className={toolKey}>{a}</button>
-              ))}
-              <button type="button" onClick={() => setSelected(new Set())} className="h-8 px-2 text-neutral-700 hover:bg-neutral-100">
-                Clear
-              </button>
-            </div>
+        {/* Bulk actions appear only while cards are selected. */}
+        {selected.size > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border border-neutral-300 bg-neutral-50 px-4 py-2 text-sm">
+            <span className="flex-1 font-medium tabular-nums">{selected.size} selected</span>
+            {['Move to deck', 'Reset progress', 'Delete'].map((a) => (
+              <button key={a} type="button" className={toolKey}>{a}</button>
+            ))}
+            <button type="button" onClick={() => setSelected(new Set())} className="h-8 px-2 text-neutral-700 hover:bg-neutral-100">
+              Clear
+            </button>
+          </div>
+        )}
+        <CardList
+          cards={shown}
+          hideBacks={hideBacks}
+          inset="px-0"
+          empty={`No cards match “${query}”.`}
+          leading={(c) => (
+            <input type="checkbox" aria-label={`Select ${c.front}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="size-4" />
           )}
-          <CardList
-            cards={shown}
-            groupBy="section"
-            meta={['status']}
-            inset="px-4"
-            empty={`No cards match “${query}”.`}
-            leading={(c) => (
-              <input type="checkbox" aria-label={`Select ${c.front}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="size-4" />
-            )}
-          />
-        </div>
+        />
       </section>
     </div>
   )

@@ -1,90 +1,69 @@
-import type { ReactNode } from 'react'
-import { deckById, sectionOf, type Card } from '../data/sample'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Card } from '../data/sample'
 import { useStarred } from '../study/starred'
+import StarButton from './StarButton'
 
 // The one way to show cards as a list (dialogs, deck pages, …). See DESIGN.md › Card list.
-// Row: front (medium) over back (secondary), optional meta on the right, ★ if starred.
-// Optional groups get a ruled label band with a count; a lone group shows no band.
-
-export type CardMeta = 'type' | 'tags' | 'status' | 'deck'
-export type CardGroupBy = 'none' | 'deck' | 'section'
-
-function groupLabel(c: Card, by: CardGroupBy): string {
-  if (by === 'deck') return deckById(c.deckId).name
-  if (by === 'section') return sectionOf(c.id) ?? 'Other'
-  return ''
-}
-
-function metaText(c: Card, meta: CardMeta[]): string {
-  return meta
-    .map((m) => (m === 'deck' ? deckById(c.deckId).name : c[m]))
-    .filter(Boolean)
-    .join(' · ')
-}
+// Each card is its own square box: term | divider | definition, star at the top right.
+// No group headings. With `hideBacks`, definitions are covered until peeked one at a time.
 
 export default function CardList({
   cards,
-  groupBy = 'none',
-  meta = [],
   leading,
+  hideBacks = false,
   inset = 'px-5',
   empty = 'No cards.',
 }: {
   cards: Card[]
-  groupBy?: CardGroupBy
-  /** Extra details shown small on the right of each row. */
-  meta?: CardMeta[]
-  /** Control before the text, e.g. a select checkbox. */
+  /** Control before the term, e.g. a select checkbox. */
   leading?: (card: Card) => ReactNode
-  /** Horizontal padding: match the container (`px-5` in dialogs). */
+  /** Cover every definition; click one to peek at it. */
+  hideBacks?: boolean
+  /** Padding around the list: match the container (`px-5` in dialogs). */
   inset?: string
   empty?: string
 }) {
-  const { starred } = useStarred()
+  const { starred, toggleStar } = useStarred()
+  const [peeked, setPeeked] = useState<Set<string>>(new Set())
+  // Turning hiding on or off starts everyone covered again.
+  useEffect(() => setPeeked(new Set()), [hideBacks])
+
   if (cards.length === 0) return <p className={`${inset} py-3 text-sm text-neutral-600`}>{empty}</p>
 
-  // Groups keep the order cards first appear in.
-  const groups = new Map<string, Card[]>()
-  for (const c of cards) {
-    const key = groupLabel(c, groupBy)
-    groups.set(key, [...(groups.get(key) ?? []), c])
+  function togglePeek(id: string) {
+    const next = new Set(peeked)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setPeeked(next)
   }
-  const showBands = groups.size > 1
 
-  const rows = (list: Card[]) => (
-    <ul>
-      {list.map((c) => (
-        <li key={c.id} className={`flex items-start gap-3 border-b border-neutral-200 py-2.5 text-sm last:border-b-0 ${inset}`}>
-          {leading && <span className="flex h-5 flex-none items-center">{leading(c)}</span>}
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-medium">{c.front}</span>
-            <span className="text-neutral-600">{c.back}</span>
-          </span>
-          {meta.length > 0 && <span className="flex-none pt-0.5 text-xs text-neutral-600">{metaText(c, meta)}</span>}
-          {starred.has(c.id) && (
-            <span role="img" aria-label="Starred" className="flex-none text-neutral-700">
-              ★
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-
-  if (!showBands) return rows(cards)
   return (
-    <div>
-      {[...groups].map(([label, list]) => (
-        <section key={label} aria-label={label} className="border-b border-neutral-200 last:border-b-0">
-          <h3
-            className={`sticky top-0 z-[1] flex justify-between border-b border-neutral-200 bg-neutral-50 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600 ${inset}`}
-          >
-            {label}
-            <span className="tabular-nums">{list.length}</span>
-          </h3>
-          {rows(list)}
-        </section>
-      ))}
-    </div>
+    <ul className={`flex flex-col gap-2 py-3 ${inset}`}>
+      {cards.map((c) => {
+        const covered = hideBacks && !peeked.has(c.id)
+        return (
+          <li key={c.id} className="flex items-start gap-3 border border-neutral-300 bg-white py-3 pr-2 pl-4">
+            {leading && <span className="flex h-6 flex-none items-center">{leading(c)}</span>}
+            <div className="grid min-w-0 flex-1 gap-3 py-0.5 sm:grid-cols-[2fr_1px_3fr]">
+              <span className="font-medium">{c.front}</span>
+              <span aria-hidden="true" className="h-px bg-neutral-200 sm:h-auto" />
+              {hideBacks ? (
+                <button
+                  type="button"
+                  onClick={() => togglePeek(c.id)}
+                  aria-label={covered ? `Peek at definition of ${c.front}` : `Hide definition of ${c.front}`}
+                  className={`min-h-6 text-left ${covered ? 'bg-neutral-100 px-2 text-xs text-neutral-500 hover:bg-neutral-200' : 'text-neutral-700'}`}
+                >
+                  {covered ? 'Peek' : c.back}
+                </button>
+              ) : (
+                <span className="text-neutral-700">{c.back}</span>
+              )}
+            </div>
+            <StarButton starred={starred.has(c.id)} onToggle={() => toggleStar(c.id)} className="-my-1.5 flex-none" />
+          </li>
+        )
+      })}
+    </ul>
   )
 }

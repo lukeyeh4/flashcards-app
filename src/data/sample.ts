@@ -91,8 +91,3 @@ export const cardById = new Map(allCards.map((c) => [c.id, c]))
 export const missedLastSession = new Set(['c2', 'c3', 'r4', 'w2', 'g3'])
 export const starredCards = new Set(['c5', 'w5', 'r2'])
 
-/** Section name for a card, e.g. 'Settlements'. */
-const sectionByCard = new Map(Object.values(sections).flatMap((s) => Object.entries(s).flatMap(([name, ids]) => ids.map((id) => [id, name] as const))))
-export function sectionOf(cardId: string): string | undefined {
-  return sectionByCard.get(cardId)
-}
