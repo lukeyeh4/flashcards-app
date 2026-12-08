@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
 import Dropdown, { keycapOpenClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
-import { cardsForDeck, deckById } from '../data/sample'
+import SearchField from '../components/SearchField'
+import { cardsForDeck, deckById, folderPath } from '../data/sample'
 
 // Deck page: title + one primary action (Study), real counts, then the cards. See DESIGN.md.
 
@@ -25,6 +26,12 @@ export default function DeckDetail() {
         <div className="min-w-60 flex-1">
           <nav aria-label="Breadcrumb" className="mb-2 text-sm text-neutral-600">
             <Link to="/decks" className="hover:text-neutral-900">Decks</Link> /
+            {folderPath(deck.folderId).map((f) => (
+              <span key={f.id}>
+                {' '}
+                <Link to={`/decks/folder/${f.id}`} className="hover:text-neutral-900">{f.name}</Link> /
+              </span>
+            ))}
           </nav>
           <h1 className="text-3xl font-bold">{deck.name}</h1>
         </div>
@@ -64,14 +71,7 @@ export default function DeckDetail() {
           <h2 id="cards-heading" className="w-full text-xl font-semibold sm:w-auto sm:flex-1">
             Cards <span className="font-normal text-neutral-600 tabular-nums">{cards.length}</span>
           </h2>
-          <label className="flex h-8 w-full items-center gap-2 sm:w-64 border border-neutral-300 bg-white px-2 text-sm">
-            <span className="sr-only">Search cards</span>
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search cards" className="min-w-0 flex-1 outline-none" />
-          </label>
+          <SearchField label="Search cards" value={query} onChange={setQuery} />
           <button type="button" aria-pressed={hideBacks} onClick={() => setHideBacks((h) => !h)} className={`${toolKey} ${hideBacks ? keycapOpenClass : ''}`}>
             Hide definitions
           </button>

@@ -1,17 +1,68 @@
-import DeckList from '../components/DeckList'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import DeckGrid from '../components/DeckGrid'
 import { keycapPrimaryClass, keycapSurfaceClass } from '../components/Dropdown'
+import SearchField from '../components/SearchField'
+import { decksIn, decksUnder, folderById, folderPath, foldersIn, type Folder } from '../data/sample'
+
+// Decks page and folder pages (/decks/folder/:id): folders, then decks, as boxes. Search looks inside the current folder.
+
+/** Every folder below `parentId`, at any depth. */
+function foldersUnder(parentId?: string): Folder[] {
+  return foldersIn(parentId).flatMap((f) => [f, ...foldersUnder(f.id)])
+}
 
 export default function Decks() {
+  const folderId = useParams().folderId
+  // Keyed by folder so the search clears when you move between folders.
+  return <DecksView key={folderId ?? 'top'} folderId={folderId} />
+}
+
+function DecksView({ folderId }: { folderId?: string }) {
+  const folder = folderById(folderId)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+
+  const shownFolders = q ? foldersUnder(folder?.id).filter((f) => f.name.toLowerCase().includes(q)) : foldersIn(folder?.id)
+  const shownDecks = q ? decksUnder(folder?.id).filter((d) => d.name.toLowerCase().includes(q)) : decksIn(folder?.id)
+  /** While searching, say where each result lives (relative to this page). */
+  const where = (parent?: string) => (parent && parent !== folder?.id ? folderById(parent)?.name : undefined)
+
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end gap-2">
-        <h1 className="flex-1 text-3xl font-bold">Decks</h1>
+        <div className="min-w-60 flex-1">
+          {folder && (
+            <nav aria-label="Breadcrumb" className="mb-2 text-sm text-neutral-600">
+              <Link to="/decks" className="hover:text-neutral-900">Decks</Link> /
+              {folderPath(folder.parentId).map((f) => (
+                <span key={f.id}>
+                  {' '}
+                  <Link to={`/decks/folder/${f.id}`} className="hover:text-neutral-900">{f.name}</Link> /
+                </span>
+              ))}
+            </nav>
+          )}
+          <h1 className="text-3xl font-bold">{folder?.name ?? 'Decks'}</h1>
+        </div>
         <button type="button" className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
           Import
         </button>
         <button type="button" className={`h-11 px-5 ${keycapPrimaryClass}`}>+ New deck</button>
       </header>
-      <DeckList />
+
+      <div className="flex flex-col gap-4">
+        <SearchField label={folder ? `Search ${folder.name}` : 'Search decks'} value={query} onChange={setQuery} className="w-full sm:w-72" />
+        {shownFolders.length + shownDecks.length === 0 ? (
+          <p className="text-sm text-neutral-600">{q ? `No decks or folders match “${query.trim()}”.` : 'This folder is empty.'}</p>
+        ) : (
+          <DeckGrid
+            folders={shownFolders}
+            decks={shownDecks}
+            context={q ? (item) => where('cardCount' in item ? item.folderId : item.parentId) : undefined}
+          />
+        )}
+      </div>
     </div>
   )
 }

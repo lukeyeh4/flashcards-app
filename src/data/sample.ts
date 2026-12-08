@@ -47,13 +47,23 @@ export type Deck = {
   cardCount: number
   lastStudied: string
   tag: string
+  /** Folder it sits in; top level when missing. */
+  folderId?: string
 }
 
+/** A subcategory of decks (e.g. a course period). Folders can nest via parentId. */
+export type Folder = { id: string; name: string; parentId?: string }
+
+export const folders: Folder[] = [
+  { id: 'period-1-3', name: 'Period 1–3 · 1491–1800' },
+  { id: 'period-4-6', name: 'Period 4–6 · 1800–1898' },
+]
+
 const deckInfo: Omit<Deck, 'cardCount'>[] = [
-  { id: 'colonial-america', name: 'Colonial America', lastStudied: '2h ago', tag: 'colonial' },
-  { id: 'revolution', name: 'Revolution & Constitution', lastStudied: 'yesterday', tag: 'revolution' },
-  { id: 'civil-war', name: 'Civil War & Reconstruction', lastStudied: '3d ago', tag: 'civil war' },
-  { id: 'gilded-age', name: 'Gilded Age', lastStudied: '1w ago', tag: 'exam prep' },
+  { id: 'colonial-america', name: 'Colonial America', lastStudied: '2h ago', tag: 'colonial', folderId: 'period-1-3' },
+  { id: 'revolution', name: 'Revolution & Constitution', lastStudied: 'yesterday', tag: 'revolution', folderId: 'period-1-3' },
+  { id: 'civil-war', name: 'Civil War & Reconstruction', lastStudied: '3d ago', tag: 'civil war', folderId: 'period-4-6' },
+  { id: 'gilded-age', name: 'Gilded Age', lastStudied: '1w ago', tag: 'exam prep', folderId: 'period-4-6' },
 ]
 
 export function cardsForDeck(deckId: string): Card[] {
@@ -64,6 +74,32 @@ export const decks: Deck[] = deckInfo.map((d) => ({ ...d, cardCount: cardsForDec
 
 export function deckById(id: string | undefined): Deck {
   return decks.find((d) => d.id === id) ?? decks[0]
+}
+
+export function folderById(id: string | undefined): Folder | undefined {
+  return folders.find((f) => f.id === id)
+}
+
+/** Folders directly inside `parentId` (top level when undefined). */
+export function foldersIn(parentId?: string): Folder[] {
+  return folders.filter((f) => f.parentId === parentId)
+}
+
+/** Decks directly inside `folderId` (top level when undefined). */
+export function decksIn(folderId?: string): Deck[] {
+  return decks.filter((d) => d.folderId === folderId)
+}
+
+/** Every deck in a folder and its subfolders (all decks when undefined). */
+export function decksUnder(folderId?: string): Deck[] {
+  if (folderId === undefined) return decks
+  return [...decksIn(folderId), ...foldersIn(folderId).flatMap((f) => decksUnder(f.id))]
+}
+
+/** Folder chain from the top down to `id` (for breadcrumbs). */
+export function folderPath(id: string | undefined): Folder[] {
+  const f = folderById(id)
+  return f ? [...folderPath(f.parentId), f] : []
 }
 
 // --- Subcategories (deck → section) and per-card study history, for the custom session picker ---

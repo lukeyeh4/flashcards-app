@@ -11,7 +11,6 @@ import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
 import ButtonOptions from './pages/ButtonOptions'
 import MenuOptions from './pages/MenuOptions'
-import DeckOptions from './pages/DeckOptions'
 
 export default function App() {
   return (
@@ -20,12 +19,11 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/decks" element={<Decks />} />
+        <Route path="/decks/folder/:folderId" element={<Decks />} />
         <Route path="/decks/:deckId" element={<DeckDetail />} />
         <Route path="/tests" element={<Tests />} />
         <Route path="/stats" element={<Placeholder title="Stats" />} />
         <Route path="/settings" element={<Settings />} />
-        {/* Design exploration: Decks page layouts (inside the sidebar layout, for context) */}
-        <Route path="/design/decks" element={<DeckOptions />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
 

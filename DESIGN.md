@@ -47,7 +47,9 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Stat strip | joined square cells, 1px `neutral-300`; eyebrow label, `text-2xl font-semibold` real value; no placeholders | — | — |
 | Toolbar | h-8: square search input + keycaps; toggles use the pressed keycap look | — | — |
 | Sidebar | `neutral-50`, right rule; class switcher = full-width 44px keycap + ruled menu; links 44px square rows, current = `neutral-100` + 2px dark bar (left; bottom on phones, where links become a scrolling top row). No tags, no rounded pills | hover `neutral-100` | — |
-| Deck list | ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
+| Deck list | Home + Tests: ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
+| Deck grid | Decks page: square boxes, `sm:2 xl:3` cols, folders first. Deck box: name `text-lg font-semibold`, counts, known/learning/new bar (`h-1.5`, dark/mid/empty), `neutral-50` strip with Study keycap + quiet Test. Folder box: folder icon, `N decks · N cards`, combined bar, contents strip (3 + “+n more”), offset 4px stacked edge. Folder page `/decks/folder/:id`, breadcrumb `Decks / …` (deck pages too) | box border `neutral-400` on hover | — |
+| Search field | `SearchField`: 32px square, magnifier, own X clear (browser's hidden). Decks: searches names in the current folder and below; results show their folder above the name | — | — |
 | X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
 | Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck over time-ago, score right, `font-semibold`). No primary | — | — |
 | Practice test | bare header (deck · Practice test, answered count, close X); joined 32px question squares (answered `neutral-100`, current 2px bottom); question panel: eyebrow + prompt `text-xl font-medium`, choices as ruled radio rows with square A–D keys (selected: dark key + `neutral-100` row); footer Previous / Next, Submit = primary on last. Result panel like Session summary | — | — |
@@ -80,7 +82,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/SetupPanel.tsx`: shared frame; `StartPanel.tsx`: flashcard options (+ Cards filter shared with the test). `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home, Tests); `meta` + `action` props.
-- Exploring (not chosen): Decks layouts at `/design/decks` (`src/pages/DeckOptions.tsx`): A boxes, B table, C preview boxes.
+- `src/components/DeckGrid.tsx`: Decks page boxes (folders + decks). Folders: `folders`, `decksUnder`, `folderPath` in `src/data/sample.ts`. `SearchField.tsx`: every search input.
 - Saved results: `src/study/testResults.tsx`.
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
