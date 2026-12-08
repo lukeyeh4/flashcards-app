@@ -6,7 +6,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - Minimal first: start bare, add elements only when needed.
 - Content over chrome: the flashcard shows only its side's text.
 - One primary (dark) action per view.
-- Every control is a real `<button>`/`<a>`, keyboard-usable, ≥44px tall (exception: keycap menu buttons, 32px).
+- Every control is a real `<button>`/`<a>`, keyboard-usable, ≥44px tall (exception: 32px keycaps in the study header, toolbars, dialog footers).
 - Respect `prefers-reduced-motion`.
 
 ## Palette (Tailwind `neutral`; no accent yet)
@@ -43,6 +43,9 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
 | Settings row | label left, control right; min-h-12, 1px neutral-200 rule; no subtext | — | — |
 | Star | 20px icon, 36px hit area, each face's top-right (8px inset), turns with the flip; off: `neutral-300` outline, hover `neutral-500`; on: `neutral-700` fill | pops 0.6→1, 350ms overshoot, on starring | — |
+| Page actions | keycaps h-11 at the title's right: secondary, then primary, then `⋯` menu (`align="end"`) | — | — |
+| Stat strip | joined square cells, 1px `neutral-300`; eyebrow label, `text-2xl font-semibold` real value; no placeholders | — | — |
+| Toolbar | h-8: square search input + keycaps; bulk-action band (`neutral-50`) only while items are selected | — | — |
 | Card list | ruled rows (1px `neutral-200`), `py-2.5 text-sm`: front `font-medium` over back `neutral-600`; optional leading control; meta `text-xs neutral-600` right; ★ if starred. Group band: `neutral-50`, xs uppercase label + count, sticky; hidden when only one group. Inset matches container (`px-5` dialogs) | — | — |
 | Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
 | Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |

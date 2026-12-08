@@ -27,12 +27,15 @@ export default function Dropdown({
   buttonClassName = keycapClass,
   openClassName = keycapOpenClass,
   placement = 'down',
+  align = 'start',
   block = false,
   ariaLabel,
 }: {
   label: ReactNode
   /** Open below (default) or above the trigger, e.g. near the bottom of a dialog. */
   placement?: 'down' | 'up'
+  /** Line the menu up with the trigger's left (default) or right edge, e.g. at the right of a page. */
+  align?: 'start' | 'end'
   /** Fill the container's width; the menu is then at least as wide as the trigger. */
   block?: boolean
   /** Accessible name for the trigger when its visible text isn't enough. */
@@ -101,7 +104,7 @@ export default function Dropdown({
         id={menuId}
         role="menu"
         onKeyDown={onMenuKeyDown}
-        className={`absolute left-0 z-10 w-max border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
+        className={`absolute ${align === 'end' ? 'right-0' : 'left-0'} z-10 w-max border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
           placement === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
         } ${block ? 'min-w-full' : 'min-w-64'} ${
           // Visibility flips instantly on open (so items can take focus) and only at the end on close.
