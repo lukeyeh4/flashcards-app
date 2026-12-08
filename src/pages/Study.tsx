@@ -8,6 +8,7 @@ import CardList from '../components/CardList'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import StartPanel from '../components/StartPanel'
+import { XIcon } from '../components/XIcon'
 import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
@@ -132,9 +133,12 @@ function StudySession({ deck }: { deck: Deck }) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
       // Leave keys alone inside the heading menus (Space opens a menu, Esc closes it).
       if (e.target instanceof HTMLElement && e.target.closest('header, dialog')) return
-      // Start panel: leave keys to its controls (Enter on Start, etc.).
-      if (!startedRef.current) return
       const key = e.key.toLowerCase()
+      // Start panel: only Esc (exit); leave other keys to its controls (Enter on Start, etc.).
+      if (!startedRef.current) {
+        if (key === 'escape') navigate(deckPath)
+        return
+      }
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
       else if (key === '1' || key === 'arrowleft') gradeRef.current('missed')
       else if (key === '2' || key === 'arrowright') gradeRef.current('got')
@@ -231,6 +235,7 @@ function StudySession({ deck }: { deck: Deck }) {
             cards={cardsForDeck(deck.id)}
             onStart={startBasic}
             onMoreOptions={() => setCustomOpen(true)}
+            onExit={() => navigate(deckPath)}
           />
         ) : current ? (
           <>
@@ -264,7 +269,7 @@ function StudySession({ deck }: { deck: Deck }) {
             </div>
             <div className="mt-6 flex gap-3">
               <button type="button" onClick={() => grade('missed')} disabled={!state.flipped} className={gradeButton}>
-                <span aria-hidden="true">✕</span> Missed
+                <XIcon size={12} /> Missed
               </button>
               <button type="button" onClick={() => grade('got')} disabled={!state.flipped} className={gradeButton}>
                 <span aria-hidden="true">✓</span> Got it

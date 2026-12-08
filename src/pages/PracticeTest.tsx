@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, eyebrow } from '../components/ui'
 import { deckById } from '../data/sample'
+import { XIcon } from '../components/XIcon'
 
 const CURRENT = 7
 const STARRED = 4
@@ -21,7 +22,7 @@ export default function PracticeTest() {
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white px-8 py-4">
-        <Link to={`/decks/${deck.id}`} className={`${btnSecondary} h-10`}>✕ Quit test</Link>
+        <Link to={`/decks/${deck.id}`} className={`${btnSecondary} h-10`}><XIcon size={12} /> Quit test</Link>
         <div className="min-w-60 flex-1">
           <div className="font-semibold">{deck.name} · Practice test</div>
           <div className="mt-0.5 text-sm text-neutral-600">20 questions · mixed types · typo tolerance on</div>

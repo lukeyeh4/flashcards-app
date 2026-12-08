@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { CloseButton } from './XIcon'
 
 // Centered native <dialog> with the vignette backdrop (see `dialog.modal` in index.css and DESIGN.md).
-// Esc, the ✕, and a backdrop click all call onClose.
+// Esc, the close (X) button, and a backdrop click all call onClose.
 export default function Modal({
   open,
   onClose,
@@ -37,11 +38,7 @@ export default function Modal({
     >
       <header className="flex items-center justify-between border-b border-neutral-300 px-5 py-3">
         <h2 id={titleId} className="font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center text-neutral-600 hover:bg-neutral-100">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+        <CloseButton onClick={onClose} />
       </header>
       {children}
     </dialog>

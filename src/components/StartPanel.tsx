@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { keycapPrimaryClass } from './Dropdown'
 import Segmented from './Segmented'
 import Switch from './Switch'
+import { CloseButton } from './XIcon'
 import type { Card } from '../data/sample'
 import { useFlashcardSettings } from '../settings/flashcardSettings'
 import { useStarred } from '../study/starred'
@@ -17,12 +18,15 @@ export default function StartPanel({
   cards,
   onStart,
   onMoreOptions,
+  onExit,
 }: {
   title: string
   cards: Card[]
   /** Ids to study, in deck order (the caller applies Shuffle). */
   onStart: (ids: string[]) => void
   onMoreOptions: () => void
+  /** Leave the study page (back to the deck). */
+  onExit: () => void
 }) {
   const { settings, update } = useFlashcardSettings()
   const { starred } = useStarred()
@@ -36,8 +40,9 @@ export default function StartPanel({
       aria-labelledby="start-title"
       className="w-full max-w-lg animate-[card-in_250ms_ease-out] border border-neutral-300 bg-white motion-reduce:animate-none"
     >
-      <header className="border-b border-neutral-300 px-5 py-3">
+      <header className="flex items-center justify-between border-b border-neutral-300 px-5 py-3">
         <h2 id="start-title" className="font-semibold">{title}</h2>
+        <CloseButton onClick={onExit} label="Exit" />
       </header>
       <div className={row}>
         <span>Cards</span>

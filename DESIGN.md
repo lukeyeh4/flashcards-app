@@ -47,7 +47,8 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Stat strip | joined square cells, 1px `neutral-300`; eyebrow label, `text-2xl font-semibold` real value; no placeholders | — | — |
 | Toolbar | h-8: square search input + keycaps; toggles use the pressed keycap look | — | — |
 | Deck list | ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
-| Start panel | first screen of the study page; panel like Session summary: deck title; rows Cards (All/Not known/Starred), Front, Shuffle; footer: More options (→ custom session dialog), count, Start (primary, focused). Study buttons elsewhere link straight here | enters like a card | — |
+| X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
+| Start panel | first screen of the study page; panel like Session summary: deck title; X (exit to deck, also Esc) top right; rows Cards (All/Not known/Starred), Front, Shuffle; footer: More options (→ custom session dialog), count, Start (primary, focused). Study buttons elsewhere link straight here | enters like a card | — |
 | Card list | each card its own square box (1px `neutral-300`, gap-2): term `font-medium` │ 1px `neutral-200` divider │ definition `neutral-700` (2:3; stacked on phone); star toggle top right. No checkboxes, no group headings. Hide definitions → definitions blurred 6px; hover/focus peeks, click keeps shown | blur 150ms | — |
 | Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
 | Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
@@ -73,6 +74,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
 - `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
+- `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/StartPanel.tsx`: basic session options before studying. `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home).
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
