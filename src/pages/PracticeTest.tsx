@@ -3,26 +3,45 @@ import { useNavigate, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
 import { keycapClass, keycapPrimaryClass } from '../components/Dropdown'
 import Modal from '../components/Modal'
+import Segmented from '../components/Segmented'
+import SetupPanel, { setupRow } from '../components/SetupPanel'
+import { filterCards, whichOptions, type Which } from '../components/StartPanel'
 import { CloseButton } from '../components/XIcon'
 import { cardsForDeck, deckById, decks, type Card } from '../data/sample'
 import { shuffled } from '../study/session'
+import { useStarred } from '../study/starred'
 import { useTestResults } from '../study/testResults'
 
 // Practice test: one multiple-choice question at a time, then a score panel.
 // Same language as the study page: bare header, square panels, ruled rows, one primary action.
 
-type Question = { card: Card; choices: string[] }
+type Question = { card: Card; prompt: string; answer: string; choices: string[] }
+type Prompt = 'term' | 'definition'
+type Count = '5' | '10' | 'all'
+type Setup = { which: Which; prompt: Prompt; count: Count }
 
-/** Each card's front is the prompt; choices are its back plus three other backs (same deck first). */
-function buildQuestions(deckId: string): Question[] {
+/**
+ * One question per chosen card: show its term (or definition), pick the other side from four.
+ * Wrong choices come from the same deck first, then other decks.
+ */
+function buildQuestions(deckId: string, cards: Card[], setup: Setup): Question[] {
+  const side = (c: Card) => (setup.prompt === 'term' ? c.back : c.front)
   const own = cardsForDeck(deckId)
   const others = decks.filter((d) => d.id !== deckId).flatMap((d) => cardsForDeck(d.id))
-  return shuffled(own).map((card) => {
-    const pool = [...shuffled(own.filter((c) => c.id !== card.id)), ...shuffled(others)].map((c) => c.back)
-    const wrong = [...new Set(pool)].filter((b) => b !== card.back).slice(0, 3)
-    return { card, choices: shuffled([card.back, ...wrong]) }
+  const picked = shuffled(cards).slice(0, setup.count === 'all' ? undefined : Number(setup.count))
+  return picked.map((card) => {
+    const answer = side(card)
+    const pool = [...shuffled(own.filter((c) => c.id !== card.id)), ...shuffled(others)].map(side)
+    const wrong = [...new Set(pool)].filter((x) => x !== answer).slice(0, 3)
+    return { card, prompt: setup.prompt === 'term' ? card.front : card.back, answer, choices: shuffled([answer, ...wrong]) }
   })
 }
+
+const countOptions: { value: Count; label: string }[] = [
+  { value: '5', label: '5' },
+  { value: '10', label: '10' },
+  { value: 'all', label: 'All' },
+]
 
 const letters = ['A', 'B', 'C', 'D']
 
@@ -36,7 +55,13 @@ function Test({ deckId }: { deckId: string }) {
   const deck = deckById(deckId)
   const navigate = useNavigate()
   const deckPath = `/decks/${deck.id}`
-  const [questions, setQuestions] = useState(() => buildQuestions(deck.id))
+  const { starred } = useStarred()
+  /** Setup panel choices; `started` flips once Start is pressed. */
+  const [setup, setSetup] = useState<Setup>({ which: 'all', prompt: 'term', count: 'all' })
+  const [started, setStarted] = useState(false)
+  const pool = filterCards(cardsForDeck(deck.id), setup.which, starred)
+  const plannedCount = setup.count === 'all' ? pool.length : Math.min(pool.length, Number(setup.count))
+  const [questions, setQuestions] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
   /** Chosen answer per question (index into choices). */
   const [answers, setAnswers] = useState<(number | undefined)[]>([])
@@ -58,12 +83,19 @@ function Test({ deckId }: { deckId: string }) {
     setIndex(Math.max(0, Math.min(total - 1, to)))
   }
   function submit() {
-    const score = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.card.back).length
+    const score = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.answer).length
     addResult({ deckId: deck.id, score, total })
     setSubmitted(true)
   }
+  function begin() {
+    setQuestions(buildQuestions(deck.id, pool, setup))
+    setAnswers([])
+    setIndex(0)
+    setSubmitted(false)
+    setStarted(true)
+  }
   function retake() {
-    setQuestions(buildQuestions(deck.id))
+    setQuestions(buildQuestions(deck.id, pool, setup))
     setAnswers([])
     setIndex(0)
     setSubmitted(false)
@@ -76,7 +108,8 @@ function Test({ deckId }: { deckId: string }) {
       if (e.target instanceof HTMLElement && e.target.closest('dialog')) return
       const key = e.key.toLowerCase()
       if (key === 'escape') return navigate(deckPath)
-      if (submitted) return
+      // Setup panel and results: leave other keys to their buttons.
+      if (!started || submitted) return
       const pick = ['1', '2', '3', '4'].indexOf(key) >= 0 ? Number(key) - 1 : ['a', 'b', 'c', 'd'].indexOf(key)
       if (pick >= 0 && pick < q.choices.length) choose(pick)
       else if (key === 'arrowleft') go(index - 1)
@@ -91,7 +124,7 @@ function Test({ deckId }: { deckId: string }) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const correct = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.card.back)
+  const correct = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.answer)
   const missed = questions.filter((qq) => !correct.includes(qq)).map((qq) => qq.card)
 
   return (
@@ -100,7 +133,7 @@ function Test({ deckId }: { deckId: string }) {
         <h1 className="min-w-0 flex-1 truncate font-semibold">
           {deck.name} <span className="font-normal text-neutral-600">· Practice test</span>
         </h1>
-        {!submitted && (
+        {started && !submitted && (
           <span className="text-sm text-neutral-600 tabular-nums" aria-live="polite">
             {answered} / {total} answered
           </span>
@@ -109,7 +142,34 @@ function Test({ deckId }: { deckId: string }) {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10">
-        {submitted ? (
+        {!started ? (
+          <SetupPanel
+            title="Practice test"
+            count={{ n: plannedCount, noun: 'question' }}
+            onStart={begin}
+          >
+            <div className={setupRow}>
+              <span>Cards</span>
+              <Segmented label="Cards" value={setup.which} onChange={(which) => setSetup({ ...setup, which })} options={whichOptions} />
+            </div>
+            <div className={setupRow}>
+              <span>Prompt</span>
+              <Segmented
+                label="Prompt"
+                value={setup.prompt}
+                onChange={(prompt) => setSetup({ ...setup, prompt })}
+                options={[
+                  { value: 'term', label: 'Term' },
+                  { value: 'definition', label: 'Definition' },
+                ]}
+              />
+            </div>
+            <div className={setupRow}>
+              <span>Questions</span>
+              <Segmented label="Questions" value={setup.count} onChange={(count) => setSetup({ ...setup, count })} options={countOptions} />
+            </div>
+          </SetupPanel>
+        ) : submitted ? (
           <section aria-labelledby="result-title" className="w-full max-w-lg animate-[card-in_250ms_ease-out] border border-neutral-300 bg-white motion-reduce:animate-none">
             <header className="border-b border-neutral-300 px-5 py-3">
               <h2 id="result-title" className="font-semibold">Test complete</h2>
@@ -153,7 +213,7 @@ function Test({ deckId }: { deckId: string }) {
                 <div className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
                   Question {index + 1} of {total}
                 </div>
-                <h2 id="q-prompt" className="mt-1.5 text-xl font-medium leading-snug">{q.card.front}</h2>
+                <h2 id="q-prompt" className="mt-1.5 text-xl font-medium leading-snug">{q.prompt}</h2>
               </header>
               <div role="radiogroup" aria-labelledby="q-prompt">
                 {q.choices.map((choice, i) => {

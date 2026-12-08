@@ -50,7 +50,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
 | Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck over time-ago, score right, `font-semibold`). No primary | — | — |
 | Practice test | bare header (deck · Practice test, answered count, close X); joined 32px question squares (answered `neutral-100`, current 2px bottom); question panel: eyebrow + prompt `text-xl font-medium`, choices as ruled radio rows with square A–D keys (selected: dark key + `neutral-100` row); footer Previous / Next, Submit = primary on last. Result panel like Session summary | — | — |
-| Start panel | first screen of the study page; panel like Session summary: deck title; X (exit to deck, also Esc) top right; rows Cards (All/Not known/Starred), Front, Shuffle; footer: More options (→ custom session dialog), count, Start (primary, focused). Study buttons elsewhere link straight here | enters like a card | — |
+| Start panel | `SetupPanel` frame before any session: square `max-w-lg`; title (+ X if the page header has none); option rows (label left, control right); footer: optional left action, count, Start (primary, focused). Flashcards: Cards / Front / Shuffle + More options. Practice test: Cards / Prompt (Term/Definition) / Questions (5/10/All). Study/Take test link straight here | enters like a card | — |
 | Card list | each card its own square box (1px `neutral-300`, gap-2): term `font-medium` │ 1px `neutral-200` divider │ definition `neutral-700` (2:3; stacked on phone); star toggle top right. No checkboxes, no group headings. Hide definitions → definitions blurred 6px; hover/focus peeks, click keeps shown | blur 150ms | — |
 | Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
 | Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
@@ -77,7 +77,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
-- `src/components/StartPanel.tsx`: basic session options before studying. `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
+- `src/components/SetupPanel.tsx`: shared frame; `StartPanel.tsx`: flashcard options (+ Cards filter shared with the test). `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home, Tests); `meta` + `action` props.
 - Saved results: `src/study/testResults.tsx`.
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
