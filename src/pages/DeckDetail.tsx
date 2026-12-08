@@ -72,7 +72,7 @@ export default function DeckDetail() {
           <h2 id="cards-heading" className="w-full text-xl font-semibold sm:w-auto sm:flex-1">
             Cards <span className="font-normal text-neutral-600 tabular-nums">{cards.length}</span>
           </h2>
-          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 sm:w-64 sm:flex-none border border-neutral-300 bg-white px-2 text-sm">
+          <label className="flex h-8 w-full items-center gap-2 sm:w-64 border border-neutral-300 bg-white px-2 text-sm">
             <span className="sr-only">Search cards</span>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500">
               <circle cx="11" cy="11" r="7" />

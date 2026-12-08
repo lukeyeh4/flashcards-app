@@ -47,7 +47,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Stat strip | joined square cells, 1px `neutral-300`; eyebrow label, `text-2xl font-semibold` real value; no placeholders | — | — |
 | Toolbar | h-8: square search input + keycaps; bulk-action band (`neutral-50`) only while items are selected | — | — |
 | Deck list | ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
-| Card list | ruled rows (1px `neutral-200`), `py-2.5 text-sm`: front `font-medium` over back `neutral-600`; optional leading control; meta `text-xs neutral-600` right; ★ if starred. Group band: `neutral-50`, xs uppercase label + count, sticky; hidden when only one group. Inset matches container (`px-5` dialogs) | — | — |
+| Card list | each card its own square box (1px `neutral-300`, gap-2): term `font-medium` │ 1px `neutral-200` divider │ definition `neutral-700` (2:3; stacked on phone); star toggle top right; optional leading control. No group headings anywhere. Hide definitions → `neutral-100` "Peek" block, click to reveal one | — | — |
 | Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
 | Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
@@ -73,7 +73,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home).
-- `src/components/CardList.tsx`: every list of cards uses it (`groupBy` none/deck/section, `meta`, `leading`). No ad-hoc card rows or tables.
+- `src/components/CardList.tsx`: every list of cards uses it (`leading`, `hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
 - `src/components/SettingsCog.tsx`: icon button pattern.
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
