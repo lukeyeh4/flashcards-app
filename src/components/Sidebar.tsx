@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import ClassSwitcher from './ClassSwitcher'
-import { tags } from '../data/sample'
+
+// Square, ruled navigation (see DESIGN.md › Sidebar). Vertical from md up; a compact top bar on phones.
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -14,29 +15,29 @@ export default function Sidebar() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col gap-1 border-b border-neutral-300 bg-neutral-100 px-4 py-6 md:w-60 md:flex-none md:border-r md:border-b-0"
+      className="flex flex-col gap-3 border-b border-neutral-300 bg-neutral-50 px-4 py-3 md:w-60 md:flex-none md:gap-6 md:border-r md:border-b-0 md:py-6"
     >
       <ClassSwitcher />
-      {links.map((l) => (
-        <NavLink
-          key={l.to}
-          to={l.to}
-          end={l.end}
-          className={({ isActive }) =>
-            `rounded-md px-3 py-2.5 text-sm ${
-              isActive ? 'bg-neutral-200 font-semibold text-neutral-900' : 'text-neutral-700 hover:bg-neutral-200/60'
-            }`
-          }
-        >
-          {l.label}
-        </NavLink>
-      ))}
-      <div className="mt-5 px-3 text-xs font-semibold uppercase tracking-wide text-neutral-600">Tags</div>
-      {tags.map((t) => (
-        <button key={t} type="button" className="px-3 py-2 text-left text-sm text-neutral-700 hover:text-neutral-900">
-          # {t}
-        </button>
-      ))}
+      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
+        {links.map((l) => (
+          <li key={l.to}>
+            <NavLink
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) =>
+                `flex h-11 items-center whitespace-nowrap px-3 text-sm ${
+                  isActive
+                    ? // Selected: fill + 2px dark bar (left on desktop, bottom on phones).
+                      'bg-neutral-100 font-semibold text-neutral-900 shadow-[inset_0_-2px_0_var(--color-neutral-800)] md:shadow-[inset_2px_0_0_var(--color-neutral-800)]'
+                    : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
+                }`
+              }
+            >
+              {l.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </nav>
   )
 }

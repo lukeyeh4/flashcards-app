@@ -46,6 +46,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Page actions | keycaps h-11 at the title's right: secondary, then primary, then `⋯` menu (`align="end"`) | — | — |
 | Stat strip | joined square cells, 1px `neutral-300`; eyebrow label, `text-2xl font-semibold` real value; no placeholders | — | — |
 | Toolbar | h-8: square search input + keycaps; toggles use the pressed keycap look | — | — |
+| Sidebar | `neutral-50`, right rule; class switcher = full-width 44px keycap + ruled menu; links 44px square rows, current = `neutral-100` + 2px dark bar (left; bottom on phones, where links become a scrolling top row). No tags, no rounded pills | hover `neutral-100` | — |
 | Deck list | ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
 | X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
 | Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck over time-ago, score right, `font-semibold`). No primary | — | — |
