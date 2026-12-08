@@ -39,6 +39,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
 | Dialog | square, `max-w-lg` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
+| Select | keycap trigger, full width, `font-normal`, no caret | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
 | Primary keycap | square, `neutral-800` fill, white text | 1px `neutral-900`, 2px bottom | — |
@@ -56,4 +57,5 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
 - `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
+- `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.

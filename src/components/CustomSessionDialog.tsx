@@ -1,10 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
 import { keycapClass } from './Dropdown'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
+import Select, { type SelectOption } from './Select'
 import { cardById, deckTree, flaggedCards, missedLastSession } from '../data/sample'
+import { shuffled } from '../study/session'
 
-// Wireframe: picking decks/sections and the include filter is live (counts update);
-// sorting, repetition and "Start session" don't build a session yet.
+// Builds a study session from decks/sections + include filter, ordered by Sorting.
+
+export type Front = 'term' | 'definition'
+export type SessionConfig = { ids: string[]; front: Front; repeatMissed: boolean }
+
+type Sorting = 'shuffled' | 'deck' | 'weakest' | 'recent'
+type Repetition = 'once' | 'repeat-missed' | 'spaced'
+
+const sortingOptions: SelectOption<Sorting>[] = [
+  { value: 'shuffled', label: 'Shuffled' },
+  { value: 'deck', label: 'Deck order' },
+  { value: 'weakest', label: 'Weakest first' },
+  { value: 'recent', label: 'Least recently studied', disabled: true },
+]
+const repetitionOptions: SelectOption<Repetition>[] = [
+  { value: 'once', label: 'Once through' },
+  { value: 'repeat-missed', label: 'Repeat missed until correct' },
+  { value: 'spaced', label: 'Spaced repetition', disabled: true },
+]
+const frontOptions: SelectOption<Front>[] = [
+  { value: 'term', label: 'Term' },
+  { value: 'definition', label: 'Definition' },
+]
+
+/** Lower = weaker: missed last time, then still learning, then new, then known. */
+function weakness(id: string): number {
+  if (missedLastSession.has(id)) return 0
+  const status = cardById.get(id)?.status
+  return status === 'Learning' ? 1 : status === 'New' ? 2 : 3
+}
+
+function sortIds(ids: string[], sorting: Sorting): string[] {
+  if (sorting === 'shuffled') return shuffled(ids)
+  if (sorting === 'weakest') return [...ids].sort((a, b) => weakness(a) - weakness(b))
+  return ids
+}
 
 type Include = 'all' | 'unknown' | 'missed' | 'flagged'
 
@@ -16,17 +52,29 @@ const includeOptions: { value: Include; label: string; test: (id: string) => boo
 ]
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
-const field = 'h-8 border border-neutral-300 bg-white px-2 text-sm'
 
 /** Dark keycap for the one primary action. */
 const keycapPrimary =
   'inline-flex h-8 items-center border border-b-2 border-neutral-900 bg-neutral-800 px-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40'
 
-export default function CustomSessionDialog({ open, onClose, deckId }: { open: boolean; onClose: () => void; deckId: string }) {
+export default function CustomSessionDialog({
+  open,
+  onClose,
+  onStart,
+  deckId,
+}: {
+  open: boolean
+  onClose: () => void
+  onStart: (config: SessionConfig) => void
+  deckId: string
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const startDeck = deckTree.find((n) => n.id === deckId)
   const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
   const [include, setInclude] = useState<Include>('all')
+  const [sorting, setSorting] = useState<Sorting>('shuffled')
+  const [repetition, setRepetition] = useState<Repetition>('once')
+  const [front, setFront] = useState<Front>('term')
 
   useEffect(() => {
     const d = ref.current
@@ -37,7 +85,14 @@ export default function CustomSessionDialog({ open, onClose, deckId }: { open: b
 
   const test = includeOptions.find((o) => o.value === include)!.test
   const countCards = (ids: string[]) => ids.filter(test).length
-  const total = countCards([...new Set(selectedCardIds(deckTree, selected))])
+  // Distinct selected cards that pass the include filter, in deck/section order.
+  const ids = [...new Set(selectedCardIds(deckTree, selected))].filter(test)
+  const total = ids.length
+
+  function start() {
+    onStart({ ids: sortIds(ids, sorting), front, repeatMissed: repetition === 'repeat-missed' })
+    onClose()
+  }
 
   return (
     <dialog
@@ -84,31 +139,11 @@ export default function CustomSessionDialog({ open, onClose, deckId }: { open: b
         />
       </section>
 
+      {/* Menus open upward: they sit near the bottom of the dialog. */}
       <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
-        <label className="flex flex-col gap-1.5">
-          <span className={sectionLabel}>Sorting</span>
-          <select className={field}>
-            <option>Shuffled</option>
-            <option>Deck order</option>
-            <option>Weakest first</option>
-            <option>Least recently studied</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className={sectionLabel}>Repetition</span>
-          <select className={field}>
-            <option>Once through</option>
-            <option>Repeat missed until correct</option>
-            <option disabled>Spaced repetition (soon)</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className={sectionLabel}>Front</span>
-          <select className={field}>
-            <option>Term</option>
-            <option>Definition</option>
-          </select>
-        </label>
+        <Select label="Sorting" value={sorting} options={sortingOptions} onChange={setSorting} placement="up" />
+        <Select label="Repetition" value={repetition} options={repetitionOptions} onChange={setRepetition} placement="up" />
+        <Select label="Front" value={front} options={frontOptions} onChange={setFront} placement="up" />
       </div>
 
       <footer className="flex items-center gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
@@ -116,7 +151,7 @@ export default function CustomSessionDialog({ open, onClose, deckId }: { open: b
           {total} {total === 1 ? 'card' : 'cards'} selected
         </span>
         <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>Cancel</button>
-        <button type="button" onClick={onClose} disabled={total === 0} className={keycapPrimary}>Start session</button>
+        <button type="button" onClick={start} disabled={total === 0} className={keycapPrimary}>Start session</button>
       </footer>
     </dialog>
   )

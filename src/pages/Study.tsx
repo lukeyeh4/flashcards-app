@@ -1,9 +1,9 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
-import CustomSessionDialog from '../components/CustomSessionDialog'
+import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
-import { cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
+import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
 import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
 
 function formatTime(seconds: number) {
@@ -35,14 +35,33 @@ export default function Study() {
 
 function StudySession({ deck }: { deck: Deck }) {
   const navigate = useNavigate()
-  const deckCards = cardsForDeck(deck.id)
-  const byId = new Map(deckCards.map((c) => [c.id, c]))
+  const deckIds = cardsForDeck(deck.id).map((c) => c.id)
 
   const [customOpen, setCustomOpen] = useState(false)
-  const [state, dispatch] = useReducer(sessionReducer, deckCards.map((c) => c.id), startSession)
+  /** Set while studying a custom session instead of the whole deck. */
+  const [custom, setCustom] = useState<SessionConfig | null>(null)
+  const [state, dispatch] = useReducer(sessionReducer, deckIds, (ids) => startSession(ids))
   const done = isDone(state)
   const elapsed = useElapsed(!done)
-  const current = done ? undefined : byId.get(state.order[state.index])
+  const current = done ? undefined : cardById.get(state.order[state.index])
+  const front: Front = custom?.front ?? 'term'
+
+  const cardRef = useRef<HTMLButtonElement>(null)
+  // After starting a custom session, put focus on the card so Space/1/2 work right away.
+  // (Runs after the dialog's own effect has closed it and restored focus elsewhere.)
+  useEffect(() => {
+    if (custom) cardRef.current?.focus()
+  }, [custom])
+
+  function startCustom(config: SessionConfig) {
+    setCustom(config)
+    dispatch({ type: 'restart', ids: config.ids, repeatMissed: config.repeatMissed })
+  }
+
+  function studyWholeDeck() {
+    setCustom(null)
+    dispatch({ type: 'restart', ids: deckIds, repeatMissed: false })
+  }
 
   const total = state.order.length
   const deckPath = `/decks/${deck.id}`
@@ -73,7 +92,7 @@ function StudySession({ deck }: { deck: Deck }) {
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-300 bg-white px-6 py-3">
         <h1 className="flex flex-wrap items-center gap-2 font-semibold">
-          <Dropdown label={deck.name}>
+          <Dropdown label={custom ? 'Custom session' : deck.name}>
             {(close) => (
               <>
                 <div className={menuLabelClass}>Switch deck</div>
@@ -82,12 +101,16 @@ function StudySession({ deck }: { deck: Deck }) {
                     key={d.id}
                     role="menuitem"
                     to={`/decks/${d.id}/study`}
-                    onClick={() => close()}
-                    aria-current={d.id === deck.id ? 'page' : undefined}
+                    onClick={() => {
+                      close()
+                      // Same URL won't remount, so leave a custom session explicitly.
+                      if (d.id === deck.id && custom) studyWholeDeck()
+                    }}
+                    aria-current={d.id === deck.id && !custom ? 'page' : undefined}
                     className={menuItemClass}
                   >
                     {d.name}
-                    <span className="text-xs text-neutral-600">{d.id === deck.id ? '✓' : `${d.cardCount} cards`}</span>
+                    <span className="text-xs text-neutral-600">{d.id === deck.id && !custom ? '✓' : `${d.cardCount} cards`}</span>
                   </Link>
                 ))}
                 <button
@@ -99,7 +122,8 @@ function StudySession({ deck }: { deck: Deck }) {
                   }}
                   className={menuItemClass}
                 >
-                  + Create custom study session
+                  {custom ? 'Edit custom session' : '+ Create custom study session'}
+                  {custom && <span className="text-xs text-neutral-600">✓</span>}
                 </button>
               </>
             )}
@@ -129,30 +153,44 @@ function StudySession({ deck }: { deck: Deck }) {
         {total === 0 ? (
           <EmptyDeck deckPath={deckPath} />
         ) : current ? (
-          <FlipCard card={current} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
+          <FlipCard buttonRef={cardRef} card={current} front={front} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
         ) : (
           <Summary
             state={state}
-            byId={byId}
             elapsed={elapsed}
             deckPath={deckPath}
             onStudyMissed={() => dispatch({ type: 'restart', ids: missedIds(state) })}
-            onRestart={() => dispatch({ type: 'restart', ids: deckCards.map((c) => c.id) })}
+            onRestart={() => dispatch({ type: 'restart', ids: custom?.ids ?? deckIds })}
           />
         )}
       </main>
 
-      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} deckId={deck.id} />
+      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckId={deck.id} />
     </div>
   )
 }
 
-function FlipCard({ card: c, flipped, onFlip }: { card: Card; flipped: boolean; onFlip: () => void }) {
+function FlipCard({
+  buttonRef,
+  card,
+  front,
+  flipped,
+  onFlip,
+}: {
+  buttonRef?: Ref<HTMLButtonElement>
+  card: Card
+  front: Front
+  flipped: boolean
+  onFlip: () => void
+}) {
+  // "Front: Definition" swaps which side is shown first.
+  const c = front === 'definition' ? { front: card.back, back: card.front } : card
   // Each face shows only its own text: nothing else on the card.
   const face =
     'col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={onFlip}
       aria-label={flipped ? `Answer: ${c.back}. Click to show the question.` : `Question: ${c.front}. Click to reveal the answer.`}
@@ -170,22 +208,21 @@ function FlipCard({ card: c, flipped, onFlip }: { card: Card; flipped: boolean; 
 
 function Summary({
   state,
-  byId,
   elapsed,
   deckPath,
   onStudyMissed,
   onRestart,
 }: {
   state: SessionState
-  byId: Map<string, Card>
   elapsed: number
   deckPath: string
   onStudyMissed: () => void
   onRestart: () => void
 }) {
   const missed = missedIds(state)
-  const total = state.order.length
-  const got = total - missed.length
+  // Counted per answer, so repeats of a missed card count too.
+  const total = state.grades.length
+  const got = state.grades.filter((g) => g === 'got').length
   return (
     <section className={`${card} flex w-full max-w-2xl flex-col gap-5 p-8`} aria-label="Session summary">
       <div>
@@ -201,7 +238,7 @@ function Summary({
           <div className="text-sm font-semibold">Missed cards</div>
           <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-300">
             {missed.map((id) => {
-              const c = byId.get(id)!
+              const c = cardById.get(id)!
               return (
                 <li key={id} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3 text-sm">
                   <span className="font-medium">{c.front}</span>
@@ -222,7 +259,7 @@ function Summary({
           </button>
         )}
         <button type="button" onClick={onRestart} className={missed.length > 0 ? btnSecondary : btnPrimary}>
-          Restart deck
+          Restart
         </button>
         <Link to={deckPath} className={btnSecondary}>Back to deck</Link>
       </div>

@@ -22,8 +22,17 @@ export default function Dropdown({
   children,
   buttonClassName = keycapClass,
   openClassName = keycapOpenClass,
+  placement = 'down',
+  block = false,
+  ariaLabel,
 }: {
   label: ReactNode
+  /** Open below (default) or above the trigger, e.g. near the bottom of a dialog. */
+  placement?: 'down' | 'up'
+  /** Fill the container's width; the menu is then at least as wide as the trigger. */
+  block?: boolean
+  /** Accessible name for the trigger when its visible text isn't enough. */
+  ariaLabel?: string
   /** Look of the trigger button; defaults to the keycap style (see DESIGN.md). */
   buttonClassName?: string
   /** Extra classes on the trigger while its menu is open. */
@@ -38,7 +47,7 @@ export default function Dropdown({
   const menuId = useId()
 
   const items = () =>
-    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])
+    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [])
 
   function close(returnFocus = true) {
     setOpen(false)
@@ -69,15 +78,16 @@ export default function Dropdown({
   }
 
   return (
-    <div ref={rootRef} className="relative inline-block">
+    <div ref={rootRef} className={`relative ${block ? 'block w-full' : 'inline-block'}`}>
       <button
         ref={buttonRef}
         type="button"
         aria-haspopup="menu"
+        aria-label={ariaLabel}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center ${buttonClassName} ${open ? openClassName : ''}`}
+        className={`inline-flex items-center ${block ? 'w-full' : ''} ${buttonClassName} ${open ? openClassName : ''}`}
       >
         {label}
       </button>
@@ -87,11 +97,14 @@ export default function Dropdown({
         id={menuId}
         role="menu"
         onKeyDown={onMenuKeyDown}
-        className={`absolute left-0 top-full z-10 mt-1 w-max min-w-64 origin-top-left border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
+        className={`absolute left-0 z-10 w-max border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
+          placement === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
+        } ${block ? 'min-w-full' : 'min-w-64'} ${
           // Visibility flips instantly on open (so items can take focus) and only at the end on close.
+          // Closed, the menu sits 4px toward the trigger so it slides away from it on open.
           open
             ? 'visible translate-y-0 opacity-100 transition-[opacity,translate]'
-            : 'invisible -translate-y-1 opacity-0 transition-[opacity,translate,visibility]'
+            : `invisible opacity-0 transition-[opacity,translate,visibility] ${placement === 'up' ? 'translate-y-1' : '-translate-y-1'}`
         }`}
       >
         {children((returnFocus = false) => close(returnFocus))}

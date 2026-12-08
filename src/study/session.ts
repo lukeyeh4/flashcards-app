@@ -11,6 +11,8 @@ export type SessionState = {
   flipped: boolean
   /** Grades for order[0..index-1], in the same order. */
   grades: Grade[]
+  /** Missed cards are re-queued at the end until answered correctly. */
+  repeatMissed: boolean
 }
 
 export type SessionAction =
@@ -18,21 +20,22 @@ export type SessionAction =
   | { type: 'grade'; grade: Grade }
   | { type: 'undo' }
   | { type: 'shuffle' }
-  | { type: 'restart'; ids: string[] }
+  | { type: 'restart'; ids: string[]; repeatMissed?: boolean }
 
-export function startSession(ids: string[]): SessionState {
-  return { order: [...ids], index: 0, flipped: false, grades: [] }
+export function startSession(ids: string[], repeatMissed = false): SessionState {
+  return { order: [...ids], index: 0, flipped: false, grades: [], repeatMissed }
 }
 
 export function isDone(s: SessionState): boolean {
   return s.index >= s.order.length
 }
 
+/** Distinct cards missed at least once, in first-missed order. */
 export function missedIds(s: SessionState): string[] {
-  return s.grades.flatMap((g, i) => (g === 'missed' ? [s.order[i]] : []))
+  return [...new Set(s.grades.flatMap((g, i) => (g === 'missed' ? [s.order[i]] : [])))]
 }
 
-function shuffled<T>(items: T[]): T[] {
+export function shuffled<T>(items: T[]): T[] {
   const a = [...items]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -48,10 +51,23 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
     case 'grade':
       // Grading is only allowed once the answer has been seen.
       if (isDone(s) || !s.flipped) return s
-      return { ...s, index: s.index + 1, flipped: false, grades: [...s.grades, action.grade] }
+      return {
+        ...s,
+        index: s.index + 1,
+        flipped: false,
+        grades: [...s.grades, action.grade],
+        order: s.repeatMissed && action.grade === 'missed' ? [...s.order, s.order[s.index]] : s.order,
+      }
     case 'undo':
       if (s.index === 0) return s
-      return { ...s, index: s.index - 1, flipped: true, grades: s.grades.slice(0, -1) }
+      return {
+        ...s,
+        index: s.index - 1,
+        flipped: true,
+        grades: s.grades.slice(0, -1),
+        // Drop the re-queued copy that grading this card as missed appended.
+        order: s.repeatMissed && s.grades.at(-1) === 'missed' ? s.order.slice(0, -1) : s.order,
+      }
     case 'shuffle':
       // Only reorder cards not yet seen; the current card stays put until graded.
       if (isDone(s)) return s
@@ -60,6 +76,6 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
         order: [...s.order.slice(0, s.index + 1), ...shuffled(s.order.slice(s.index + 1))],
       }
     case 'restart':
-      return startSession(action.ids)
+      return startSession(action.ids, action.repeatMissed ?? s.repeatMissed)
   }
 }
