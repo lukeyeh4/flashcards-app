@@ -6,7 +6,7 @@ export const menuItemClass =
 
 /** Keycap trigger (see DESIGN.md). */
 export const keycapClass =
-  'h-8 rounded-[3px] border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
+  'h-8 border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
 /** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
 export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
 
