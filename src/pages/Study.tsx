@@ -237,25 +237,33 @@ function FlipCard({
   const c = front === 'definition' ? { front: card.back, back: card.front } : card
   // Each face shows only its own text: nothing else on the card.
   const face =
-    'col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
-  // The star sits over the card's top-right corner, same spot on both sides (a sibling: buttons can't nest).
+    'relative col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
+  // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
+  // button is a full-size layer underneath; the faces let clicks through except on the star.
+  const star = (showing: boolean) => (
+    <StarButton starred={starred} onToggle={onToggleStar} inactive={!showing} className="pointer-events-auto absolute top-2 right-2" />
+  )
   return (
-    <div className="relative w-full max-w-2xl">
+    <div className="relative w-full max-w-2xl perspective-[1200px]">
       <button
         ref={buttonRef}
         type="button"
         onClick={onFlip}
         aria-label={flipped ? `Answer: ${c.back}. Click to show the question.` : `Question: ${c.front}. Click to reveal the answer.`}
-        className="w-full perspective-[1200px]"
+        className="absolute inset-0 rounded-2xl"
+      />
+      <div
+        className={`pointer-events-none grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div
-          className={`grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
-        >
-          <div className={face}>{c.front}</div>
-          <div className={`${face} rotate-y-180`}>{c.back}</div>
+        <div className={face}>
+          {c.front}
+          {star(!flipped)}
         </div>
-      </button>
-      <StarButton starred={starred} onToggle={onToggleStar} className="absolute top-2 right-2" />
+        <div className={`${face} rotate-y-180`}>
+          {c.back}
+          {star(flipped)}
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,19 +1,32 @@
 import { useState } from 'react'
 
 // Subtle star toggle: light outline until hovered; filled when starred. Pops on starring.
-export default function StarButton({ starred, onToggle, className = '' }: { starred: boolean; onToggle: () => void; className?: string }) {
+export default function StarButton({
+  starred,
+  onToggle,
+  inactive = false,
+  className = '',
+}: {
+  starred: boolean
+  onToggle: () => void
+  /** On the card's hidden side: still drawn (it turns with the card) but not clickable, focusable or announced. */
+  inactive?: boolean
+  className?: string
+}) {
   const [pop, setPop] = useState(false)
   return (
     <button
       type="button"
       aria-pressed={starred}
+      aria-hidden={inactive || undefined}
+      tabIndex={inactive ? -1 : undefined}
       aria-label="Star card"
       title="Star (S)"
       onClick={() => {
         if (!starred) setPop(true)
         onToggle()
       }}
-      className={`group flex size-9 items-center justify-center ${className}`}
+      className={`group flex size-9 items-center justify-center ${className} ${inactive ? 'pointer-events-none!' : ''}`}
     >
       <svg
         aria-hidden="true"
