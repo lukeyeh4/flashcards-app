@@ -4,14 +4,6 @@ import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import { cardsForDeck, deckById, type Card } from '../data/sample'
 import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
 
-function Kbd({ children }: { children: string }) {
-  return (
-    <kbd className="rounded border border-b-2 border-neutral-400 bg-white px-1.5 text-[11px] font-normal text-neutral-700">
-      {children}
-    </kbd>
-  )
-}
-
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
@@ -44,8 +36,6 @@ export default function Study() {
   const elapsed = useElapsed(!done)
   const current = done ? undefined : byId.get(state.order[state.index])
 
-  const missed = state.grades.filter((g) => g === 'missed').length
-  const got = state.grades.length - missed
   const total = state.order.length
   const deckPath = `/decks/${deck.id}`
 
@@ -67,80 +57,19 @@ export default function Study() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate, deckPath])
 
+  // Deliberately bare: just the heading and the card. Keyboard still works
+  // (Space flip, 1/2 grade, Z undo, E edit, Esc exit); add visible controls as needed.
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
-      <header className="flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white px-8 py-4">
-        <Link to={deckPath} className={`${btnSecondary} h-10`}>✕ Exit</Link>
-        <div className="min-w-60 flex-1">
-          <h1 className="font-semibold">{deck.name} · Flashcards</h1>
-          <div className="mt-1.5 flex items-center gap-2.5">
-            <div
-              className="h-1.5 flex-1 rounded bg-neutral-200"
-              role="progressbar"
-              aria-label="Session progress"
-              aria-valuemin={0}
-              aria-valuemax={total}
-              aria-valuenow={state.index}
-            >
-              <div className="h-1.5 rounded bg-neutral-500 transition-[width]" style={{ width: `${total ? (state.index / total) * 100 : 0}%` }} />
-            </div>
-            <span className="text-sm text-neutral-600">{Math.min(state.index, total)} / {total}</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'undo' })}
-            disabled={state.index === 0}
-            className={`${btnSecondary} h-10 px-3 disabled:opacity-40`}
-          >
-            ↶ Undo
-          </button>
-          <Link to={`${deckPath}/cards/new`} className={`${btnSecondary} h-10 px-3`}>✎ Edit card</Link>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'shuffle' })}
-            disabled={done}
-            className={`${btnSecondary} h-10 px-3 disabled:opacity-40`}
-          >
-            Shuffle
-          </button>
-        </div>
+      <header className="border-b border-neutral-300 bg-white px-8 py-4">
+        <h1 className="font-semibold">{deck.name} · Flashcards</h1>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center gap-7 px-6 py-10">
-        <div className="flex gap-4 text-sm text-neutral-600" aria-live="polite">
-          <span>Missed: {missed}</span><span>·</span><span>Got it: {got}</span><span>·</span><span>Time: {formatTime(elapsed)}</span>
-        </div>
-
+      <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
         {total === 0 ? (
           <EmptyDeck deckPath={deckPath} />
         ) : current ? (
-          <>
-            <FlipCard card={current} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
-
-            <div className="flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'grade', grade: 'missed' })}
-                disabled={!state.flipped}
-                className={`${btnSecondary} h-13 min-w-36 font-semibold disabled:opacity-40`}
-              >
-                Missed it <Kbd>1</Kbd>
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'grade', grade: 'got' })}
-                disabled={!state.flipped}
-                className={`${btnPrimary} h-13 min-w-36 disabled:opacity-40`}
-              >
-                Got it <Kbd>2</Kbd>
-              </button>
-            </div>
-            <p className="text-center text-xs text-neutral-600">
-              {state.flipped ? 'How did you do?' : 'Reveal the answer, then grade yourself.'}
-            </p>
-          </>
+          <FlipCard card={current} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
         ) : (
           <Summary
             state={state}
@@ -152,14 +81,6 @@ export default function Study() {
           />
         )}
       </main>
-
-      <footer className="flex flex-wrap justify-center gap-5 border-t border-neutral-200 bg-white px-6 py-3.5 text-xs text-neutral-600">
-        <span><Kbd>Space</Kbd> flip</span>
-        <span><Kbd>1</Kbd> / <Kbd>2</Kbd> grade</span>
-        <span><Kbd>Z</Kbd> undo</span>
-        <span><Kbd>E</Kbd> edit</span>
-        <span><Kbd>Esc</Kbd> exit</span>
-      </footer>
     </div>
   )
 }
