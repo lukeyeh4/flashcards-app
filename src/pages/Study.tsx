@@ -176,7 +176,7 @@ function FlipCard({ card: c, flipped, onFlip }: { card: Card; flipped: boolean; 
       className="w-full max-w-2xl perspective-[1200px]"
     >
       <div
-        className={`grid min-h-108 transition-transform duration-500 transform-3d motion-reduce:transition-none ${flipped ? 'rotate-y-180' : ''}`}
+        className={`grid aspect-[3/2] transition-transform duration-500 transform-3d motion-reduce:transition-none ${flipped ? 'rotate-y-180' : ''}`}
       >
         <div className={face}>{c.front}</div>
         <div className={`${face} rotate-y-180`}>{c.back}</div>
