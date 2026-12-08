@@ -6,6 +6,7 @@ import Modal from '../components/Modal'
 import { CloseButton } from '../components/XIcon'
 import { cardsForDeck, deckById, decks, type Card } from '../data/sample'
 import { shuffled } from '../study/session'
+import { useTestResults } from '../study/testResults'
 
 // Practice test: one multiple-choice question at a time, then a score panel.
 // Same language as the study page: bare header, square panels, ruled rows, one primary action.
@@ -41,6 +42,7 @@ function Test({ deckId }: { deckId: string }) {
   const [answers, setAnswers] = useState<(number | undefined)[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [missedOpen, setMissedOpen] = useState(false)
+  const { addResult } = useTestResults()
 
   const total = questions.length
   const q = questions[index]
@@ -54,6 +56,11 @@ function Test({ deckId }: { deckId: string }) {
   }
   function go(to: number) {
     setIndex(Math.max(0, Math.min(total - 1, to)))
+  }
+  function submit() {
+    const score = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.card.back).length
+    addResult({ deckId: deck.id, score, total })
+    setSubmitted(true)
   }
   function retake() {
     setQuestions(buildQuestions(deck.id))
@@ -75,7 +82,7 @@ function Test({ deckId }: { deckId: string }) {
       else if (key === 'arrowleft') go(index - 1)
       else if (key === 'arrowright') go(index + 1)
       else if (key === 'enter' && !(e.target instanceof HTMLButtonElement)) {
-        if (isLast) setSubmitted(true)
+        if (isLast) submit()
         else go(index + 1)
       } else return
       e.preventDefault()
@@ -181,7 +188,7 @@ function Test({ deckId }: { deckId: string }) {
                 </button>
                 <span className="flex-1" />
                 {isLast ? (
-                  <button type="button" onClick={() => setSubmitted(true)} className={`h-8 ${keycapPrimaryClass}`}>
+                  <button type="button" onClick={() => submit()} className={`h-8 ${keycapPrimaryClass}`}>
                     Submit
                   </button>
                 ) : (

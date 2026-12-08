@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { FlashcardSettingsProvider } from './settings/flashcardSettings'
 import { StarredProvider } from './study/starred'
+import { TestResultsProvider } from './study/testResults'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <FlashcardSettingsProvider>
         <StarredProvider>
-          <App />
+          <TestResultsProvider>
+            <App />
+          </TestResultsProvider>
         </StarredProvider>
       </FlashcardSettingsProvider>
     </BrowserRouter>

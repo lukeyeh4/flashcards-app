@@ -48,6 +48,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Toolbar | h-8: square search input + keycaps; toggles use the pressed keycap look | — | — |
 | Deck list | ruled rows like Card list, `px-4 py-3`: name `font-medium` (→ deck page) over `N cards · studied …` `neutral-600`; quiet h-8 Study keycap right. No tiles, tags or per-row primaries | row hover `neutral-50` | — |
 | X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
+| Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck over time-ago, score right, `font-semibold`). No primary | — | — |
 | Practice test | bare header (deck · Practice test, answered count, close X); joined 32px question squares (answered `neutral-100`, current 2px bottom); question panel: eyebrow + prompt `text-xl font-medium`, choices as ruled radio rows with square A–D keys (selected: dark key + `neutral-100` row); footer Previous / Next, Submit = primary on last. Result panel like Session summary | — | — |
 | Start panel | first screen of the study page; panel like Session summary: deck title; X (exit to deck, also Esc) top right; rows Cards (All/Not known/Starred), Front, Shuffle; footer: More options (→ custom session dialog), count, Start (primary, focused). Study buttons elsewhere link straight here | enters like a card | — |
 | Card list | each card its own square box (1px `neutral-300`, gap-2): term `font-medium` │ 1px `neutral-200` divider │ definition `neutral-700` (2:3; stacked on phone); star toggle top right. No checkboxes, no group headings. Hide definitions → definitions blurred 6px; hover/focus peeks, click keeps shown | blur 150ms | — |
@@ -77,7 +78,8 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/StartPanel.tsx`: basic session options before studying. `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
-- `src/components/DeckList.tsx`: every list of decks (Decks, Home).
+- `src/components/DeckList.tsx`: every list of decks (Decks, Home, Tests); `meta` + `action` props.
+- Saved results: `src/study/testResults.tsx`.
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
 - `src/components/SettingsCog.tsx`: icon button pattern.

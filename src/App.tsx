@@ -5,6 +5,7 @@ import Decks from './pages/Decks'
 import DeckDetail from './pages/DeckDetail'
 import Study from './pages/Study'
 import PracticeTest from './pages/PracticeTest'
+import Tests from './pages/Tests'
 import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
@@ -19,7 +20,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/decks" element={<Decks />} />
         <Route path="/decks/:deckId" element={<DeckDetail />} />
-        <Route path="/tests" element={<Placeholder title="Tests" />} />
+        <Route path="/tests" element={<Tests />} />
         <Route path="/stats" element={<Placeholder title="Stats" />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
