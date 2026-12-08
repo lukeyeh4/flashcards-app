@@ -43,3 +43,14 @@ dialog.modal[open]::backdrop {
   0% { scale: 0.6; }
   100% { scale: 1; }
 }
+
+/* Moving between cards (Study): the graded card slides off, the next one settles in. */
+@keyframes card-in {
+  from { opacity: 0; scale: 0.97; }
+}
+@keyframes card-out-right {
+  to { opacity: 0; translate: 40% 0; rotate: 4deg; }
+}
+@keyframes card-out-left {
+  to { opacity: 0; translate: -40% 0; rotate: -4deg; }
+}

@@ -43,6 +43,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
 | Settings row | label left, control right; min-h-12, 1px neutral-200 rule; no subtext | — | — |
 | Star | 20px icon, 36px hit area, each face's top-right (8px inset), turns with the flip; off: `neutral-300` outline, hover `neutral-500`; on: `neutral-700` fill | pops 0.6→1, 350ms overshoot, on starring | — |
+| Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
@@ -50,6 +51,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 
 ## Motion
 - Menus: fade + 4px slide down, 150ms `ease-out`, in and out. Off under reduced motion.
+- Next card: graded card slides off (Got it → right, Missed → left; 40%, ±4°, fade, 300ms ease-in); next fades/scales in 0.97→1, 250ms. Keyframes in `src/index.css`.
 - Tree expand arrow: rotates 90°, 150ms.
 - Icon buttons ("bouncy"): hover/focus rotates icon 90°, 500ms `cubic-bezier(0.34,1.56,0.64,1)` (overshoot); press scales icon to 0.9.
 - Dialogs: fade + scale 0.98→1, 150ms `ease-out`. Backdrop: radial vignette, clear center → `black/20%` edges. CSS in `src/index.css` (`dialog.modal`).

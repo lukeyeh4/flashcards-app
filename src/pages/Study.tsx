@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
-import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
+import Dropdown, { keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import { useStarred } from '../study/starred'
@@ -98,6 +98,19 @@ function StudySession({ deck }: { deck: Deck }) {
   const currentIdRef = useRef<string | undefined>(undefined)
   currentIdRef.current = current?.id
 
+  /** Copy of the card being graded, sliding off over the next one (right = got, left = missed). */
+  const [leaving, setLeaving] = useState<{ key: number; text: string; dir: 'left' | 'right' } | null>(null)
+  function grade(g: 'missed' | 'got') {
+    // Grading needs the answer seen first (same rule as the reducer).
+    if (!current || !state.flipped) return
+    // The flipped card shows its back, or its front when Front is Definition.
+    const text = front === 'definition' ? current.front : current.back
+    setLeaving((l) => ({ key: (l?.key ?? 0) + 1, text, dir: g === 'got' ? 'right' : 'left' }))
+    dispatch({ type: 'grade', grade: g })
+  }
+  const gradeRef = useRef(grade)
+  gradeRef.current = grade
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
@@ -105,8 +118,8 @@ function StudySession({ deck }: { deck: Deck }) {
       if (e.target instanceof HTMLElement && e.target.closest('header, dialog')) return
       const key = e.key.toLowerCase()
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
-      else if (key === '1') dispatch({ type: 'grade', grade: 'missed' })
-      else if (key === '2') dispatch({ type: 'grade', grade: 'got' })
+      else if (key === '1' || key === 'arrowleft') gradeRef.current('missed')
+      else if (key === '2' || key === 'arrowright') gradeRef.current('got')
       else if (key === 'z') dispatch({ type: 'undo' })
       else if (key === 's' && currentIdRef.current) toggleStar(currentIdRef.current)
       else if (key === 'e') navigate(`${deckPath}/cards/new`)
@@ -120,7 +133,7 @@ function StudySession({ deck }: { deck: Deck }) {
   }, [navigate, deckPath, toggleStar])
 
   // Deliberately bare: just the heading and the card. Keyboard still works
-  // (Space flip, 1/2 grade, Z undo, S star, E edit, Esc exit); add visible controls as needed.
+  // (Space flip, 1/2 or ←/→ grade, Z undo, S star, E edit, Esc exit).
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
@@ -187,16 +200,44 @@ function StudySession({ deck }: { deck: Deck }) {
         {total === 0 ? (
           <EmptyDeck deckPath={deckPath} />
         ) : current ? (
-          <FlipCard
-            buttonRef={cardRef}
-            card={current}
-            front={front}
-            animate={settings.animate}
-            flipped={state.flipped}
-            onFlip={() => dispatch({ type: 'flip' })}
-            starred={starred.has(current.id)}
-            onToggleStar={() => toggleStar(current.id)}
-          />
+          <>
+            <div className="relative w-full max-w-2xl">
+              {/* Keyed per position so each new card mounts and plays its entrance. */}
+              <FlipCard
+                key={`${state.order.length}-${state.index}`}
+                buttonRef={cardRef}
+                card={current}
+                front={front}
+                animate={settings.animate}
+                flipped={state.flipped}
+                onFlip={() => dispatch({ type: 'flip' })}
+                starred={starred.has(current.id)}
+                onToggleStar={() => toggleStar(current.id)}
+              />
+              {leaving && (
+                <div
+                  key={leaving.key}
+                  aria-hidden="true"
+                  onAnimationEnd={() => setLeaving(null)}
+                  className={`${cardSurface} pointer-events-none absolute inset-0 z-10 motion-reduce:hidden ${
+                    leaving.dir === 'right'
+                      ? 'animate-[card-out-right_300ms_ease-in_forwards]'
+                      : 'animate-[card-out-left_300ms_ease-in_forwards]'
+                  }`}
+                >
+                  {leaving.text}
+                </div>
+              )}
+            </div>
+            <div className="mt-6 flex gap-3">
+              <button type="button" onClick={() => grade('missed')} disabled={!state.flipped} className={gradeButton}>
+                <span aria-hidden="true">✕</span> Missed
+              </button>
+              <button type="button" onClick={() => grade('got')} disabled={!state.flipped} className={gradeButton}>
+                <span aria-hidden="true">✓</span> Got it
+              </button>
+            </div>
+          </>
         ) : (
           <Summary
             state={state}
@@ -213,6 +254,13 @@ function StudySession({ deck }: { deck: Deck }) {
     </div>
   )
 }
+
+/** Look of a card face (also used for the copy that slides off when graded). */
+const cardSurface =
+  'flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm sm:text-4xl'
+
+/** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
+const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
 
 function FlipCard({
   buttonRef,
@@ -236,15 +284,14 @@ function FlipCard({
   // "Front: Definition" swaps which side is shown first.
   const c = front === 'definition' ? { front: card.back, back: card.front } : card
   // Each face shows only its own text: nothing else on the card.
-  const face =
-    'relative col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
+  const face = `relative col-start-1 row-start-1 backface-hidden ${cardSurface}`
   // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
   // button is a full-size layer underneath; the faces let clicks through except on the star.
   const star = (showing: boolean) => (
     <StarButton starred={starred} onToggle={onToggleStar} inactive={!showing} className="pointer-events-auto absolute top-2 right-2" />
   )
   return (
-    <div className="relative w-full max-w-2xl perspective-[1200px]">
+    <div className="relative w-full perspective-[1200px] animate-[card-in_250ms_ease-out] motion-reduce:animate-none">
       <button
         ref={buttonRef}
         type="button"
