@@ -26,7 +26,7 @@ export default function Home() {
           <div className="min-w-56 flex-1">
             <div className={eyebrow}>Continue where you left off</div>
             <div className="mt-1.5 text-lg font-semibold">{resume.name} · Flashcards</div>
-            <div className="mt-1 text-sm text-neutral-600">18 of {resume.cardCount} cards reviewed</div>
+            <div className="mt-1 text-sm text-neutral-600">{resume.cardCount} cards · last studied {resume.lastStudied}</div>
             <div className="mt-3 h-2 rounded bg-neutral-200">
               <div className="h-2 w-[38%] rounded bg-neutral-500" />
             </div>

@@ -4,6 +4,43 @@ export const currentClass = { name: 'AP US History', short: 'AP' }
 
 export const tags = ['colonial', 'revolution', 'civil war', 'exam prep']
 
+export type Card = {
+  id: string
+  deckId: string
+  front: string
+  back: string
+  type: string
+  tags: string
+  status: string
+}
+
+const allCards: Card[] = [
+  // Colonial America
+  { id: 'c1', deckId: 'colonial-america', front: 'Mayflower Compact', back: '1620 agreement for self-government at Plymouth', type: 'Basic (reversible)', tags: 'plymouth', status: 'Known' },
+  { id: 'c2', deckId: 'colonial-america', front: 'Jamestown', back: 'First permanent English settlement (1607)', type: 'Basic', tags: 'virginia', status: 'Learning' },
+  { id: 'c3', deckId: 'colonial-america', front: 'The [...] Great Awakening began in the 1730s.', back: 'First', type: 'Cloze', tags: 'religion', status: 'New' },
+  { id: 'c4', deckId: 'colonial-america', front: 'Which colony was founded as a haven for Quakers?', back: 'Pennsylvania', type: 'Multiple choice', tags: 'middle colonies', status: 'Learning' },
+  { id: 'c5', deckId: 'colonial-america', front: 'Salutary neglect', back: 'British policy of loosely enforcing trade laws', type: 'Basic', tags: 'policy', status: 'New' },
+  { id: 'c6', deckId: 'colonial-america', front: "Bacon's Rebellion", back: '1676 Virginia uprising of frontier farmers against Governor Berkeley', type: 'Basic', tags: 'virginia', status: 'New' },
+  // Revolution & Constitution
+  { id: 'r1', deckId: 'revolution', front: 'Stamp Act', back: '1765 direct tax on printed materials; sparked "no taxation without representation"', type: 'Basic', tags: 'taxes', status: 'Known' },
+  { id: 'r2', deckId: 'revolution', front: 'Common Sense', back: "Thomas Paine's 1776 pamphlet arguing for independence", type: 'Basic', tags: 'ideas', status: 'Learning' },
+  { id: 'r3', deckId: 'revolution', front: 'Battle of Saratoga', back: '1777 American victory that brought France into the war', type: 'Basic', tags: 'war', status: 'New' },
+  { id: 'r4', deckId: 'revolution', front: 'Articles of Confederation', back: 'First US constitution (1781); weak central government, no power to tax', type: 'Basic', tags: 'government', status: 'New' },
+  { id: 'r5', deckId: 'revolution', front: 'Great Compromise', back: 'Bicameral Congress: House by population, Senate equal per state', type: 'Basic', tags: 'constitution', status: 'New' },
+  // Civil War & Reconstruction
+  { id: 'w1', deckId: 'civil-war', front: 'Compromise of 1850', back: 'California admitted free; stricter Fugitive Slave Act', type: 'Basic', tags: 'sectionalism', status: 'Learning' },
+  { id: 'w2', deckId: 'civil-war', front: 'Dred Scott v. Sandford', back: '1857 ruling that enslaved people were not citizens; Congress could not ban slavery in territories', type: 'Basic', tags: 'courts', status: 'New' },
+  { id: 'w3', deckId: 'civil-war', front: 'Emancipation Proclamation', back: '1863 order freeing enslaved people in Confederate-held areas', type: 'Basic', tags: 'war', status: 'Known' },
+  { id: 'w4', deckId: 'civil-war', front: '13th Amendment', back: 'Abolished slavery (1865)', type: 'Basic', tags: 'amendments', status: 'New' },
+  { id: 'w5', deckId: 'civil-war', front: 'Compromise of 1877', back: 'Hayes becomes president; federal troops leave the South, ending Reconstruction', type: 'Basic', tags: 'reconstruction', status: 'New' },
+  // Gilded Age
+  { id: 'g1', deckId: 'gilded-age', front: 'Sherman Antitrust Act', back: '1890 law banning monopolies and trusts that restrain trade', type: 'Basic', tags: 'economy', status: 'New' },
+  { id: 'g2', deckId: 'gilded-age', front: 'Gospel of Wealth', back: "Andrew Carnegie's idea that the rich should use their fortunes for public good", type: 'Basic', tags: 'ideas', status: 'Learning' },
+  { id: 'g3', deckId: 'gilded-age', front: 'Pendleton Act', back: '1883 law creating a merit-based civil service', type: 'Basic', tags: 'government', status: 'New' },
+  { id: 'g4', deckId: 'gilded-age', front: 'Homestead Strike', back: '1892 violent steelworkers strike against Carnegie Steel', type: 'Basic', tags: 'labor', status: 'New' },
+]
+
 export type Deck = {
   id: string
   name: string
@@ -12,22 +49,18 @@ export type Deck = {
   tag: string
 }
 
-export const decks: Deck[] = [
-  { id: 'colonial-america', name: 'Colonial America', cardCount: 48, lastStudied: '2h ago', tag: 'colonial' },
-  { id: 'revolution', name: 'Revolution & Constitution', cardCount: 62, lastStudied: 'yesterday', tag: 'revolution' },
-  { id: 'civil-war', name: 'Civil War & Reconstruction', cardCount: 75, lastStudied: '3d ago', tag: 'civil war' },
-  { id: 'gilded-age', name: 'Gilded Age', cardCount: 40, lastStudied: '1w ago', tag: 'exam prep' },
+const deckInfo: Omit<Deck, 'cardCount'>[] = [
+  { id: 'colonial-america', name: 'Colonial America', lastStudied: '2h ago', tag: 'colonial' },
+  { id: 'revolution', name: 'Revolution & Constitution', lastStudied: 'yesterday', tag: 'revolution' },
+  { id: 'civil-war', name: 'Civil War & Reconstruction', lastStudied: '3d ago', tag: 'civil war' },
+  { id: 'gilded-age', name: 'Gilded Age', lastStudied: '1w ago', tag: 'exam prep' },
 ]
 
-export type CardRow = { front: string; back: string; type: string; tags: string; status: string }
+export function cardsForDeck(deckId: string): Card[] {
+  return allCards.filter((c) => c.deckId === deckId)
+}
 
-export const cards: CardRow[] = [
-  { front: 'Mayflower Compact', back: '1620 agreement for self-government at Plymouth', type: 'Basic (reversible)', tags: 'plymouth', status: 'Known' },
-  { front: 'Jamestown', back: 'First permanent English settlement (1607)', type: 'Basic', tags: 'virginia', status: 'Learning' },
-  { front: 'The [...] Great Awakening began in the 1730s.', back: 'First', type: 'Cloze', tags: 'religion', status: 'New' },
-  { front: 'Which colony was founded as a haven for Quakers?', back: 'Pennsylvania', type: 'Multiple choice', tags: 'middle colonies', status: 'Learning' },
-  { front: 'Salutary neglect', back: 'British policy of loosely enforcing trade laws', type: 'Basic', tags: 'policy', status: 'New' },
-]
+export const decks: Deck[] = deckInfo.map((d) => ({ ...d, cardCount: cardsForDeck(d.id).length }))
 
 export function deckById(id: string | undefined): Deck {
   return decks.find((d) => d.id === id) ?? decks[0]

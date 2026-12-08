@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, tag } from '../components/ui'
-import { cards, deckById } from '../data/sample'
+import { cardsForDeck, deckById } from '../data/sample'
 
 const stats = [
   { label: 'Known', value: '[ # ]' },
@@ -79,7 +79,7 @@ export default function DeckDetail() {
               </tr>
             </thead>
             <tbody>
-              {cards.map((c) => (
+              {cardsForDeck(deck.id).map((c) => (
                 <tr key={c.front} className="border-t border-neutral-200 align-top">
                   <td className="px-3.5 py-3"><input type="checkbox" aria-label={`Select ${c.front}`} /></td>
                   <td className="px-3.5 py-3">{c.front}</td>
