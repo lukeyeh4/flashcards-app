@@ -34,9 +34,13 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Card / panel | `rounded-xl` | 1px `neutral-300` | — |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
 | Menu button (keycap) | `rounded-[3px]` | 1px `neutral-300`, 2px bottom; hover/open `neutral-400`; open: 1px bottom, `neutral-50` fill; no caret | — |
-| Menu | `rounded-xl` | 1px `neutral-300` | `shadow-lg` |
-| Menu item | `rounded-md` | — | — |
+| Menu (ruled list) | square | 1px `neutral-300` | — |
+| Menu label | square, `neutral-50` fill | 1px `neutral-200` bottom | — |
+| Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
+
+## Motion
+- Menus: fade + 4px slide down, 150ms `ease-out`, in and out. Off under reduced motion.
 
 ## Sizing
 - Flashcard: 3:2 aspect, max width 672px (`max-w-2xl`); grows taller only if text overflows.

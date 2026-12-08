@@ -18,7 +18,7 @@ type Variant = {
 
 const variants: Variant[] = [
   {
-    name: 'M0 · Current',
+    name: 'M0 · Previous',
     note: '12px corners, soft blurred shadow, rounded hover rows.',
     panel: 'rounded-xl border border-neutral-300 bg-white p-1.5 shadow-lg',
     label: 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-600',
@@ -54,7 +54,7 @@ const variants: Variant[] = [
     divider: 'my-1 border-t border-neutral-200',
   },
   {
-    name: 'M4 · Ruled list',
+    name: 'M4 · Ruled list (chosen, in use)',
     note: 'Dense rows separated by hairlines, like a ledger. Square.',
     panel: 'border border-neutral-300 bg-white',
     label: 'border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600',

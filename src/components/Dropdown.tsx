@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
+// Menu style: "ruled list" (see DESIGN.md). Rows are separated by hairlines.
 export const menuItemClass =
-  'flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-normal text-neutral-800 outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
+  'flex w-full items-center justify-between gap-6 whitespace-nowrap border-b border-neutral-200 px-3 py-1.5 text-left text-[13px] font-normal text-neutral-800 outline-none last:border-b-0 hover:bg-neutral-50 focus-visible:bg-neutral-50 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
 
 /** Keycap trigger (see DESIGN.md). */
 export const keycapClass =
@@ -9,7 +10,8 @@ export const keycapClass =
 /** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
 export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
 
-export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-600'
+export const menuLabelClass =
+  'border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600'
 
 /**
  * A button that opens a menu. Closes on outside click, Escape, Tab, or after
@@ -73,23 +75,27 @@ export default function Dropdown({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
+        aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
         className={`inline-flex items-center ${buttonClassName} ${open ? openClassName : ''}`}
       >
         {label}
       </button>
-      {open && (
-        <div
-          ref={menuRef}
-          id={menuId}
-          role="menu"
-          onKeyDown={onMenuKeyDown}
-          className="absolute left-0 top-full z-10 mt-1 w-max min-w-64 rounded-xl border border-neutral-300 bg-white p-1.5 shadow-lg"
-        >
-          {children(() => close(false))}
-        </div>
-      )}
+      {/* Always mounted so it can animate out; `invisible` hides it from clicks, focus and screen readers. */}
+      <div
+        ref={menuRef}
+        id={menuId}
+        role="menu"
+        onKeyDown={onMenuKeyDown}
+        className={`absolute left-0 top-full z-10 mt-1 w-max min-w-64 origin-top-left border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
+          // Visibility flips instantly on open (so items can take focus) and only at the end on close.
+          open
+            ? 'visible translate-y-0 opacity-100 transition-[opacity,translate]'
+            : 'invisible -translate-y-1 opacity-0 transition-[opacity,translate,visibility]'
+        }`}
+      >
+        {children(() => close(false))}
+      </div>
     </div>
   )
 }

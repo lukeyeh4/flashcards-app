@@ -88,7 +88,6 @@ function StudySession({ deck }: { deck: Deck }) {
                     <span className="text-xs text-neutral-600">{d.id === deck.id ? '✓' : `${d.cardCount} cards`}</span>
                   </Link>
                 ))}
-                <div role="separator" className="my-1.5 border-t border-neutral-200" />
                 <Link role="menuitem" to="/study/custom" onClick={close} className={menuItemClass}>
                   + Create custom study session
                 </Link>
