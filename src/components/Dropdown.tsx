@@ -12,8 +12,14 @@ export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tr
 export default function Dropdown({
   label,
   children,
+  buttonClassName = 'h-11 rounded-md border border-neutral-300 px-3 hover:bg-neutral-100',
+  openClassName = 'bg-neutral-100',
 }: {
   label: ReactNode
+  /** Look of the trigger button; defaults to the subtle outline. */
+  buttonClassName?: string
+  /** Extra classes on the trigger while its menu is open. */
+  openClassName?: string
   /** Menu contents. Call `close` from an item's onClick. */
   children: (close: () => void) => ReactNode
 }) {
@@ -63,7 +69,7 @@ export default function Dropdown({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 hover:bg-neutral-100 ${open ? 'bg-neutral-100' : ''}`}
+        className={`inline-flex items-center ${buttonClassName} ${open ? openClassName : ''}`}
       >
         {label}
       </button>

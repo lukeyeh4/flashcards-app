@@ -8,6 +8,7 @@ import PracticeTest from './pages/PracticeTest'
 import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
+import ButtonOptions from './pages/ButtonOptions'
 
 export default function App() {
   return (
@@ -23,6 +24,9 @@ export default function App() {
         <Route path="/study/custom" element={<Placeholder title="Custom study session" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
+
+      {/* Design exploration: compare heading button styles */}
+      <Route path="/design/buttons" element={<ButtonOptions />} />
 
       {/* Full-screen focus pages */}
       <Route path="/decks/:deckId/study" element={<Study />} />
