@@ -39,6 +39,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
 | Dialog | square, `max-w-lg` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
+| Icon button | keycap, square 32×32, 18px icon, 1.75 stroke | as keycap; press: 1px bottom + 1px down | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
@@ -47,6 +48,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 ## Motion
 - Menus: fade + 4px slide down, 150ms `ease-out`, in and out. Off under reduced motion.
 - Tree expand arrow: rotates 90°, 150ms.
+- Icon buttons ("bouncy"): hover/focus rotates icon 90°, 500ms `cubic-bezier(0.34,1.56,0.64,1)` (overshoot); press scales icon to 0.9.
 - Dialogs: fade + scale 0.98→1, 150ms `ease-out`. Backdrop: radial vignette, clear center → `black/20%` edges. CSS in `src/index.css` (`dialog.modal`).
 
 ## Sizing
@@ -57,5 +59,6 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
 - `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
+- `src/components/SettingsCog.tsx`: icon button pattern.
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.

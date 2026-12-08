@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
+import SettingsCog from '../components/SettingsCog'
 import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
 import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
 
@@ -90,8 +91,8 @@ function StudySession({ deck }: { deck: Deck }) {
   // (Space flip, 1/2 grade, Z undo, E edit, Esc exit); add visible controls as needed.
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
-      <header className="border-b border-neutral-300 bg-white px-6 py-3">
-        <h1 className="flex flex-wrap items-center gap-2 font-semibold">
+      <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
+        <h1 className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold">
           <Dropdown label={custom ? 'Custom session' : deck.name}>
             {(close) => (
               <>
@@ -147,6 +148,7 @@ function StudySession({ deck }: { deck: Deck }) {
             )}
           </Dropdown>
         </h1>
+        <SettingsCog />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
