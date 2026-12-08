@@ -76,6 +76,19 @@ export function deckById(id: string | undefined): Deck {
   return decks.find((d) => d.id === id) ?? decks[0]
 }
 
+/**
+ * Wireframe: add an empty deck for this session (not saved; gone after a reload).
+ * The id is a slug of the name, made unique.
+ */
+export function addDeck(name: string, folderId?: string): Deck {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deck'
+  let id = base
+  for (let i = 2; decks.some((d) => d.id === id) || id === 'folder'; i++) id = `${base}-${i}`
+  const deck: Deck = { id, name, cardCount: 0, lastStudied: 'never', tag: '', folderId }
+  decks.push(deck)
+  return deck
+}
+
 export function folderById(id: string | undefined): Folder | undefined {
   return folders.find((f) => f.id === id)
 }

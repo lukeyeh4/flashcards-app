@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DeckGrid from '../components/DeckGrid'
 import { keycapPrimaryClass, keycapSurfaceClass } from '../components/Dropdown'
+import NewDeckDialog from '../components/NewDeckDialog'
 import SearchField from '../components/SearchField'
 import { decksIn, decksUnder, folderById, folderPath, foldersIn, type Folder } from '../data/sample'
 
@@ -21,6 +22,7 @@ export default function Decks() {
 function DecksView({ folderId }: { folderId?: string }) {
   const folder = folderById(folderId)
   const [query, setQuery] = useState('')
+  const [newOpen, setNewOpen] = useState(false)
   const q = query.trim().toLowerCase()
 
   const shownFolders = q ? foldersUnder(folder?.id).filter((f) => f.name.toLowerCase().includes(q)) : foldersIn(folder?.id)
@@ -48,7 +50,9 @@ function DecksView({ folderId }: { folderId?: string }) {
         <button type="button" className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
           Import
         </button>
-        <button type="button" className={`h-11 px-5 ${keycapPrimaryClass}`}>+ New deck</button>
+        <button type="button" onClick={() => setNewOpen(true)} className={`h-11 px-5 ${keycapPrimaryClass}`}>
+          + New deck
+        </button>
       </header>
 
       <div className="flex flex-col gap-4">
@@ -63,6 +67,8 @@ function DecksView({ folderId }: { folderId?: string }) {
           />
         )}
       </div>
+
+      <NewDeckDialog open={newOpen} onClose={() => setNewOpen(false)} folderId={folder?.id} />
     </div>
   )
 }

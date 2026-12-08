@@ -71,7 +71,7 @@ function DeckBox({ deck, context }: { deck: Deck; context?: string }) {
         {context && <span className="text-xs text-neutral-600">{context}</span>}
         <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{deck.name}</span>
         <span className="text-sm text-neutral-600">
-          {deck.cardCount} cards · studied {deck.lastStudied}
+          {deck.cardCount === 0 ? 'No cards yet' : `${deck.cardCount} cards · studied ${deck.lastStudied}`}
         </span>
         <span className="mt-auto pt-2">
           <Progress decks={[deck]} />

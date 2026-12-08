@@ -82,7 +82,7 @@ export default function DeckDetail() {
           cards={shown}
           hideBacks={hideBacks}
           inset="px-0"
-          empty={`No cards match “${query}”.`}
+          empty={query ? `No cards match “${query}”.` : 'No cards yet.'}
         />
       </section>
     </div>
