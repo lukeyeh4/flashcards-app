@@ -1,19 +1,32 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { keycapClass } from './Dropdown'
-import { decks, tags } from '../data/sample'
+import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
+import { cardById, deckTree, flaggedCards, missedLastSession } from '../data/sample'
 
-// Wireframe: controls render but don't build a session yet.
+// Wireframe: picking decks/sections and the include filter is live (counts update);
+// sorting, repetition and "Start session" don't build a session yet.
 
-const include = ['All cards', 'Missed last session', 'Not yet known', 'Flagged']
+type Include = 'all' | 'unknown' | 'missed' | 'flagged'
+
+const includeOptions: { value: Include; label: string; test: (id: string) => boolean }[] = [
+  { value: 'all', label: 'All', test: () => true },
+  { value: 'unknown', label: 'Not known', test: (id) => cardById.get(id)?.status !== 'Known' },
+  { value: 'missed', label: 'Missed last time', test: (id) => missedLastSession.has(id) },
+  { value: 'flagged', label: 'Flagged', test: (id) => flaggedCards.has(id) },
+]
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
 const field = 'h-8 border border-neutral-300 bg-white px-2 text-sm'
 
 /** Dark keycap for the one primary action. */
-const keycapPrimary = 'inline-flex h-8 items-center border border-b-2 border-neutral-900 bg-neutral-800 px-3 text-sm font-medium text-white hover:bg-neutral-700'
+const keycapPrimary =
+  'inline-flex h-8 items-center border border-b-2 border-neutral-900 bg-neutral-800 px-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40'
 
-export default function CustomSessionDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function CustomSessionDialog({ open, onClose, deckId }: { open: boolean; onClose: () => void; deckId: string }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const startDeck = deckTree.find((n) => n.id === deckId)
+  const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
+  const [include, setInclude] = useState<Include>('all')
 
   useEffect(() => {
     const d = ref.current
@@ -21,6 +34,10 @@ export default function CustomSessionDialog({ open, onClose }: { open: boolean; 
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
   }, [open])
+
+  const test = includeOptions.find((o) => o.value === include)!.test
+  const countCards = (ids: string[]) => ids.filter(test).length
+  const total = countCards([...new Set(selectedCardIds(deckTree, selected))])
 
   return (
     <dialog
@@ -40,69 +57,66 @@ export default function CustomSessionDialog({ open, onClose }: { open: boolean; 
         </button>
       </header>
 
-      <div className="max-h-[70vh] overflow-y-auto">
-        <fieldset className="border-b border-neutral-200 px-5 py-4">
-          <legend className={`${sectionLabel} float-left mb-2 w-full`}>Decks</legend>
-          <div className="clear-both flex flex-col">
-            {decks.map((d, i) => (
-              <label key={d.id} className="flex items-center gap-3 border-b border-neutral-200 py-1.5 text-sm last:border-b-0">
-                <input type="checkbox" defaultChecked={i === 0} className="size-4" />
-                <span className="flex-1">{d.name}</span>
-                <span className="text-xs text-neutral-600">{d.cardCount} cards</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="border-b border-neutral-200 px-5 py-4">
-          <legend className={`${sectionLabel} float-left mb-2 w-full`}>Include</legend>
-          <div className="clear-both grid grid-cols-2 gap-x-4 gap-y-1.5">
-            {include.map((o, i) => (
-              <label key={o} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="include" defaultChecked={i === 0} className="size-4" />
-                {o}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="border-b border-neutral-200 px-5 py-4">
-          <legend className={`${sectionLabel} float-left mb-2 w-full`}>Tags</legend>
-          <div className="clear-both flex flex-wrap gap-1.5">
-            {tags.map((t) => (
-              <button key={t} type="button" aria-pressed="false" className="h-7 border border-neutral-300 px-2 text-xs text-neutral-700 hover:border-neutral-400">
-                {t}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="grid grid-cols-3 gap-4 px-5 py-4">
-          <label className="flex flex-col gap-1.5">
-            <span className={sectionLabel}>Card limit</span>
-            <input type="number" min={1} defaultValue={20} className={field} />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className={sectionLabel}>Order</span>
-            <select className={field}>
-              <option>Shuffled</option>
-              <option>In order</option>
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className={sectionLabel}>Show first</span>
-            <select className={field}>
-              <option>Front</option>
-              <option>Back</option>
-            </select>
-          </label>
+      <section aria-labelledby="cs-decks" className="flex flex-col gap-3 border-b border-neutral-200 px-5 py-4">
+        <h3 id="cs-decks" className={sectionLabel}>Decks</h3>
+        {/* Include filter: joined square segments; it changes the counts in the tree below. */}
+        <div role="group" aria-label="Include" className="flex">
+          {includeOptions.map((o, i) => (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={include === o.value}
+              onClick={() => setInclude(o.value)}
+              className={`h-8 flex-1 whitespace-nowrap border border-neutral-300 px-2 text-xs ${i > 0 ? '-ml-px' : ''} ${
+                include === o.value ? 'relative z-[1] border-b-2 border-neutral-400 bg-neutral-100 font-semibold' : 'text-neutral-700 hover:bg-neutral-50'
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
+        <DeckTreePicker
+          nodes={deckTree}
+          selected={selected}
+          onChange={setSelected}
+          countCards={countCards}
+          initiallyExpanded={startDeck ? [startDeck.id] : []}
+        />
+      </section>
+
+      <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
+        <label className="flex flex-col gap-1.5">
+          <span className={sectionLabel}>Sorting</span>
+          <select className={field}>
+            <option>Shuffled</option>
+            <option>Deck order</option>
+            <option>Weakest first</option>
+            <option>Least recently studied</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className={sectionLabel}>Repetition</span>
+          <select className={field}>
+            <option>Once through</option>
+            <option>Repeat missed until correct</option>
+            <option disabled>Spaced repetition (soon)</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className={sectionLabel}>Front</span>
+          <select className={field}>
+            <option>Term</option>
+            <option>Definition</option>
+          </select>
+        </label>
       </div>
 
       <footer className="flex items-center gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-        <span className="flex-1 text-sm text-neutral-600">[ # ] cards selected</span>
+        <span className="flex-1 text-sm text-neutral-600" aria-live="polite">
+          {total} {total === 1 ? 'card' : 'cards'} selected
+        </span>
         <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>Cancel</button>
-        <button type="button" onClick={onClose} className={keycapPrimary}>Start session</button>
+        <button type="button" onClick={onClose} disabled={total === 0} className={keycapPrimary}>Start session</button>
       </footer>
     </dialog>
   )

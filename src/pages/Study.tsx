@@ -142,7 +142,7 @@ function StudySession({ deck }: { deck: Deck }) {
         )}
       </main>
 
-      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} />
+      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} deckId={deck.id} />
     </div>
   )
 }

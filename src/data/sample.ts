@@ -65,3 +65,28 @@ export const decks: Deck[] = deckInfo.map((d) => ({ ...d, cardCount: cardsForDec
 export function deckById(id: string | undefined): Deck {
   return decks.find((d) => d.id === id) ?? decks[0]
 }
+
+// --- Subcategories (deck → section) and per-card study history, for the custom session picker ---
+
+export type TreeNode = { id: string; name: string; cardIds: string[]; children: TreeNode[] }
+
+const sections: Record<string, Record<string, string[]>> = {
+  'colonial-america': { Settlements: ['c1', 'c2', 'c4'], 'Society & Religion': ['c3'], 'Conflict & Policy': ['c5', 'c6'] },
+  revolution: { 'Road to Revolution': ['r1', 'r2'], 'The War': ['r3'], 'Founding Documents': ['r4', 'r5'] },
+  'civil-war': { 'Sectional Crisis': ['w1', 'w2'], 'The War': ['w3'], Reconstruction: ['w4', 'w5'] },
+  'gilded-age': { 'Industry & Labor': ['g2', 'g4'], 'Politics & Reform': ['g1', 'g3'] },
+}
+
+export const deckTree: TreeNode[] = decks.map((d) => {
+  const children = Object.entries(sections[d.id] ?? {}).map(([name, cardIds]) => ({
+    id: `${d.id}/${name}`,
+    name,
+    cardIds,
+    children: [],
+  }))
+  return { id: d.id, name: d.name, cardIds: children.flatMap((c) => c.cardIds), children }
+})
+
+export const cardById = new Map(allCards.map((c) => [c.id, c]))
+export const missedLastSession = new Set(['c2', 'c3', 'r4', 'w2', 'g3'])
+export const flaggedCards = new Set(['c5', 'w5', 'r2'])
