@@ -80,6 +80,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/SetupPanel.tsx`: shared frame; `StartPanel.tsx`: flashcard options (+ Cards filter shared with the test). `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home, Tests); `meta` + `action` props.
+- Exploring (not chosen): Decks layouts at `/design/decks` (`src/pages/DeckOptions.tsx`): A boxes, B table, C preview boxes.
 - Saved results: `src/study/testResults.tsx`.
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
