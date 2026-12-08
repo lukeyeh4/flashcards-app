@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 // Menu style: "ruled list" (see DESIGN.md). Rows are separated by hairlines.
 export const menuItemClass =
@@ -20,6 +20,10 @@ export const menuLabelClass =
 /**
  * A button that opens a menu. Closes on outside click, Escape, Tab, or after
  * an item is chosen. Arrow keys move between items.
+ *
+ * The menu is a popover in the browser's top layer, so it floats over everything
+ * (dialogs included) instead of being clipped or making its container scroll.
+ * It is placed against the trigger and flips to the other side when it would run off-screen.
  */
 export default function Dropdown({
   label,
@@ -32,7 +36,7 @@ export default function Dropdown({
   ariaLabel,
 }: {
   label: ReactNode
-  /** Open below (default) or above the trigger, e.g. near the bottom of a dialog. */
+  /** Preferred side: below (default) or above the trigger. Flips if there isn't room. */
   placement?: 'down' | 'up'
   /** Line the menu up with the trigger's left (default) or right edge, e.g. at the right of a page. */
   align?: 'start' | 'end'
@@ -61,14 +65,54 @@ export default function Dropdown({
     if (returnFocus) buttonRef.current?.focus()
   }
 
+  /** Put the menu next to the trigger (viewport coordinates), flipping/clamping to stay on screen. */
+  function place() {
+    const menu = menuRef.current
+    const button = buttonRef.current
+    if (!menu || !button) return
+    const r = button.getBoundingClientRect()
+    if (block) menu.style.minWidth = `${r.width}px`
+    const m = menu.getBoundingClientRect()
+    const gap = 4
+    const roomBelow = window.innerHeight - r.bottom - gap
+    const roomAbove = r.top - gap
+    const up = placement === 'up' ? roomAbove >= m.height || roomAbove > roomBelow : roomBelow < m.height && roomAbove > roomBelow
+    const top = up ? r.top - gap - m.height : r.bottom + gap
+    const left = align === 'end' ? r.right - m.width : r.left
+    menu.style.top = `${Math.max(gap, top)}px`
+    menu.style.left = `${Math.min(Math.max(gap, left), window.innerWidth - m.width - gap)}px`
+    menu.dataset.side = up ? 'up' : 'down'
+  }
+
+  // Show/hide the popover before paint so it never flashes in the wrong place.
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    if (!menu) return
+    if (open) {
+      if (!menu.matches(':popover-open')) menu.showPopover()
+      place()
+    } else if (menu.matches(':popover-open')) {
+      menu.hidePopover()
+    }
+  })
+
   useEffect(() => {
     if (!open) return
     items()[0]?.focus()
     function onPointerDown(e: PointerEvent) {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
+    // Follow the trigger if anything scrolls or the window resizes.
+    const follow = () => place()
     document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    window.addEventListener('scroll', follow, true)
+    window.addEventListener('resize', follow)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('scroll', follow, true)
+      window.removeEventListener('resize', follow)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   function onMenuKeyDown(e: KeyboardEvent) {
@@ -98,20 +142,17 @@ export default function Dropdown({
       >
         {label}
       </button>
-      {/* Always mounted so it can animate out; `invisible` hides it from clicks, focus and screen readers. */}
+      {/* Top-layer popover (closed = display:none, which also hides it from focus and screen readers).
+          It fades and slides 4px away from the trigger; display/overlay transition discretely so it can animate out. */}
       <div
         ref={menuRef}
         id={menuId}
         role="menu"
+        popover="manual"
+        data-side={placement}
         onKeyDown={onMenuKeyDown}
-        className={`absolute ${align === 'end' ? 'right-0' : 'left-0'} z-10 w-max border border-neutral-300 bg-white duration-150 ease-out motion-reduce:transition-none ${
-          placement === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
-        } ${block ? 'min-w-full' : 'min-w-64'} ${
-          // Visibility flips instantly on open (so items can take focus) and only at the end on close.
-          // Closed, the menu sits 4px toward the trigger so it slides away from it on open.
-          open
-            ? 'visible translate-y-0 opacity-100 transition-[opacity,translate]'
-            : `invisible opacity-0 transition-[opacity,translate,visibility] ${placement === 'up' ? 'translate-y-1' : '-translate-y-1'}`
+        className={`fixed inset-auto m-0 w-max overflow-visible border border-neutral-300 bg-white p-0 text-neutral-900 opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-150 ease-out data-[side=down]:-translate-y-1 data-[side=up]:translate-y-1 open:translate-y-0! open:opacity-100 starting:open:opacity-0 data-[side=down]:starting:open:-translate-y-1! data-[side=up]:starting:open:translate-y-1! motion-reduce:transition-none ${
+          block ? '' : 'min-w-64'
         }`}
       >
         {children((returnFocus = false) => close(returnFocus))}

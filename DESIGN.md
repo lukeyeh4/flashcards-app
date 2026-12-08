@@ -34,7 +34,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Card / panel | `rounded-xl` | 1px `neutral-300` | — |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
 | Menu button (keycap) | square | 1px `neutral-300`, 2px bottom; hover/open `neutral-400`; open: 1px bottom, `neutral-50` fill; no caret | — |
-| Menu (ruled list) | square | 1px `neutral-300` | — |
+| Menu (ruled list) | square; top-layer popover: floats over dialogs/boxes (never clipped or scrolled), 4px from trigger, flips up when no room | 1px `neutral-300` | — |
 | Menu label | square, `neutral-50` fill | 1px `neutral-200` bottom | — |
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
