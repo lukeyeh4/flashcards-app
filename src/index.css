@@ -3,3 +3,37 @@
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Centered modal (<dialog class="modal">): fades/scales in, vignetted backdrop. See DESIGN.md. */
+dialog.modal {
+  opacity: 0;
+  scale: 0.98;
+  transition: opacity 150ms ease-out, scale 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+dialog.modal[open] {
+  opacity: 1;
+  scale: 1;
+}
+dialog.modal::backdrop {
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 100%);
+  opacity: 0;
+  transition: opacity 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+dialog.modal[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.modal[open] {
+    opacity: 0;
+    scale: 0.98;
+  }
+  dialog.modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal,
+  dialog.modal::backdrop {
+    transition: none;
+  }
+}

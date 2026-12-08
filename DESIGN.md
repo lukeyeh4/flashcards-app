@@ -38,9 +38,12 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Menu label | square, `neutral-50` fill | 1px `neutral-200` bottom | — |
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
 | Tag | `rounded-full` | — | — |
+| Dialog | square, `max-w-lg` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
+| Primary keycap | square, `neutral-800` fill, white text | 1px `neutral-900`, 2px bottom | — |
 
 ## Motion
 - Menus: fade + 4px slide down, 150ms `ease-out`, in and out. Off under reduced motion.
+- Dialogs: fade + scale 0.98→1, 150ms `ease-out`. Backdrop: radial vignette, clear center → `black/20%` edges. CSS in `src/index.css` (`dialog.modal`).
 
 ## Sizing
 - Flashcard: 3:2 aspect, max width 672px (`max-w-2xl`); grows taller only if text overflows.
@@ -48,4 +51,5 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 
 ## Components
 - `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
-- `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`.
+- `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
+- `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.

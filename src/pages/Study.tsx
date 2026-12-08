@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
+import CustomSessionDialog from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
 import { cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
 import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
@@ -37,6 +38,7 @@ function StudySession({ deck }: { deck: Deck }) {
   const deckCards = cardsForDeck(deck.id)
   const byId = new Map(deckCards.map((c) => [c.id, c]))
 
+  const [customOpen, setCustomOpen] = useState(false)
   const [state, dispatch] = useReducer(sessionReducer, deckCards.map((c) => c.id), startSession)
   const done = isDone(state)
   const elapsed = useElapsed(!done)
@@ -49,7 +51,7 @@ function StudySession({ deck }: { deck: Deck }) {
     function onKey(e: KeyboardEvent) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
       // Leave keys alone inside the heading menus (Space opens a menu, Esc closes it).
-      if (e.target instanceof HTMLElement && e.target.closest('header')) return
+      if (e.target instanceof HTMLElement && e.target.closest('header, dialog')) return
       const key = e.key.toLowerCase()
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
       else if (key === '1') dispatch({ type: 'grade', grade: 'missed' })
@@ -80,7 +82,7 @@ function StudySession({ deck }: { deck: Deck }) {
                     key={d.id}
                     role="menuitem"
                     to={`/decks/${d.id}/study`}
-                    onClick={close}
+                    onClick={() => close()}
                     aria-current={d.id === deck.id ? 'page' : undefined}
                     className={menuItemClass}
                   >
@@ -88,9 +90,17 @@ function StudySession({ deck }: { deck: Deck }) {
                     <span className="text-xs text-neutral-600">{d.id === deck.id ? '✓' : `${d.cardCount} cards`}</span>
                   </Link>
                 ))}
-                <Link role="menuitem" to="/study/custom" onClick={close} className={menuItemClass}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    close(true)
+                    setCustomOpen(true)
+                  }}
+                  className={menuItemClass}
+                >
                   + Create custom study session
-                </Link>
+                </button>
               </>
             )}
           </Dropdown>
@@ -98,10 +108,10 @@ function StudySession({ deck }: { deck: Deck }) {
             {(close) => (
               <>
                 <div className={menuLabelClass}>Review method</div>
-                <Link role="menuitem" to={`/decks/${deck.id}/study`} onClick={close} aria-current="page" className={menuItemClass}>
+                <Link role="menuitem" to={`/decks/${deck.id}/study`} onClick={() => close()} aria-current="page" className={menuItemClass}>
                   Flashcards <span className="text-xs text-neutral-600">✓</span>
                 </Link>
-                <Link role="menuitem" to={`/decks/${deck.id}/test`} onClick={close} className={menuItemClass}>
+                <Link role="menuitem" to={`/decks/${deck.id}/test`} onClick={() => close()} className={menuItemClass}>
                   Practice test
                 </Link>
                 {['Write (type the answer)', 'Match', 'Spaced repetition'].map((m) => (
@@ -131,6 +141,8 @@ function StudySession({ deck }: { deck: Deck }) {
           />
         )}
       </main>
+
+      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} />
     </div>
   )
 }

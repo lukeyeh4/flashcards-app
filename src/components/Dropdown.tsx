@@ -28,8 +28,8 @@ export default function Dropdown({
   buttonClassName?: string
   /** Extra classes on the trigger while its menu is open. */
   openClassName?: string
-  /** Menu contents. Call `close` from an item's onClick. */
-  children: (close: () => void) => ReactNode
+  /** Menu contents. Call `close` from an item's onClick; pass `true` to refocus the trigger (e.g. before opening a dialog). */
+  children: (close: (returnFocus?: boolean) => void) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -94,7 +94,7 @@ export default function Dropdown({
             : 'invisible -translate-y-1 opacity-0 transition-[opacity,translate,visibility]'
         }`}
       >
-        {children(() => close(false))}
+        {children((returnFocus = false) => close(returnFocus))}
       </div>
     </div>
   )

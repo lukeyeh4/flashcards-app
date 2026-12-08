@@ -87,7 +87,7 @@ function SampleMenu({ close, items }: { close: () => void; items: string[] }) {
   return (
     <>
       {items.map((i) => (
-        <button key={i} type="button" role="menuitem" onClick={close} className={menuItemClass}>
+        <button key={i} type="button" role="menuitem" onClick={() => close()} className={menuItemClass}>
           {i}
         </button>
       ))}
