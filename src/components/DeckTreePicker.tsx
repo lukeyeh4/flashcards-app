@@ -111,6 +111,18 @@ export default function DeckTreePicker({
   }
 
   const visible = nodes.filter((n) => !q || matches(n, q))
+  // "Select all" covers what's listed: every deck, or only the matches while searching.
+  const visibleLeaves = visible.flatMap(leafIds)
+  const visibleOn = visibleLeaves.filter((id) => selected.has(id)).length
+  function toggleAll() {
+    const next = new Set(selected)
+    const allOn = visibleOn === visibleLeaves.length
+    for (const id of visibleLeaves) {
+      if (allOn) next.delete(id)
+      else next.add(id)
+    }
+    onChange(next)
+  }
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -122,14 +134,29 @@ export default function DeckTreePicker({
           </svg>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search decks and sections" className="min-w-0 flex-1 outline-none" />
         </label>
-        <button type="button" onClick={() => onChange(new Set(nodes.flatMap(leafIds)))} className="h-8 whitespace-nowrap px-2 text-sm text-neutral-700 hover:bg-neutral-100">
-          Select all
-        </button>
         <button type="button" onClick={() => onChange(new Set())} className="h-8 px-2 text-sm text-neutral-700 hover:bg-neutral-100">
           Clear
         </button>
       </div>
       <ul aria-label="Decks" className="max-h-60 overflow-y-auto border-t border-neutral-200">
+        {visible.length > 0 && (
+          <li className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 py-1.5 pr-1 text-sm">
+            <span className="size-5 flex-none" />
+            <label className="flex flex-1 cursor-pointer items-center gap-2.5">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={visibleOn === visibleLeaves.length}
+                ref={(el) => {
+                  if (el) el.indeterminate = visibleOn > 0 && visibleOn < visibleLeaves.length
+                }}
+                onChange={toggleAll}
+              />
+              <span className="flex-1 font-medium">{q ? 'Select all matches' : 'Select all'}</span>
+            </label>
+            <span className="w-8 text-right text-xs tabular-nums text-neutral-600">{countCards(visible.flatMap((n) => n.cardIds))}</span>
+          </li>
+        )}
         {visible.length ? (
           visible.map((n) => renderNode(n, 0))
         ) : (
