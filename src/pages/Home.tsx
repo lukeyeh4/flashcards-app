@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import DeckGrid from '../components/DeckGrid'
+import DeckList from '../components/DeckList'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import { decks } from '../data/sample'
 
@@ -51,7 +51,7 @@ export default function Home() {
           <button type="button" className={`${btnSecondary} h-9 px-3`}>Sort: Recent ▾</button>
           <button type="button" className={`${btnSecondary} h-9 px-3`}>Grid / List</button>
         </div>
-        <DeckGrid />
+        <DeckList />
       </section>
     </div>
   )
