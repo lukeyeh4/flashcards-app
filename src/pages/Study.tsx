@@ -1,8 +1,8 @@
 import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { btnPrimary, card, eyebrow } from '../components/ui'
+import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
-import Dropdown, { keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
+import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import Modal from '../components/Modal'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
@@ -286,8 +286,6 @@ function StudySession({ deck }: { deck: Deck }) {
 const cardSurface =
   'flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm sm:text-4xl'
 
-const summaryButton = `${keycapSurfaceClass} inline-flex h-11 items-center px-5 font-normal text-neutral-600 hover:text-neutral-900 active:translate-y-px active:border-b!`
-
 /** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
 const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
 
@@ -344,7 +342,7 @@ function FlipCard({
   )
 }
 
-// Same footprint as the flashcard: score in the middle, actions underneath like the grade buttons.
+// A plain panel like the dialogs: title, score, actions in the footer.
 function Summary({
   state,
   elapsed,
@@ -363,33 +361,33 @@ function Summary({
   const total = state.grades.length
   const got = state.grades.filter((g) => g === 'got').length
   return (
-    <>
-      <section
-        aria-label="Session summary"
-        className="flex aspect-[3/2] w-full max-w-2xl animate-[card-in_250ms_ease-out] flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-300 bg-white text-center shadow-sm motion-reduce:animate-none"
-      >
-        <div className={eyebrow}>Session complete</div>
-        <div className="text-5xl font-semibold tabular-nums">
+    <section
+      aria-labelledby="summary-title"
+      className="w-full max-w-lg animate-[card-in_250ms_ease-out] border border-neutral-300 bg-white motion-reduce:animate-none"
+    >
+      <header className="border-b border-neutral-300 px-5 py-3">
+        <h2 id="summary-title" className="font-semibold">Session complete</h2>
+      </header>
+      <div className="flex items-baseline justify-between gap-4 px-5 py-6">
+        <span className="text-4xl font-semibold tabular-nums">
           {got} / {total} correct
-        </div>
-        <div className="text-sm text-neutral-600 tabular-nums">
-          {Math.round((got / total) * 100)}% · {formatTime(elapsed)}
-        </div>
-      </section>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        </span>
+        <span className="text-sm text-neutral-600 tabular-nums">{formatTime(elapsed)}</span>
+      </div>
+      <footer className="flex flex-wrap justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
         {missed > 0 && (
-          <button type="button" onClick={onViewMissed} className={summaryButton}>
+          <button type="button" onClick={onViewMissed} className={`inline-flex items-center ${keycapClass}`}>
             View missed ({missed})
           </button>
         )}
-        <button type="button" onClick={onCustom} className={summaryButton}>
+        <button type="button" onClick={onCustom} className={`inline-flex items-center ${keycapClass}`}>
           Custom study session
         </button>
-        <button type="button" onClick={onRestart} className={`h-11 px-5 ${keycapPrimaryClass}`}>
+        <button type="button" onClick={onRestart} className={`h-8 ${keycapPrimaryClass}`}>
           Restart
         </button>
-      </div>
-    </>
+      </footer>
+    </section>
   )
 }
 

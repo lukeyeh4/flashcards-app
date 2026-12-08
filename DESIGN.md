@@ -43,7 +43,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
 | Settings row | label left, control right; min-h-12, 1px neutral-200 rule; no subtext | — | — |
 | Star | 20px icon, 36px hit area, each face's top-right (8px inset), turns with the flip; off: `neutral-300` outline, hover `neutral-500`; on: `neutral-700` fill | pops 0.6→1, 350ms overshoot, on starring | — |
-| Session summary | flashcard footprint (3:2, `rounded-2xl`); eyebrow, score `text-5xl font-semibold`, `% · time`; nothing else. Actions under it like grade buttons; Restart = primary keycap. Missed cards in a dialog | enters like a card | — |
+| Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
 | Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
