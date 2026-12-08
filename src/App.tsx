@@ -20,6 +20,7 @@ export default function App() {
         <Route path="/tests" element={<Placeholder title="Tests" />} />
         <Route path="/stats" element={<Placeholder title="Stats" />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/study/custom" element={<Placeholder title="Custom study session" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
 

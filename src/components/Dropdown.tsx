@@ -1,0 +1,86 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+
+export const menuItemClass =
+  'flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-normal text-neutral-800 outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
+
+export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-600'
+
+/**
+ * A button that opens a menu. Closes on outside click, Escape, Tab, or after
+ * an item is chosen. Arrow keys move between items.
+ */
+export default function Dropdown({
+  label,
+  children,
+}: {
+  label: ReactNode
+  /** Menu contents. Call `close` from an item's onClick. */
+  children: (close: () => void) => ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+
+  const items = () =>
+    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])
+
+  function close(returnFocus = true) {
+    setOpen(false)
+    if (returnFocus) buttonRef.current?.focus()
+  }
+
+  useEffect(() => {
+    if (!open) return
+    items()[0]?.focus()
+    function onPointerDown(e: PointerEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [open])
+
+  function onMenuKeyDown(e: KeyboardEvent) {
+    const list = items()
+    const i = list.indexOf(document.activeElement as HTMLElement)
+    if (e.key === 'Escape') close()
+    else if (e.key === 'Tab') close(false)
+    else if (e.key === 'ArrowDown') list[(i + 1) % list.length]?.focus()
+    else if (e.key === 'ArrowUp') list[(i - 1 + list.length) % list.length]?.focus()
+    else return
+    // Handled here: don't let page-level shortcuts (e.g. Esc to exit) see it too.
+    e.stopPropagation()
+    if (e.key !== 'Tab') e.preventDefault()
+  }
+
+  return (
+    <div ref={rootRef} className="relative inline-block">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-neutral-100 ${open ? 'bg-neutral-100' : ''}`}
+      >
+        {label}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-neutral-500">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          ref={menuRef}
+          id={menuId}
+          role="menu"
+          onKeyDown={onMenuKeyDown}
+          className="absolute left-0 top-full z-10 mt-1 w-max min-w-64 rounded-xl border border-neutral-300 bg-white p-1.5 shadow-lg"
+        >
+          {children(() => close(false))}
+        </div>
+      )}
+    </div>
+  )
+}

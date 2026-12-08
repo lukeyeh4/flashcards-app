@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
-import { cardsForDeck, deckById, type Card } from '../data/sample'
+import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
+import { cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
 import { isDone, missedIds, sessionReducer, startSession, type SessionState } from '../study/session'
 
 function formatTime(seconds: number) {
@@ -27,6 +28,11 @@ function isTyping(target: EventTarget | null) {
 
 export default function Study() {
   const deck = deckById(useParams().deckId)
+  // Keyed by deck so switching decks from the heading starts a fresh session.
+  return <StudySession key={deck.id} deck={deck} />
+}
+
+function StudySession({ deck }: { deck: Deck }) {
   const navigate = useNavigate()
   const deckCards = cardsForDeck(deck.id)
   const byId = new Map(deckCards.map((c) => [c.id, c]))
@@ -42,6 +48,8 @@ export default function Study() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
+      // Leave keys alone inside the heading menus (Space opens a menu, Esc closes it).
+      if (e.target instanceof HTMLElement && e.target.closest('header')) return
       const key = e.key.toLowerCase()
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
       else if (key === '1') dispatch({ type: 'grade', grade: 'missed' })
@@ -61,8 +69,52 @@ export default function Study() {
   // (Space flip, 1/2 grade, Z undo, E edit, Esc exit); add visible controls as needed.
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
-      <header className="border-b border-neutral-300 bg-white px-8 py-4">
-        <h1 className="font-semibold">{deck.name} · Flashcards</h1>
+      <header className="border-b border-neutral-300 bg-white px-6 py-3">
+        <h1 className="flex flex-wrap items-center gap-1 font-semibold">
+          <Dropdown label={deck.name}>
+            {(close) => (
+              <>
+                <div className={menuLabelClass}>Switch deck</div>
+                {decks.map((d) => (
+                  <Link
+                    key={d.id}
+                    role="menuitem"
+                    to={`/decks/${d.id}/study`}
+                    onClick={close}
+                    aria-current={d.id === deck.id ? 'page' : undefined}
+                    className={menuItemClass}
+                  >
+                    {d.name}
+                    <span className="text-xs text-neutral-600">{d.id === deck.id ? '✓' : `${d.cardCount} cards`}</span>
+                  </Link>
+                ))}
+                <div role="separator" className="my-1.5 border-t border-neutral-200" />
+                <Link role="menuitem" to="/study/custom" onClick={close} className={menuItemClass}>
+                  + Create custom study session
+                </Link>
+              </>
+            )}
+          </Dropdown>
+          <span aria-hidden="true" className="text-neutral-400">·</span>
+          <Dropdown label="Flashcards">
+            {(close) => (
+              <>
+                <div className={menuLabelClass}>Review method</div>
+                <Link role="menuitem" to={`/decks/${deck.id}/study`} onClick={close} aria-current="page" className={menuItemClass}>
+                  Flashcards <span className="text-xs text-neutral-600">✓</span>
+                </Link>
+                <Link role="menuitem" to={`/decks/${deck.id}/test`} onClick={close} className={menuItemClass}>
+                  Practice test
+                </Link>
+                {['Write (type the answer)', 'Match', 'Spaced repetition'].map((m) => (
+                  <span key={m} role="menuitem" aria-disabled="true" className={menuItemClass}>
+                    {m} <span className="text-xs">Soon</span>
+                  </span>
+                ))}
+              </>
+            )}
+          </Dropdown>
+        </h1>
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
