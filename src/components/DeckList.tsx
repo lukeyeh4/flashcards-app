@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { decks, type Deck } from '../data/sample'
 import { keycapSurfaceClass } from './Dropdown'
 
-// Decks as a ruled list, same rhythm as CardList (see DESIGN.md › Deck list).
+// Decks as a ruled list (Tests page), same rhythm as CardList (see DESIGN.md › Deck list).
 // Name opens the deck page; the action (Study by default) is a quiet keycap.
 
 const actionKey = `${keycapSurfaceClass} inline-flex h-8 flex-none items-center active:translate-y-px active:border-b!`
