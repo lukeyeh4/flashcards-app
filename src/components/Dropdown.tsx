@@ -3,6 +3,12 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 export const menuItemClass =
   'flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-normal text-neutral-800 outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
 
+/** Keycap trigger (see DESIGN.md). */
+export const keycapClass =
+  'h-8 rounded-[3px] border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
+/** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
+export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
+
 export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-600'
 
 /**
@@ -12,8 +18,8 @@ export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tr
 export default function Dropdown({
   label,
   children,
-  buttonClassName = 'h-8 rounded-[3px] border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400',
-  openClassName = 'border-b! border-neutral-400 bg-neutral-50!',
+  buttonClassName = keycapClass,
+  openClassName = keycapOpenClass,
 }: {
   label: ReactNode
   /** Look of the trigger button; defaults to the keycap style (see DESIGN.md). */

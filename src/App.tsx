@@ -9,6 +9,7 @@ import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
 import ButtonOptions from './pages/ButtonOptions'
+import MenuOptions from './pages/MenuOptions'
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
 
       {/* Design exploration: compare heading button styles */}
       <Route path="/design/buttons" element={<ButtonOptions />} />
+      <Route path="/design/menus" element={<MenuOptions />} />
 
       {/* Full-screen focus pages */}
       <Route path="/decks/:deckId/study" element={<Study />} />

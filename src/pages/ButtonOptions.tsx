@@ -8,7 +8,7 @@ const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@500;600&family=Instrument+Serif&family=Space+Grotesk:wght@500;600&display=swap'
 
 /** Loads the sample fonts for this page only. */
-function useSampleFonts() {
+export function useSampleFonts() {
   useEffect(() => {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
