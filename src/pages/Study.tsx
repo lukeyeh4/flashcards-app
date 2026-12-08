@@ -165,7 +165,9 @@ export default function Study() {
 }
 
 function FlipCard({ card: c, flipped, onFlip }: { card: Card; flipped: boolean; onFlip: () => void }) {
-  const face = 'col-start-1 row-start-1 flex flex-col items-center justify-center gap-3 rounded-2xl border border-neutral-300 bg-white p-10 text-center shadow-sm backface-hidden'
+  // Each face shows only its own text: nothing else on the card.
+  const face =
+    'col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
   return (
     <button
       type="button"
@@ -174,21 +176,10 @@ function FlipCard({ card: c, flipped, onFlip }: { card: Card; flipped: boolean; 
       className="w-full max-w-2xl perspective-[1200px]"
     >
       <div
-        className={`grid min-h-72 transition-transform duration-500 transform-3d motion-reduce:transition-none ${flipped ? 'rotate-y-180' : ''}`}
+        className={`grid min-h-108 transition-transform duration-500 transform-3d motion-reduce:transition-none ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div className={face}>
-          <span className={`${eyebrow} self-start`}>Front</span>
-          <div className="flex flex-1 items-center text-3xl font-semibold sm:text-4xl">{c.front}</div>
-          <span className="text-xs text-neutral-600">Click or press Space to reveal</span>
-        </div>
-        <div className={`${face} rotate-y-180`}>
-          <span className={`${eyebrow} self-start`}>Back</span>
-          <div className="flex flex-1 flex-col items-center justify-center gap-3">
-            <div className="text-sm text-neutral-600">{c.front}</div>
-            <div className="text-2xl font-medium sm:text-3xl">{c.back}</div>
-          </div>
-          <span className="text-xs text-neutral-600">Click or press Space to see the front</span>
-        </div>
+        <div className={face}>{c.front}</div>
+        <div className={`${face} rotate-y-180`}>{c.back}</div>
       </div>
     </button>
   )
