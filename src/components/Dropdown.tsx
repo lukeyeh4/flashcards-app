@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 export const menuItemClass =
   'flex w-full items-center justify-between gap-6 whitespace-nowrap border-b border-neutral-200 px-3 py-1.5 text-left text-[13px] font-normal text-neutral-800 outline-none last:border-b-0 hover:bg-neutral-50 focus-visible:bg-neutral-50 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
 
+/** Keycap look without a height, for triggers that grow with their text. */
+export const keycapSurfaceClass = 'border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
 /** Keycap trigger (see DESIGN.md). */
-export const keycapClass =
-  'h-8 border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
+export const keycapClass = `h-8 ${keycapSurfaceClass}`
 /** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
 export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
 
@@ -78,7 +79,7 @@ export default function Dropdown({
   }
 
   return (
-    <div ref={rootRef} className={`relative ${block ? 'block w-full' : 'inline-block'}`}>
+    <div ref={rootRef} className={`relative ${block ? 'flex w-full flex-1 flex-col' : 'inline-block'}`}>
       <button
         ref={buttonRef}
         type="button"
@@ -87,7 +88,7 @@ export default function Dropdown({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center ${block ? 'w-full' : ''} ${buttonClassName} ${open ? openClassName : ''}`}
+        className={`inline-flex items-center ${block ? 'w-full flex-1' : ''} ${buttonClassName} ${open ? openClassName : ''}`}
       >
         {label}
       </button>
