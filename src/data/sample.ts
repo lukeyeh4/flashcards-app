@@ -89,4 +89,4 @@ export const deckTree: TreeNode[] = decks.map((d) => {
 
 export const cardById = new Map(allCards.map((c) => [c.id, c]))
 export const missedLastSession = new Set(['c2', 'c3', 'r4', 'w2', 'g3'])
-export const flaggedCards = new Set(['c5', 'w5', 'r2'])
+export const starredCards = new Set(['c5', 'w5', 'r2'])

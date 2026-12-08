@@ -4,6 +4,8 @@ import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
 import SettingsCog from '../components/SettingsCog'
+import StarButton from '../components/StarButton'
+import { useStarred } from '../study/starred'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
 import { useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
 import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
@@ -44,6 +46,7 @@ function StudySession({ deck }: { deck: Deck }) {
   /** Set while studying a custom session instead of the whole deck. */
   const [custom, setCustom] = useState<SessionConfig | null>(null)
   const { settings, update } = useFlashcardSettings()
+  const { starred, toggleStar } = useStarred()
   // New sessions start with the saved settings.
   const [state, dispatch] = useReducer(sessionReducer, deckIds, (ids) =>
     startSession(settings.shuffle ? shuffled(ids) : ids, settings.repeatMissed),
@@ -91,6 +94,10 @@ function StudySession({ deck }: { deck: Deck }) {
   const total = state.order.length
   const deckPath = `/decks/${deck.id}`
 
+  // The key handler below is registered once; read the current card through a ref.
+  const currentIdRef = useRef<string | undefined>(undefined)
+  currentIdRef.current = current?.id
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
@@ -101,6 +108,7 @@ function StudySession({ deck }: { deck: Deck }) {
       else if (key === '1') dispatch({ type: 'grade', grade: 'missed' })
       else if (key === '2') dispatch({ type: 'grade', grade: 'got' })
       else if (key === 'z') dispatch({ type: 'undo' })
+      else if (key === 's' && currentIdRef.current) toggleStar(currentIdRef.current)
       else if (key === 'e') navigate(`${deckPath}/cards/new`)
       else if (key === 'escape') navigate(deckPath)
       else return
@@ -109,10 +117,10 @@ function StudySession({ deck }: { deck: Deck }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, deckPath])
+  }, [navigate, deckPath, toggleStar])
 
   // Deliberately bare: just the heading and the card. Keyboard still works
-  // (Space flip, 1/2 grade, Z undo, E edit, Esc exit); add visible controls as needed.
+  // (Space flip, 1/2 grade, Z undo, S star, E edit, Esc exit); add visible controls as needed.
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
@@ -179,7 +187,16 @@ function StudySession({ deck }: { deck: Deck }) {
         {total === 0 ? (
           <EmptyDeck deckPath={deckPath} />
         ) : current ? (
-          <FlipCard buttonRef={cardRef} card={current} front={front} animate={settings.animate} flipped={state.flipped} onFlip={() => dispatch({ type: 'flip' })} />
+          <FlipCard
+            buttonRef={cardRef}
+            card={current}
+            front={front}
+            animate={settings.animate}
+            flipped={state.flipped}
+            onFlip={() => dispatch({ type: 'flip' })}
+            starred={starred.has(current.id)}
+            onToggleStar={() => toggleStar(current.id)}
+          />
         ) : (
           <Summary
             state={state}
@@ -204,6 +221,8 @@ function FlipCard({
   animate,
   flipped,
   onFlip,
+  starred,
+  onToggleStar,
 }: {
   buttonRef?: Ref<HTMLButtonElement>
   card: Card
@@ -211,27 +230,33 @@ function FlipCard({
   animate: boolean
   flipped: boolean
   onFlip: () => void
+  starred: boolean
+  onToggleStar: () => void
 }) {
   // "Front: Definition" swaps which side is shown first.
   const c = front === 'definition' ? { front: card.back, back: card.front } : card
   // Each face shows only its own text: nothing else on the card.
   const face =
     'col-start-1 row-start-1 flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm backface-hidden sm:text-4xl'
+  // The star sits over the card's top-right corner, same spot on both sides (a sibling: buttons can't nest).
   return (
-    <button
-      ref={buttonRef}
-      type="button"
-      onClick={onFlip}
-      aria-label={flipped ? `Answer: ${c.back}. Click to show the question.` : `Question: ${c.front}. Click to reveal the answer.`}
-      className="w-full max-w-2xl perspective-[1200px]"
-    >
-      <div
-        className={`grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
+    <div className="relative w-full max-w-2xl">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={onFlip}
+        aria-label={flipped ? `Answer: ${c.back}. Click to show the question.` : `Question: ${c.front}. Click to reveal the answer.`}
+        className="w-full perspective-[1200px]"
       >
-        <div className={face}>{c.front}</div>
-        <div className={`${face} rotate-y-180`}>{c.back}</div>
-      </div>
-    </button>
+        <div
+          className={`grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
+        >
+          <div className={face}>{c.front}</div>
+          <div className={`${face} rotate-y-180`}>{c.back}</div>
+        </div>
+      </button>
+      <StarButton starred={starred} onToggle={onToggleStar} className="absolute top-2 right-2" />
+    </div>
   )
 }
 

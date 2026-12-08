@@ -42,6 +42,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Icon button | keycap, square 32×32, 18px icon, 1.75 stroke | as keycap; press: 1px bottom + 1px down | — |
 | Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
 | Settings row | label left, control right; min-h-12, 1px neutral-200 rule; no subtext | — | — |
+| Star | 20px icon, 36px hit area, card's top-right (8px inset); off: `neutral-300` outline, hover `neutral-500`; on: `neutral-700` fill | pops 0.6→1, 350ms overshoot, on starring | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
@@ -63,6 +64,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
 - `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
+- `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
 - `src/components/SettingsCog.tsx`: icon button pattern.
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.

@@ -3,13 +3,13 @@ import { btnPrimary, btnSecondary, eyebrow } from '../components/ui'
 import { deckById } from '../data/sample'
 
 const CURRENT = 7
-const FLAGGED = 4
+const STARRED = 4
 const questions = Array.from({ length: 20 }, (_, i) => i + 1)
 
 function questionClass(n: number) {
   const base = 'h-10 rounded-md text-sm'
   if (n === CURRENT) return `${base} border-2 border-neutral-900 bg-white font-bold`
-  if (n === FLAGGED) return `${base} border-2 border-dashed border-neutral-700 bg-neutral-300`
+  if (n === STARRED) return `${base} border-2 border-dashed border-neutral-700 bg-neutral-300`
   if (n < CURRENT) return `${base} border border-neutral-500 bg-neutral-300`
   return `${base} border border-neutral-300 bg-white text-neutral-700`
 }
@@ -42,7 +42,7 @@ export default function PracticeTest() {
           </div>
           <div className="mt-1 flex flex-col gap-1.5 text-xs text-neutral-600">
             <span>■ Answered   □ Unanswered</span>
-            <span>◆ Flagged for review</span>
+            <span>★ Starred for review</span>
           </div>
         </aside>
 
@@ -50,7 +50,7 @@ export default function PracticeTest() {
           <section className="flex flex-col gap-4 rounded-2xl border border-neutral-300 bg-white p-7">
             <div className="flex items-center justify-between gap-3">
               <span className={eyebrow}>Question {CURRENT} of 20 · Multiple choice</span>
-              <button type="button" className={`${btnSecondary} h-9 px-3`}>◆ Flag</button>
+              <button type="button" className={`${btnSecondary} h-9 px-3`}>☆ Star</button>
             </div>
             <h1 className="text-xl font-semibold leading-snug">
               Which 1620 document established a framework for self-government among the Plymouth settlers?

@@ -3,7 +3,8 @@ import { keycapClass } from './Dropdown'
 import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
-import { cardById, deckTree, flaggedCards, missedLastSession } from '../data/sample'
+import { cardById, deckTree, missedLastSession } from '../data/sample'
+import { useStarred } from '../study/starred'
 import { shuffled } from '../study/session'
 import { useFlashcardSettings, type Front } from '../settings/flashcardSettings'
 
@@ -44,13 +45,13 @@ function sortIds(ids: string[], sorting: Sorting): string[] {
   return ids
 }
 
-type Include = 'all' | 'unknown' | 'missed' | 'flagged'
+type Include = 'all' | 'unknown' | 'missed' | 'starred'
 
-const includeOptions: { value: Include; label: string; test: (id: string) => boolean }[] = [
+const includeOptions: { value: Include; label: string; test: (id: string, starred: Set<string>) => boolean }[] = [
   { value: 'all', label: 'All', test: () => true },
   { value: 'unknown', label: 'Not known', test: (id) => cardById.get(id)?.status !== 'Known' },
   { value: 'missed', label: 'Missed last time', test: (id) => missedLastSession.has(id) },
-  { value: 'flagged', label: 'Flagged', test: (id) => flaggedCards.has(id) },
+  { value: 'starred', label: 'Starred', test: (id, starred) => starred.has(id) },
 ]
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
@@ -88,7 +89,9 @@ export default function CustomSessionDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  const test = includeOptions.find((o) => o.value === include)!.test
+  const { starred } = useStarred()
+  const includeTest = includeOptions.find((o) => o.value === include)!.test
+  const test = (id: string) => includeTest(id, starred)
   const countCards = (ids: string[]) => ids.filter(test).length
   // Distinct selected cards that pass the include filter, in deck/section order.
   const ids = [...new Set(selectedCardIds(deckTree, selected))].filter(test)
