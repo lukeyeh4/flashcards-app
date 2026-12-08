@@ -12,11 +12,11 @@ export const menuLabelClass = 'px-3 pb-1 pt-2 text-xs font-semibold uppercase tr
 export default function Dropdown({
   label,
   children,
-  buttonClassName = 'h-11 rounded-md border border-neutral-300 px-3 hover:bg-neutral-100',
-  openClassName = 'bg-neutral-100',
+  buttonClassName = 'h-8 rounded-[3px] border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400',
+  openClassName = 'border-b! border-neutral-400 bg-neutral-50!',
 }: {
   label: ReactNode
-  /** Look of the trigger button; defaults to the subtle outline. */
+  /** Look of the trigger button; defaults to the keycap style (see DESIGN.md). */
   buttonClassName?: string
   /** Extra classes on the trigger while its menu is open. */
   openClassName?: string

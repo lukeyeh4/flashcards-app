@@ -30,7 +30,7 @@ type Option = {
 
 const options: Option[] = [
   {
-    name: 'B · Compact outline (chosen)',
+    name: 'B · Compact outline',
     note: 'System font, semibold 14px. Light border, 4px corners.',
     button: 'h-8 rounded border border-neutral-200 px-2.5 text-sm hover:border-neutral-400',
     open: 'border-neutral-400',
@@ -56,10 +56,10 @@ const options: Option[] = [
     open: 'translate-x-[2px] translate-y-[2px] shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none',
   },
   {
-    name: 'B4 · Keycap',
+    name: 'B4 · Keycap (chosen, in use)',
     note: 'Square-ish, thicker bottom edge like a keyboard key.',
     button: 'h-8 rounded-[3px] border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400',
-    open: 'border-b border-neutral-400 bg-neutral-50',
+    open: 'border-b! border-neutral-400 bg-neutral-50!',
   },
   {
     name: 'B5 · Dashed',

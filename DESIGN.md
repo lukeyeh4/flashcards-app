@@ -6,7 +6,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - Minimal first: start bare, add elements only when needed.
 - Content over chrome: the flashcard shows only its side's text.
 - One primary (dark) action per view.
-- Every control is a real `<button>`/`<a>`, keyboard-usable, ≥44px tall.
+- Every control is a real `<button>`/`<a>`, keyboard-usable, ≥44px tall (exception: keycap menu buttons, 32px).
 - Respect `prefers-reduced-motion`.
 
 ## Palette (Tailwind `neutral`; no accent yet)
@@ -33,14 +33,14 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Button | `rounded-lg` | 1px `neutral-300` (secondary) | — |
 | Card / panel | `rounded-xl` | 1px `neutral-300` | — |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
-| Menu button | `rounded-md` | 1px `neutral-300`; no caret | — |
+| Menu button (keycap) | `rounded-[3px]` | 1px `neutral-300`, 2px bottom; hover/open `neutral-400`; open: 1px bottom, `neutral-50` fill; no caret | — |
 | Menu | `rounded-xl` | 1px `neutral-300` | `shadow-lg` |
 | Menu item | `rounded-md` | — | — |
 | Tag | `rounded-full` | — | — |
 
 ## Sizing
 - Flashcard: 3:2 aspect, max width 672px (`max-w-2xl`); grows taller only if text overflows.
-- Buttons: `h-11` default.
+- Buttons: `h-11` default; keycap menu buttons `h-8`, `text-sm font-medium`.
 
 ## Components
 - `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
