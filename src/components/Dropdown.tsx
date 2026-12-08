@@ -8,6 +8,9 @@ export const menuItemClass =
 export const keycapSurfaceClass = 'border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
 /** Keycap trigger (see DESIGN.md). */
 export const keycapClass = `h-8 ${keycapSurfaceClass}`
+/** Dark keycap for a view's one primary action. */
+export const keycapPrimaryClass =
+  'inline-flex items-center justify-center border border-b-2 border-neutral-900 bg-neutral-800 px-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40'
 /** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
 export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
 

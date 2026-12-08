@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { keycapClass } from './Dropdown'
+import { keycapClass, keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
@@ -56,9 +56,7 @@ const includeOptions: { value: Include; label: string; test: (id: string, starre
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
 
-/** Dark keycap for the one primary action. */
-const keycapPrimary =
-  'inline-flex h-8 items-center border border-b-2 border-neutral-900 bg-neutral-800 px-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40'
+const keycapPrimary = `h-8 ${keycapPrimaryClass}`
 
 export default function CustomSessionDialog({
   open,

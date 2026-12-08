@@ -1,8 +1,9 @@
 import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
+import { btnPrimary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
-import Dropdown, { keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
+import Dropdown, { keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
+import Modal from '../components/Modal'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import { useStarred } from '../study/starred'
@@ -43,6 +44,7 @@ function StudySession({ deck }: { deck: Deck }) {
   const deckIds = cardsForDeck(deck.id).map((c) => c.id)
 
   const [customOpen, setCustomOpen] = useState(false)
+  const [missedOpen, setMissedOpen] = useState(false)
   /** Set while studying a custom session instead of the whole deck. */
   const [custom, setCustom] = useState<SessionConfig | null>(null)
   const { settings, update } = useFlashcardSettings()
@@ -242,13 +244,38 @@ function StudySession({ deck }: { deck: Deck }) {
           <Summary
             state={state}
             elapsed={elapsed}
-            deckPath={deckPath}
-            onStudyMissed={() => dispatch({ type: 'restart', ids: missedIds(state) })}
+            onViewMissed={() => setMissedOpen(true)}
+            onCustom={() => setCustomOpen(true)}
             onRestart={() => dispatch({ type: 'restart', ids: orderedIds(baseIds) })}
           />
         )}
       </main>
 
+      <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
+        <ul className="max-h-80 overflow-y-auto">
+          {missedIds(state).map((id) => {
+            const c = cardById.get(id)!
+            return (
+              <li key={id} className="flex flex-col gap-0.5 border-b border-neutral-200 px-5 py-2.5 text-sm last:border-b-0">
+                <span className="font-medium">{c.front}</span>
+                <span className="text-neutral-600">{c.back}</span>
+              </li>
+            )
+          })}
+        </ul>
+        <footer className="flex justify-end border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+          <button
+            type="button"
+            onClick={() => {
+              setMissedOpen(false)
+              dispatch({ type: 'restart', ids: orderedIds(missedIds(state)) })
+            }}
+            className={`h-8 ${keycapPrimaryClass}`}
+          >
+            Study missed
+          </button>
+        </footer>
+      </Modal>
       <FlashcardSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} />
       <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckId={deck.id} />
     </div>
@@ -258,6 +285,8 @@ function StudySession({ deck }: { deck: Deck }) {
 /** Look of a card face (also used for the copy that slides off when graded). */
 const cardSurface =
   'flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm sm:text-4xl'
+
+const summaryButton = `${keycapSurfaceClass} inline-flex h-11 items-center px-5 font-normal text-neutral-600 hover:text-neutral-900 active:translate-y-px active:border-b!`
 
 /** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
 const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
@@ -315,64 +344,52 @@ function FlipCard({
   )
 }
 
+// Same footprint as the flashcard: score in the middle, actions underneath like the grade buttons.
 function Summary({
   state,
   elapsed,
-  deckPath,
-  onStudyMissed,
+  onViewMissed,
+  onCustom,
   onRestart,
 }: {
   state: SessionState
   elapsed: number
-  deckPath: string
-  onStudyMissed: () => void
+  onViewMissed: () => void
+  onCustom: () => void
   onRestart: () => void
 }) {
-  const missed = missedIds(state)
+  const missed = missedIds(state).length
   // Counted per answer, so repeats of a missed card count too.
   const total = state.grades.length
   const got = state.grades.filter((g) => g === 'got').length
   return (
-    <section className={`${card} flex w-full max-w-2xl flex-col gap-5 p-8`} aria-label="Session summary">
-      <div>
+    <>
+      <section
+        aria-label="Session summary"
+        className="flex aspect-[3/2] w-full max-w-2xl animate-[card-in_250ms_ease-out] flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-300 bg-white text-center shadow-sm motion-reduce:animate-none"
+      >
         <div className={eyebrow}>Session complete</div>
-        <div className="mt-2 text-3xl font-bold">
-          {got} / {total} correct · {Math.round((got / total) * 100)}%
+        <div className="text-5xl font-semibold tabular-nums">
+          {got} / {total} correct
         </div>
-        <div className="mt-1 text-sm text-neutral-600">Time: {formatTime(elapsed)}</div>
-      </div>
-
-      {missed.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <div className="text-sm font-semibold">Missed cards</div>
-          <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-300">
-            {missed.map((id) => {
-              const c = cardById.get(id)!
-              return (
-                <li key={id} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3 text-sm">
-                  <span className="font-medium">{c.front}</span>
-                  <span className="text-neutral-600">{c.back}</span>
-                </li>
-              )
-            })}
-          </ul>
+        <div className="text-sm text-neutral-600 tabular-nums">
+          {Math.round((got / total) * 100)}% · {formatTime(elapsed)}
         </div>
-      ) : (
-        <p className="text-sm text-neutral-700">You got every card. Nice work.</p>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        {missed.length > 0 && (
-          <button type="button" onClick={onStudyMissed} className={btnPrimary}>
-            Study missed cards ({missed.length})
+      </section>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {missed > 0 && (
+          <button type="button" onClick={onViewMissed} className={summaryButton}>
+            View missed ({missed})
           </button>
         )}
-        <button type="button" onClick={onRestart} className={missed.length > 0 ? btnSecondary : btnPrimary}>
+        <button type="button" onClick={onCustom} className={summaryButton}>
+          Custom study session
+        </button>
+        <button type="button" onClick={onRestart} className={`h-11 px-5 ${keycapPrimaryClass}`}>
           Restart
         </button>
-        <Link to={deckPath} className={btnSecondary}>Back to deck</Link>
       </div>
-    </section>
+    </>
   )
 }
 
