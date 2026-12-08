@@ -1,23 +1,20 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import type { Card } from '../data/sample'
 import { useStarred } from '../study/starred'
 import StarButton from './StarButton'
 
 // The one way to show cards as a list (dialogs, deck pages, …). See DESIGN.md › Card list.
 // Each card is its own square box: term | divider | definition, star at the top right.
-// No group headings. With `hideBacks`, definitions are covered until peeked one at a time.
+// No group headings. With `hideBacks`, definitions are blurred: hover or focus peeks, click keeps one shown.
 
 export default function CardList({
   cards,
-  leading,
   hideBacks = false,
   inset = 'px-5',
   empty = 'No cards.',
 }: {
   cards: Card[]
-  /** Control before the term, e.g. a select checkbox. */
-  leading?: (card: Card) => ReactNode
-  /** Cover every definition; click one to peek at it. */
+  /** Blur every definition; hover/focus to peek, click to keep one shown. */
   hideBacks?: boolean
   /** Padding around the list: match the container (`px-5` in dialogs). */
   inset?: string
@@ -43,7 +40,6 @@ export default function CardList({
         const covered = hideBacks && !peeked.has(c.id)
         return (
           <li key={c.id} className="flex items-start gap-3 border border-neutral-300 bg-white py-3 pr-2 pl-4">
-            {leading && <span className="flex h-6 flex-none items-center">{leading(c)}</span>}
             <div className="grid min-w-0 flex-1 gap-3 py-0.5 sm:grid-cols-[2fr_1px_3fr]">
               <span className="font-medium">{c.front}</span>
               <span aria-hidden="true" className="h-px bg-neutral-200 sm:h-auto" />
@@ -51,10 +47,12 @@ export default function CardList({
                 <button
                   type="button"
                   onClick={() => togglePeek(c.id)}
-                  aria-label={covered ? `Peek at definition of ${c.front}` : `Hide definition of ${c.front}`}
-                  className={`min-h-6 text-left ${covered ? 'bg-neutral-100 px-2 text-xs text-neutral-500 hover:bg-neutral-200' : 'text-neutral-700'}`}
+                  aria-label={covered ? `Show definition of ${c.front}` : `Hide definition of ${c.front}`}
+                  className={`text-left text-neutral-700 outline-offset-2 transition-[filter] duration-150 motion-reduce:transition-none ${
+                    covered ? 'cursor-pointer blur-[6px] select-none hover:blur-none focus-visible:blur-none' : ''
+                  }`}
                 >
-                  {covered ? 'Peek' : c.back}
+                  {c.back}
                 </button>
               ) : (
                 <span className="text-neutral-700">{c.back}</span>

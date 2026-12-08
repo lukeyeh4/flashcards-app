@@ -14,18 +14,10 @@ export default function DeckDetail() {
   const deck = deckById(useParams().deckId)
   const cards = cardsForDeck(deck.id)
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<Set<string>>(new Set())
   const [hideBacks, setHideBacks] = useState(false)
 
   const q = query.trim().toLowerCase()
   const shown = q ? cards.filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q)) : cards
-
-  function toggle(id: string) {
-    const next = new Set(selected)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    setSelected(next)
-  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -86,26 +78,11 @@ export default function DeckDetail() {
           <Link to={`/decks/${deck.id}/cards/new`} className={toolKey}>+ Add card</Link>
         </div>
 
-        {/* Bulk actions appear only while cards are selected. */}
-        {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border border-neutral-300 bg-neutral-50 px-4 py-2 text-sm">
-            <span className="flex-1 font-medium tabular-nums">{selected.size} selected</span>
-            {['Move to deck', 'Reset progress', 'Delete'].map((a) => (
-              <button key={a} type="button" className={toolKey}>{a}</button>
-            ))}
-            <button type="button" onClick={() => setSelected(new Set())} className="h-8 px-2 text-neutral-700 hover:bg-neutral-100">
-              Clear
-            </button>
-          </div>
-        )}
         <CardList
           cards={shown}
           hideBacks={hideBacks}
           inset="px-0"
           empty={`No cards match “${query}”.`}
-          leading={(c) => (
-            <input type="checkbox" aria-label={`Select ${c.front}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="size-4" />
-          )}
         />
       </section>
     </div>
