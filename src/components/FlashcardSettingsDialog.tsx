@@ -1,29 +1,26 @@
 import Modal from './Modal'
 import Switch from './Switch'
-import type { Front } from './CustomSessionDialog'
+import type { FlashcardSettings } from '../settings/flashcardSettings'
 
 // Flashcard-only settings. Changes apply immediately.
 
-export type FlashcardSettings = { front: Front; shuffle: boolean; repeatMissed: boolean; animate: boolean }
-
-const row = 'flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm last:border-b-0'
-
-export default function FlashcardSettingsDialog({
-  open,
-  onClose,
+/** The four setting rows; shared by the study page's dialog and the Settings page. */
+export function FlashcardSettingsFields({
   settings,
   onChange,
+  inset = true,
 }: {
-  open: boolean
-  onClose: () => void
   settings: FlashcardSettings
   onChange: (patch: Partial<FlashcardSettings>) => void
+  /** Horizontal padding for rows (dialog); off on the Settings page. */
+  inset?: boolean
 }) {
+  const row = `flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 py-2 text-sm ${inset ? 'px-5 last:border-b-0' : ''}`
   return (
-    <Modal open={open} onClose={onClose} title="Flashcard settings" width="max-w-sm">
+    <div>
       <div className={row}>
-        <span id="fs-front">Front</span>
-        <div role="group" aria-labelledby="fs-front" className="flex">
+        <span id={`fs-front-${inset}`}>Front</span>
+        <div role="group" aria-labelledby={`fs-front-${inset}`} className="flex">
           {(['term', 'definition'] as const).map((f, i) => (
             <button
               key={f}
@@ -51,6 +48,24 @@ export default function FlashcardSettingsDialog({
         <span>Flip animation</span>
         <Switch label="Flip animation" checked={settings.animate} onChange={(animate) => onChange({ animate })} />
       </div>
+    </div>
+  )
+}
+
+export default function FlashcardSettingsDialog({
+  open,
+  onClose,
+  settings,
+  onChange,
+}: {
+  open: boolean
+  onClose: () => void
+  settings: FlashcardSettings
+  onChange: (patch: Partial<FlashcardSettings>) => void
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title="Flashcard settings" width="max-w-sm">
+      <FlashcardSettingsFields settings={settings} onChange={onChange} />
     </Modal>
   )
 }

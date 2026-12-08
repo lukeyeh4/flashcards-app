@@ -1,4 +1,6 @@
 import { btnSecondary } from '../components/ui'
+import { FlashcardSettingsFields } from '../components/FlashcardSettingsDialog'
+import { defaultFlashcardSettings, useFlashcardSettings } from '../settings/flashcardSettings'
 
 const tabs = ['Appearance', 'Study', 'Tests', 'Shortcuts', 'Data & backup']
 
@@ -12,10 +14,10 @@ const toggles = [
   { label: 'Compact mode', help: 'Tighter spacing in lists and decks', on: false },
   { label: 'Show progress bar while studying', help: 'Top of the study screen', on: true },
   { label: 'Show keyboard hints', help: 'Shortcut labels on buttons', on: true },
-  { label: 'Reduce motion', help: 'No card flip animation', on: false },
 ]
 
 export default function Settings() {
+  const { settings, update } = useFlashcardSettings()
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Settings</h1>
@@ -75,6 +77,17 @@ export default function Settings() {
               Card text size
               <input type="range" min={12} max={48} defaultValue={28} className="max-w-md" />
             </label>
+          </section>
+
+          <section aria-labelledby="settings-flashcards" className="flex flex-col">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 id="settings-flashcards" className="font-semibold">Flashcards</h2>
+              <button type="button" onClick={() => update(defaultFlashcardSettings)} className="h-8 px-2 text-sm text-neutral-700 hover:bg-neutral-100">
+                Reset
+              </button>
+            </div>
+            {/* Same settings as the study page's cog. */}
+            <FlashcardSettingsFields settings={settings} onChange={update} inset={false} />
           </section>
 
           <section className="flex flex-col">

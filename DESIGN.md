@@ -62,7 +62,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
 - `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
 - `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
-- `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save.
+- `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
 - `src/components/SettingsCog.tsx`: icon button pattern.
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.

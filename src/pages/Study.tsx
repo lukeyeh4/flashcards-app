@@ -4,7 +4,8 @@ import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { menuItemClass, menuLabelClass } from '../components/Dropdown'
 import SettingsCog from '../components/SettingsCog'
-import FlashcardSettingsDialog, { type FlashcardSettings } from '../components/FlashcardSettingsDialog'
+import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
+import { useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
 import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
 import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
 
@@ -42,19 +43,22 @@ function StudySession({ deck }: { deck: Deck }) {
   const [customOpen, setCustomOpen] = useState(false)
   /** Set while studying a custom session instead of the whole deck. */
   const [custom, setCustom] = useState<SessionConfig | null>(null)
-  const [state, dispatch] = useReducer(sessionReducer, deckIds, (ids) => startSession(ids))
+  const { settings, update } = useFlashcardSettings()
+  // New sessions start with the saved settings.
+  const [state, dispatch] = useReducer(sessionReducer, deckIds, (ids) =>
+    startSession(settings.shuffle ? shuffled(ids) : ids, settings.repeatMissed),
+  )
   const done = isDone(state)
   const elapsed = useElapsed(!done)
   const current = done ? undefined : cardById.get(state.order[state.index])
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [settings, setSettings] = useState<FlashcardSettings>({ front: 'term', shuffle: false, repeatMissed: false, animate: true })
   const front: Front = settings.front
   /** The session's cards in their unshuffled order. */
   const baseIds = custom?.ids ?? deckIds
   const orderedIds = (ids: string[]) => (settings.shuffle ? shuffled(ids) : ids)
 
   function updateSettings(patch: Partial<FlashcardSettings>) {
-    setSettings((s) => ({ ...s, ...patch }))
+    update(patch)
     if (patch.shuffle !== undefined) dispatch(patch.shuffle ? { type: 'shuffle' } : { type: 'unshuffle', ids: baseIds })
     if (patch.repeatMissed !== undefined) dispatch({ type: 'setRepeatMissed', on: patch.repeatMissed })
   }
@@ -75,7 +79,7 @@ function StudySession({ deck }: { deck: Deck }) {
   function startCustom(config: SessionConfig) {
     setCustom(config)
     // The custom dialog's choices become the current flashcard settings.
-    setSettings((s) => ({ ...s, front: config.front, repeatMissed: config.repeatMissed, shuffle: config.shuffled }))
+    update({ front: config.front, repeatMissed: config.repeatMissed, shuffle: config.shuffled })
     dispatch({ type: 'restart', ids: config.ids, repeatMissed: config.repeatMissed })
   }
 

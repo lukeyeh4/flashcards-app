@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { keycapClass } from './Dropdown'
 import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
 import { cardById, deckTree, flaggedCards, missedLastSession } from '../data/sample'
 import { shuffled } from '../study/session'
+import { useFlashcardSettings, type Front } from '../settings/flashcardSettings'
 
 // Builds a study session from decks/sections + include filter, ordered by Sorting.
 
-export type Front = 'term' | 'definition'
+export type { Front }
 export type SessionConfig = { ids: string[]; front: Front; repeatMissed: boolean; shuffled: boolean }
 
 type Sorting = 'shuffled' | 'deck' | 'weakest' | 'recent'
@@ -72,9 +73,20 @@ export default function CustomSessionDialog({
   const startDeck = deckTree.find((n) => n.id === deckId)
   const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
   const [include, setInclude] = useState<Include>('all')
-  const [sorting, setSorting] = useState<Sorting>('shuffled')
-  const [repetition, setRepetition] = useState<Repetition>('once')
-  const [front, setFront] = useState<Front>('term')
+  const { settings } = useFlashcardSettings()
+  const [sorting, setSorting] = useState<Sorting>(settings.shuffle ? 'shuffled' : 'deck')
+  const [repetition, setRepetition] = useState<Repetition>(settings.repeatMissed ? 'repeat-missed' : 'once')
+  const [front, setFront] = useState<Front>(settings.front)
+
+  // Each time it opens, start from the current flashcard settings
+  // (keeping choices the settings don't cover, like Weakest first).
+  useEffect(() => {
+    if (!open) return
+    setFront(settings.front)
+    setSorting((s) => (settings.shuffle ? 'shuffled' : s === 'shuffled' ? 'deck' : s))
+    setRepetition((r) => (settings.repeatMissed ? 'repeat-missed' : r === 'repeat-missed' ? 'once' : r))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   const test = includeOptions.find((o) => o.value === include)!.test
   const countCards = (ids: string[]) => ids.filter(test).length
