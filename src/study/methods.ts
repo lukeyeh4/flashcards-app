@@ -1,10 +1,11 @@
-// Ways to study a deck (the study page's method menu).
+// Ways to study a deck or folder (the study page's method menu).
 
-export type StudyMethod = { label: string; path?: (deckId: string) => string }
+/** `path` takes the deck/folder page path, e.g. /decks/colonial-america. */
+export type StudyMethod = { label: string; path?: (base: string) => string }
 
 export const studyMethods: StudyMethod[] = [
-  { label: 'Flashcards', path: (id) => `/decks/${id}/study` },
-  { label: 'Practice test', path: (id) => `/decks/${id}/test` },
+  { label: 'Flashcards', path: (base) => `${base}/study` },
+  { label: 'Practice test', path: (base) => `${base}/test` },
   { label: 'Write (type the answer)' },
   { label: 'Match' },
   { label: 'Spaced repetition' },

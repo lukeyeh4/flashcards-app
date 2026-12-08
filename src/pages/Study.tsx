@@ -13,7 +13,7 @@ import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
 import { useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
-import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
+import { cardById, decks, studySet, type Card, type StudySet } from '../data/sample'
 import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
 
 function formatTime(seconds: number) {
@@ -38,14 +38,17 @@ function isTyping(target: EventTarget | null) {
 }
 
 export default function Study() {
-  const deck = deckById(useParams().deckId)
-  // Keyed by deck so switching decks from the heading starts a fresh session.
-  return <StudySession key={deck.id} deck={deck} />
+  const set = studySet(useParams())
+  // Keyed by deck/folder so switching from the heading starts a fresh session.
+  return <StudySession key={set.path} set={set} />
 }
 
-function StudySession({ deck }: { deck: Deck }) {
+/** Studies one deck, or every card in a folder. */
+function StudySession({ set }: { set: StudySet }) {
   const navigate = useNavigate()
-  const deckIds = cardsForDeck(deck.id).map((c) => c.id)
+  const deckIds = set.cards.map((c) => c.id)
+  /** Is this the deck being studied (for the Switch deck menu)? */
+  const isCurrent = (id: string) => set.kind === 'deck' && set.id === id
 
   const [customOpen, setCustomOpen] = useState(false)
   /** False while the start panel shows; becomes true once a session begins. */
@@ -109,7 +112,7 @@ function StudySession({ deck }: { deck: Deck }) {
     dispatch({ type: 'restart', ids: orderedIds(deckIds) })
   }
 
-  const deckPath = `/decks/${deck.id}`
+  const deckPath = set.path
 
   // The key handler below is registered once; read the current card through a ref.
   const currentIdRef = useRef<string | undefined>(undefined)
@@ -144,7 +147,7 @@ function StudySession({ deck }: { deck: Deck }) {
       else if (key === '2' || key === 'arrowright') gradeRef.current('got')
       else if (key === 'z') dispatch({ type: 'undo' })
       else if (key === 's' && currentIdRef.current) toggleStar(currentIdRef.current)
-      else if (key === 'e') navigate(`${deckPath}/cards/new`)
+      else if (key === 'e') navigate(`/decks/${cardById.get(currentIdRef.current ?? '')?.deckId ?? set.id}/cards/new`)
       else if (key === 'escape') navigate(deckPath)
       else return
       // Stop Space/Enter from also clicking a focused button or scrolling.
@@ -160,7 +163,7 @@ function StudySession({ deck }: { deck: Deck }) {
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
         <h1 className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold">
-          <Dropdown label={custom ? 'Custom session' : deck.name}>
+          <Dropdown label={custom ? 'Custom session' : set.name}>
             {(close) => (
               <>
                 <div className={menuLabelClass}>Switch deck</div>
@@ -172,13 +175,13 @@ function StudySession({ deck }: { deck: Deck }) {
                     onClick={() => {
                       close()
                       // Same URL won't remount, so leave a custom session explicitly.
-                      if (d.id === deck.id && custom) studyWholeDeck()
+                      if (isCurrent(d.id) && custom) studyWholeDeck()
                     }}
-                    aria-current={d.id === deck.id && !custom ? 'page' : undefined}
+                    aria-current={isCurrent(d.id) && !custom ? 'page' : undefined}
                     className={menuItemClass}
                   >
                     {d.name}
-                    <span className="text-xs text-neutral-600">{d.id === deck.id && !custom ? '✓' : `${d.cardCount} cards`}</span>
+                    <span className="text-xs text-neutral-600">{isCurrent(d.id) && !custom ? '✓' : `${d.cardCount} cards`}</span>
                   </Link>
                 ))}
                 <button
@@ -205,7 +208,7 @@ function StudySession({ deck }: { deck: Deck }) {
                       <Link
                         key={m.label}
                         role="menuitem"
-                        to={m.path(deck.id)}
+                        to={m.path(set.path)}
                         onClick={() => close()}
                         aria-current={m.label === 'Flashcards' ? 'page' : undefined}
                         className={menuItemClass}
@@ -228,11 +231,11 @@ function StudySession({ deck }: { deck: Deck }) {
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
         {deckIds.length === 0 ? (
-          <EmptyDeck deckPath={deckPath} />
+          <EmptyDeck set={set} />
         ) : !started ? (
           <StartPanel
-            title={deck.name}
-            cards={cardsForDeck(deck.id)}
+            title={set.name}
+            cards={set.cards}
             onStart={startBasic}
             onMoreOptions={() => setCustomOpen(true)}
             onExit={() => navigate(deckPath)}
@@ -305,7 +308,7 @@ function StudySession({ deck }: { deck: Deck }) {
         </footer>
       </Modal>
       <FlashcardSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} />
-      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckId={deck.id} />
+      <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckIds={set.deckIds} />
     </div>
   )
 }
@@ -419,11 +422,15 @@ function Summary({
   )
 }
 
-function EmptyDeck({ deckPath }: { deckPath: string }) {
+function EmptyDeck({ set }: { set: StudySet }) {
   return (
     <div className={`${card} flex max-w-md flex-col items-center gap-4 p-8 text-center`}>
-      <p className="text-neutral-700">This deck has no cards yet.</p>
-      <Link to={`${deckPath}/cards/new`} className={btnPrimary}>+ Add card</Link>
+      <p className="text-neutral-700">This {set.kind} has no cards yet.</p>
+      {set.kind === 'deck' ? (
+        <Link to={`${set.path}/cards/new`} className={btnPrimary}>+ Add card</Link>
+      ) : (
+        <Link to={set.path} className={btnPrimary}>Back to folder</Link>
+      )}
     </div>
   )
 }

@@ -208,6 +208,19 @@ export function decksUnder(folderId?: string): Deck[] {
   return [...decksIn(folderId), ...foldersIn(folderId).flatMap((f) => decksUnder(f.id))]
 }
 
+/** What a study/test session runs on: one deck, or every card in a folder (subfolders included). */
+export type StudySet = { kind: 'deck' | 'folder'; id: string; name: string; cards: Card[]; deckIds: string[]; /** Its page (exit goes here). */ path: string }
+
+export function studySet(params: { deckId?: string; folderId?: string }): StudySet {
+  const folder = folderById(params.folderId)
+  if (folder) {
+    const ds = decksUnder(folder.id)
+    return { kind: 'folder', id: folder.id, name: folder.name, cards: ds.flatMap((x) => cardsForDeck(x.id)), deckIds: ds.map((x) => x.id), path: `/decks/folder/${folder.id}` }
+  }
+  const deck = deckById(params.deckId)
+  return { kind: 'deck', id: deck.id, name: deck.name, cards: cardsForDeck(deck.id), deckIds: [deck.id], path: `/decks/${deck.id}` }
+}
+
 /** Folder chain from the top down to `id` (for breadcrumbs). */
 export function folderPath(id: string | undefined): Folder[] {
   const f = folderById(id)

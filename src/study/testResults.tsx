@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 // Practice test results, newest first, saved in localStorage (seeded with a few samples).
 
+/** `deckId` is the deck's id, or the folder's id for a folder test. */
 export type TestResult = { deckId: string; score: number; total: number; at: number }
 
 const KEY = 'test-results'

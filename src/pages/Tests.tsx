@@ -1,5 +1,5 @@
 import DeckList from '../components/DeckList'
-import { deckById } from '../data/sample'
+import { deckById, folderById } from '../data/sample'
 import { timeAgo, useTestResults } from '../study/testResults'
 
 // Tests overview: take a test per deck, then recent results. Same ruled lists as Decks.
@@ -34,7 +34,7 @@ export default function Tests() {
             {results.slice(0, 10).map((r) => (
               <li key={r.at} className="flex items-center gap-4 border-b border-neutral-200 px-4 py-3 last:border-b-0">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-medium">{deckById(r.deckId).name}</span>
+                  <span className="font-medium">{folderById(r.deckId)?.name ?? deckById(r.deckId).name}</span>
                   <span className="text-sm text-neutral-600">{timeAgo(r.at)}</span>
                 </span>
                 <span className="font-semibold tabular-nums">

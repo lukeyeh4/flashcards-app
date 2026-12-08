@@ -7,7 +7,7 @@ import Segmented from '../components/Segmented'
 import SetupPanel, { setupRow } from '../components/SetupPanel'
 import { filterCards, whichOptions, type Which } from '../components/StartPanel'
 import { CloseButton } from '../components/XIcon'
-import { cardsForDeck, deckById, decks, type Card } from '../data/sample'
+import { decks, cardsForDeck, studySet, type Card, type StudySet } from '../data/sample'
 import { shuffled } from '../study/session'
 import { useStarred } from '../study/starred'
 import { useTestResults } from '../study/testResults'
@@ -22,12 +22,12 @@ type Setup = { which: Which; prompt: Prompt; count: Count }
 
 /**
  * One question per chosen card: show its term (or definition), pick the other side from four.
- * Wrong choices come from the same deck first, then other decks.
+ * Wrong choices come from the same deck (or folder) first, then other decks.
  */
-function buildQuestions(deckId: string, cards: Card[], setup: Setup): Question[] {
+function buildQuestions(set: StudySet, cards: Card[], setup: Setup): Question[] {
   const side = (c: Card) => (setup.prompt === 'term' ? c.back : c.front)
-  const own = cardsForDeck(deckId)
-  const others = decks.filter((d) => d.id !== deckId).flatMap((d) => cardsForDeck(d.id))
+  const own = set.cards
+  const others = decks.filter((d) => !set.deckIds.includes(d.id)).flatMap((d) => cardsForDeck(d.id))
   const picked = shuffled(cards).slice(0, setup.count === 'all' ? undefined : Number(setup.count))
   return picked.map((card) => {
     const answer = side(card)
@@ -46,20 +46,20 @@ const countOptions: { value: Count; label: string }[] = [
 const letters = ['A', 'B', 'C', 'D']
 
 export default function PracticeTest() {
-  const deck = deckById(useParams().deckId)
-  // Keyed by deck so switching decks starts a fresh test.
-  return <Test key={deck.id} deckId={deck.id} />
+  const set = studySet(useParams())
+  // Keyed by deck/folder so switching starts a fresh test.
+  return <Test key={set.path} set={set} />
 }
 
-function Test({ deckId }: { deckId: string }) {
-  const deck = deckById(deckId)
+/** Tests one deck, or every card in a folder. */
+function Test({ set }: { set: StudySet }) {
   const navigate = useNavigate()
-  const deckPath = `/decks/${deck.id}`
+  const deckPath = set.path
   const { starred } = useStarred()
   /** Setup panel choices; `started` flips once Start is pressed. */
   const [setup, setSetup] = useState<Setup>({ which: 'all', prompt: 'term', count: 'all' })
   const [started, setStarted] = useState(false)
-  const pool = filterCards(cardsForDeck(deck.id), setup.which, starred)
+  const pool = filterCards(set.cards, setup.which, starred)
   const plannedCount = setup.count === 'all' ? pool.length : Math.min(pool.length, Number(setup.count))
   const [questions, setQuestions] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
@@ -84,18 +84,18 @@ function Test({ deckId }: { deckId: string }) {
   }
   function submit() {
     const score = questions.filter((qq, i) => answers[i] !== undefined && qq.choices[answers[i]!] === qq.answer).length
-    addResult({ deckId: deck.id, score, total })
+    addResult({ deckId: set.id, score, total })
     setSubmitted(true)
   }
   function begin() {
-    setQuestions(buildQuestions(deck.id, pool, setup))
+    setQuestions(buildQuestions(set, pool, setup))
     setAnswers([])
     setIndex(0)
     setSubmitted(false)
     setStarted(true)
   }
   function retake() {
-    setQuestions(buildQuestions(deck.id, pool, setup))
+    setQuestions(buildQuestions(set, pool, setup))
     setAnswers([])
     setIndex(0)
     setSubmitted(false)
@@ -131,7 +131,7 @@ function Test({ deckId }: { deckId: string }) {
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-3 border-b border-neutral-300 bg-white px-6 py-3">
         <h1 className="min-w-0 flex-1 truncate font-semibold">
-          {deck.name} <span className="font-normal text-neutral-600">· Practice test</span>
+          {set.name} <span className="font-normal text-neutral-600">· Practice test</span>
         </h1>
         {started && !submitted && (
           <span className="text-sm text-neutral-600 tabular-nums" aria-live="polite">

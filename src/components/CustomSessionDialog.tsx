@@ -62,16 +62,17 @@ export default function CustomSessionDialog({
   open,
   onClose,
   onStart,
-  deckId,
+  deckIds,
 }: {
   open: boolean
   onClose: () => void
   onStart: (config: SessionConfig) => void
-  deckId: string
+  /** Decks selected to start with (the deck or folder being studied). */
+  deckIds: string[]
 }) {
   const [deckTree] = useState(getDeckTree)
-  const startDeck = deckTree.find((n) => n.id === deckId)
-  const [selected, setSelected] = useState(() => new Set(startDeck ? leafIds(startDeck) : []))
+  const startDecks = deckTree.filter((n) => deckIds.includes(n.id))
+  const [selected, setSelected] = useState(() => new Set(startDecks.flatMap(leafIds)))
   const [include, setInclude] = useState<Include>('all')
   const { settings } = useFlashcardSettings()
   const [sorting, setSorting] = useState<Sorting>(settings.shuffle ? 'shuffled' : 'deck')
@@ -127,7 +128,7 @@ export default function CustomSessionDialog({
           selected={selected}
           onChange={setSelected}
           countCards={countCards}
-          initiallyExpanded={startDeck ? [startDeck.id] : []}
+          initiallyExpanded={startDecks.length === 1 ? [startDecks[0].id] : []}
         />
       </section>
 

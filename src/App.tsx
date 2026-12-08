@@ -6,7 +6,6 @@ import DeckDetail from './pages/DeckDetail'
 import Study from './pages/Study'
 import PracticeTest from './pages/PracticeTest'
 import Tests from './pages/Tests'
-import FolderOptions from './pages/FolderOptions'
 import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
@@ -25,8 +24,6 @@ export default function App() {
         <Route path="/tests" element={<Tests />} />
         <Route path="/stats" element={<Placeholder title="Stats" />} />
         <Route path="/settings" element={<Settings />} />
-        {/* Design exploration: how folders stand apart from decks */}
-        <Route path="/design/folders" element={<FolderOptions />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
 
@@ -37,6 +34,8 @@ export default function App() {
       {/* Full-screen focus pages */}
       <Route path="/decks/:deckId/study" element={<Study />} />
       <Route path="/decks/:deckId/test" element={<PracticeTest />} />
+      <Route path="/decks/folder/:folderId/study" element={<Study />} />
+      <Route path="/decks/folder/:folderId/test" element={<PracticeTest />} />
       <Route path="/decks/:deckId/cards/new" element={<CardEditor />} />
     </Routes>
   )
