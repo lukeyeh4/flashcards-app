@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
@@ -8,6 +8,7 @@ import CardList from '../components/CardList'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import { useStarred } from '../study/starred'
+import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
 import { useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
 import { cardById, cardsForDeck, deckById, decks, type Card, type Deck } from '../data/sample'
@@ -44,7 +45,12 @@ function StudySession({ deck }: { deck: Deck }) {
   const navigate = useNavigate()
   const deckIds = cardsForDeck(deck.id).map((c) => c.id)
 
-  const [customOpen, setCustomOpen] = useState(false)
+  // `?custom=1` (from Study options) opens the custom session dialog on arrival.
+  const [params, setParams] = useSearchParams()
+  const [customOpen, setCustomOpen] = useState(params.get('custom') === '1')
+  useEffect(() => {
+    if (params.has('custom')) setParams({}, { replace: true })
+  }, [params, setParams])
   const [missedOpen, setMissedOpen] = useState(false)
   /** Set while studying a custom session instead of the whole deck. */
   const [custom, setCustom] = useState<SessionConfig | null>(null)
@@ -181,17 +187,28 @@ function StudySession({ deck }: { deck: Deck }) {
             {(close) => (
               <>
                 <div className={menuLabelClass}>Review method</div>
-                <Link role="menuitem" to={`/decks/${deck.id}/study`} onClick={() => close()} aria-current="page" className={menuItemClass}>
-                  Flashcards <span className="text-xs text-neutral-600">✓</span>
-                </Link>
-                <Link role="menuitem" to={`/decks/${deck.id}/test`} onClick={() => close()} className={menuItemClass}>
-                  Practice test
-                </Link>
-                {['Write (type the answer)', 'Match', 'Spaced repetition'].map((m) => (
-                  <span key={m} role="menuitem" aria-disabled="true" className={menuItemClass}>
-                    {m} <span className="text-xs">Soon</span>
-                  </span>
-                ))}
+                {/* Custom sessions have their own entry in the deck menu. */}
+                {studyMethods
+                  .filter((m) => m.label !== 'Custom study session')
+                  .map((m) =>
+                    m.path ? (
+                      <Link
+                        key={m.label}
+                        role="menuitem"
+                        to={m.path(deck.id)}
+                        onClick={() => close()}
+                        aria-current={m.label === 'Flashcards' ? 'page' : undefined}
+                        className={menuItemClass}
+                      >
+                        {m.label}
+                        {m.label === 'Flashcards' && <span className="text-xs text-neutral-600">✓</span>}
+                      </Link>
+                    ) : (
+                      <span key={m.label} role="menuitem" aria-disabled="true" className={menuItemClass}>
+                        {m.label} <span className="text-xs">Soon</span>
+                      </span>
+                    ),
+                  )}
               </>
             )}
           </Dropdown>
