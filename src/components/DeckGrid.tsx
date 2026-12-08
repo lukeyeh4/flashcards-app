@@ -41,27 +41,60 @@ function Progress({ decks }: { decks: Deck[] }) {
 /** A folder: offset "stack" edge, its counts, combined progress, and what's inside. */
 type OnAction = (item: Item, action: Action) => void
 
-function FolderBox({ folder, context, onAction }: { folder: Folder; context?: string; onAction: OnAction }) {
+/** How folders stand apart from decks (being explored at /design/folders). */
+export type FolderStyle = 'stack' | 'tab' | 'shaded' | 'rows'
+
+const folderShell: Record<Exclude<FolderStyle, 'rows'>, string> = {
+  // Offset second edge: a stack of decks.
+  stack: 'bg-white shadow-[4px_4px_0_-1px_white,4px_4px_0_0_var(--color-neutral-300)]',
+  // Square tab above the top-left edge, like a file folder; light fill.
+  tab: 'bg-neutral-50',
+  // Filled grey box against white deck boxes.
+  shaded: 'bg-neutral-100 hover:bg-neutral-200/60',
+}
+
+/** Folder counts shared by every style. */
+function folderInfo(folder: Folder) {
   const all = decksUnder(folder.id)
   const inside = [...foldersIn(folder.id).map((f) => f.name), ...decksIn(folder.id).map((d) => d.name)]
   const cards = all.reduce((n, d) => n + d.cardCount, 0)
+  const meta = inside.length === 0 ? 'Empty' : `${all.length} ${all.length === 1 ? 'deck' : 'decks'} · ${cards} cards`
+  return { all, inside, meta }
+}
+
+function FolderBox({
+  folder,
+  context,
+  onAction,
+  look = 'stack',
+}: {
+  folder: Folder
+  context?: string
+  onAction: OnAction
+  look?: Exclude<FolderStyle, 'rows'>
+}) {
+  const { all, inside, meta } = folderInfo(folder)
   return (
-    <li className={`${box} shadow-[4px_4px_0_-1px_white,4px_4px_0_0_var(--color-neutral-300)]`}>
+    <li className={`${box.replace('bg-white', '')} ${folderShell[look]}`}>
+      {look === 'tab' && (
+        <span aria-hidden="true" className="absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50" />
+      )}
       <Link to={`/decks/folder/${folder.id}`} aria-label={`Folder ${folder.name}`} className="group flex flex-1 flex-col gap-3 p-4">
         {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
         <span className="flex items-start gap-2 pr-8">
           <FolderIcon />
           <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{folder.name}</span>
         </span>
-        <span className="text-sm text-neutral-600">
-          {inside.length === 0 ? 'Empty' : `${all.length} ${all.length === 1 ? 'deck' : 'decks'} · ${cards} cards`}
-        </span>
+        <span className="text-sm text-neutral-600">{meta}</span>
         <span className="mt-auto pt-2">
           <Progress decks={all} />
         </span>
       </Link>
       {inside.length > 0 && (
-        <ul aria-label={`In ${folder.name}`} className="border-t border-neutral-200 bg-neutral-50 px-4 py-2 text-sm text-neutral-700">
+        <ul
+          aria-label={`In ${folder.name}`}
+          className={`border-t px-4 py-2 text-sm text-neutral-700 ${look === 'stack' ? 'border-neutral-200 bg-neutral-50' : 'border-neutral-300 bg-white'}`}
+        >
           {inside.slice(0, 3).map((name) => (
             <li key={name} className="truncate py-0.5">{name}</li>
           ))}
@@ -71,6 +104,27 @@ function FolderBox({ folder, context, onAction }: { folder: Folder; context?: st
       <div className={corner}>
         <ItemMenu item={{ kind: 'folder', id: folder.id }} name={folder.name} onAction={(a) => onAction({ kind: 'folder', id: folder.id }, a)} />
       </div>
+    </li>
+  )
+}
+
+/** Folders as compact ruled rows above the deck boxes (style "rows"). */
+function FolderRow({ folder, context, onAction }: { folder: Folder; context?: string; onAction: OnAction }) {
+  const { all, meta } = folderInfo(folder)
+  return (
+    <li className="group/box relative flex items-center gap-4 border-b border-neutral-200 px-4 py-3 last:border-b-0 hover:bg-neutral-50">
+      <Link to={`/decks/folder/${folder.id}`} aria-label={`Folder ${folder.name}`} className="group flex min-w-0 flex-1 items-start gap-3">
+        <FolderIcon />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          {context && <span className="text-xs text-neutral-600">{context}</span>}
+          <span className="truncate font-medium underline-offset-2 group-hover:underline">{folder.name}</span>
+          <span className="text-sm text-neutral-600">{meta}</span>
+        </span>
+      </Link>
+      <span className="hidden w-40 flex-none sm:block">
+        <Progress decks={all} />
+      </span>
+      <ItemMenu item={{ kind: 'folder', id: folder.id }} name={folder.name} onAction={(a) => onAction({ kind: 'folder', id: folder.id }, a)} />
     </li>
   )
 }
@@ -116,6 +170,7 @@ export default function DeckGrid({
   decks,
   context,
   onNewDeckIn,
+  folderStyle = 'stack',
 }: {
   folders: Folder[]
   decks: Deck[]
@@ -123,6 +178,7 @@ export default function DeckGrid({
   context?: (item: Folder | Deck) => string | undefined
   /** A folder's "New deck here…". */
   onNewDeckIn: (folderId: string) => void
+  folderStyle?: FolderStyle
 }) {
   // The box whose Rename / Move / Delete dialog is showing (kept while it fades out).
   const [target, setTarget] = useState<{ item: Item; action: Exclude<Action, 'new-deck'> } | null>(null)
@@ -134,10 +190,16 @@ export default function DeckGrid({
   }
   return (
     <>
-      <ul aria-label="Decks" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {folders.map((f) => (
-          <FolderBox key={f.id} folder={f} context={context?.(f)} onAction={onAction} />
-        ))}
+      {folderStyle === 'rows' && folders.length > 0 && (
+        <ul aria-label="Folders" className="border border-neutral-300 bg-white">
+          {folders.map((f) => (
+            <FolderRow key={f.id} folder={f} context={context?.(f)} onAction={onAction} />
+          ))}
+        </ul>
+      )}
+      <ul aria-label="Decks" className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${folderStyle === 'tab' ? 'gap-y-7 pt-3' : ''}`}>
+        {folderStyle !== 'rows' &&
+          folders.map((f) => <FolderBox key={f.id} folder={f} context={context?.(f)} onAction={onAction} look={folderStyle} />)}
         {decks.map((d) => (
           <DeckBox key={d.id} deck={d} context={context?.(d)} onAction={onAction} />
         ))}

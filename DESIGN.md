@@ -84,7 +84,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/SetupPanel.tsx`: shared frame; `StartPanel.tsx`: flashcard options (+ Cards filter shared with the test). `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
 - `src/components/DeckList.tsx`: every list of decks (Decks, Home, Tests); `meta` + `action` props.
-- `src/components/DeckGrid.tsx`: Decks page boxes (folders + decks). Folders: `folders`, `decksUnder`, `folderPath` in `src/data/sample.ts`. `SearchField.tsx`: every search input. Box menu + dialogs: `src/components/ItemActions.tsx`; edits in `sample.ts` call `useDataVersion()` subscribers.
+- `src/components/DeckGrid.tsx`: Decks page boxes (folders + decks). Folders: `folders`, `decksUnder`, `folderPath` in `src/data/sample.ts`. `SearchField.tsx`: every search input. Exploring (not chosen): folder styles at `/design/folders` (`DeckGrid` `folderStyle`: stack · tab · shaded · rows). Box menu + dialogs: `src/components/ItemActions.tsx`; edits in `sample.ts` call `useDataVersion()` subscribers.
 - Saved results: `src/study/testResults.tsx`.
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
