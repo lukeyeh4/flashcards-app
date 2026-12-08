@@ -33,6 +33,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Button | `rounded-lg` | 1px `neutral-300` (secondary) | — |
 | Card / panel | `rounded-xl` | 1px `neutral-300` | — |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
+| Menu button | `rounded-md` | 1px `neutral-300`; no caret | — |
 | Menu | `rounded-xl` | 1px `neutral-300` | `shadow-lg` |
 | Menu item | `rounded-md` | — | — |
 | Tag | `rounded-full` | — | — |

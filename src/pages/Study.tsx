@@ -70,7 +70,7 @@ function StudySession({ deck }: { deck: Deck }) {
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-300 bg-white px-6 py-3">
-        <h1 className="flex flex-wrap items-center gap-1 font-semibold">
+        <h1 className="flex flex-wrap items-center gap-2 font-semibold">
           <Dropdown label={deck.name}>
             {(close) => (
               <>
@@ -95,7 +95,6 @@ function StudySession({ deck }: { deck: Deck }) {
               </>
             )}
           </Dropdown>
-          <span aria-hidden="true" className="text-neutral-400">·</span>
           <Dropdown label="Flashcards">
             {(close) => (
               <>

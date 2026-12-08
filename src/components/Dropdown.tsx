@@ -63,12 +63,9 @@ export default function Dropdown({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-neutral-100 ${open ? 'bg-neutral-100' : ''}`}
+        className={`inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 hover:bg-neutral-100 ${open ? 'bg-neutral-100' : ''}`}
       >
         {label}
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-neutral-500">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
       </button>
       {open && (
         <div
