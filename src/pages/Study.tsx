@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
@@ -7,6 +7,7 @@ import Modal from '../components/Modal'
 import CardList from '../components/CardList'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
+import StartPanel from '../components/StartPanel'
 import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
@@ -45,12 +46,11 @@ function StudySession({ deck }: { deck: Deck }) {
   const navigate = useNavigate()
   const deckIds = cardsForDeck(deck.id).map((c) => c.id)
 
-  // `?custom=1` (from Study options) opens the custom session dialog on arrival.
-  const [params, setParams] = useSearchParams()
-  const [customOpen, setCustomOpen] = useState(params.get('custom') === '1')
-  useEffect(() => {
-    if (params.has('custom')) setParams({}, { replace: true })
-  }, [params, setParams])
+  const [customOpen, setCustomOpen] = useState(false)
+  /** False while the start panel shows; becomes true once a session begins. */
+  const [started, setStarted] = useState(false)
+  const startedRef = useRef(started)
+  startedRef.current = started
   const [missedOpen, setMissedOpen] = useState(false)
   /** Set while studying a custom session instead of the whole deck. */
   const [custom, setCustom] = useState<SessionConfig | null>(null)
@@ -89,10 +89,18 @@ function StudySession({ deck }: { deck: Deck }) {
   }, [settingsOpen])
 
   function startCustom(config: SessionConfig) {
+    setStarted(true)
     setCustom(config)
     // The custom dialog's choices become the current flashcard settings.
     update({ front: config.front, repeatMissed: config.repeatMissed, shuffle: config.shuffled })
     dispatch({ type: 'restart', ids: config.ids, repeatMissed: config.repeatMissed })
+  }
+
+  function startBasic(ids: string[]) {
+    setStarted(true)
+    dispatch({ type: 'restart', ids: orderedIds(ids), repeatMissed: settings.repeatMissed })
+    // Card mounts on this render; focus it so Space works straight away.
+    requestAnimationFrame(() => cardRef.current?.focus())
   }
 
   function studyWholeDeck() {
@@ -100,7 +108,6 @@ function StudySession({ deck }: { deck: Deck }) {
     dispatch({ type: 'restart', ids: orderedIds(deckIds) })
   }
 
-  const total = state.order.length
   const deckPath = `/decks/${deck.id}`
 
   // The key handler below is registered once; read the current card through a ref.
@@ -125,6 +132,8 @@ function StudySession({ deck }: { deck: Deck }) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
       // Leave keys alone inside the heading menus (Space opens a menu, Esc closes it).
       if (e.target instanceof HTMLElement && e.target.closest('header, dialog')) return
+      // Start panel: leave keys to its controls (Enter on Start, etc.).
+      if (!startedRef.current) return
       const key = e.key.toLowerCase()
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
       else if (key === '1' || key === 'arrowleft') gradeRef.current('missed')
@@ -187,10 +196,7 @@ function StudySession({ deck }: { deck: Deck }) {
             {(close) => (
               <>
                 <div className={menuLabelClass}>Review method</div>
-                {/* Custom sessions have their own entry in the deck menu. */}
-                {studyMethods
-                  .filter((m) => m.label !== 'Custom study session')
-                  .map((m) =>
+                {studyMethods.map((m) =>
                     m.path ? (
                       <Link
                         key={m.label}
@@ -217,8 +223,15 @@ function StudySession({ deck }: { deck: Deck }) {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
-        {total === 0 ? (
+        {deckIds.length === 0 ? (
           <EmptyDeck deckPath={deckPath} />
+        ) : !started ? (
+          <StartPanel
+            title={deck.name}
+            cards={cardsForDeck(deck.id)}
+            onStart={startBasic}
+            onMoreOptions={() => setCustomOpen(true)}
+          />
         ) : current ? (
           <>
             <div className="relative w-full max-w-2xl">

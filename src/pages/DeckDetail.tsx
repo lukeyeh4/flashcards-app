@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
-import StudyOptionsDialog from '../components/StudyOptionsDialog'
 import Dropdown, { keycapOpenClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
 import { cardsForDeck, deckById } from '../data/sample'
 
@@ -16,7 +15,6 @@ export default function DeckDetail() {
   const cards = cardsForDeck(deck.id)
   const [query, setQuery] = useState('')
   const [hideBacks, setHideBacks] = useState(false)
-  const [studyOpen, setStudyOpen] = useState(false)
 
   const q = query.trim().toLowerCase()
   const shown = q ? cards.filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q)) : cards
@@ -32,9 +30,7 @@ export default function DeckDetail() {
         </div>
         <div className="flex gap-2">
           <Link to={`/decks/${deck.id}/test`} className={pageKey}>Practice test</Link>
-          <button type="button" aria-haspopup="dialog" onClick={() => setStudyOpen(true)} className={`h-11 px-5 ${keycapPrimaryClass}`}>
-            Study
-          </button>
+          <Link to={`/decks/${deck.id}/study`} className={`h-11 px-5 ${keycapPrimaryClass}`}>Study</Link>
           <Dropdown
             label={<span aria-hidden="true">⋯</span>}
             ariaLabel="More deck actions"
@@ -89,7 +85,6 @@ export default function DeckDetail() {
           empty={`No cards match “${query}”.`}
         />
       </section>
-      <StudyOptionsDialog open={studyOpen} deck={deck} onClose={() => setStudyOpen(false)} />
     </div>
   )
 }
