@@ -33,7 +33,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 ## Shape
 | Element | Radius | Border | Shadow |
 |---|---|---|---|
-| Legacy button / panel (`ui.ts`) | `rounded-lg` / `rounded-xl` | 1px `neutral-300` | — | only on pages not yet restyled (see below); don't use in new work |
+| Legacy button / panel (`ui.ts`) | `rounded-lg` / `rounded-xl`; only on pages not yet restyled (see below), not for new work | 1px `neutral-300` | — |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
 | Menu button (keycap) | square | 1px `neutral-300`, 2px bottom; hover/open `neutral-400`; open: 1px bottom, `neutral-50` fill; no caret | — |
 | Menu (ruled list) | square; top-layer popover: floats over dialogs/boxes (never clipped or scrolled), 4px from trigger, flips up when no room | 1px `neutral-300` | — |
