@@ -9,17 +9,24 @@
 ## Approach
 Local-first web app: all data lives on the device and the app works fully offline. Keep the data layer isolated so sync could be added later without rewriting the core, but don't build for it now.
 
-## Frontend
-- **TypeScript**: type safety across the app.
-- **React** + **Vite**: UI framework and fast dev/build tooling.
-- **Tailwind CSS**: styling, with CSS variables for user themes.
-- **Zustand**: lightweight app state (settings, active session).
-- **React Router**: navigation between decks, study, tests, and settings.
-- **TipTap** (or similar): rich-text card editor (formatting, images, code).
+## In use
+- **TypeScript 7**, **React 19**, **Vite 8**.
+- **Tailwind CSS 4** (`@tailwindcss/vite`): styling. Uses v4 features (`starting:`, `open:`, `transition-discrete`, `!` suffix).
+- **React Router 7**: navigation. Sidebar pages sit inside `AppLayout`; study and test pages are full-screen.
+- **State**: React context + `localStorage` (flashcard settings, stars, test results). Zustand isn't needed so far.
+- **Data**: sample data in `src/data/sample.ts`, with in-memory edits and a small change signal (`useDataVersion`). Stand-in for Dexie.
+- **Browser features**: native `<dialog>` for dialogs, Popover API (top layer) for menus.
 
-## Data & storage
-- **IndexedDB via Dexie**: local database for decks, cards, review logs, and settings.
+## Commands
+- `npm run dev`: dev server.
+- `npm run typecheck`: `tsc --noEmit`.
+- `npm run build`: type-check, then build.
+- No Prettier config: don't run Prettier (it reformats whole files).
+
+## Planned
+- **IndexedDB via Dexie**: local database for decks, cards, review logs, and settings. Replaces `sample.ts`.
 - **Review log as the source of truth**: every answer is recorded, so stats and future scheduling can be recomputed.
+- **TipTap** (or similar): rich-text card editor (formatting, images, code).
 - Import/export in JSON and CSV.
 
 ## Spaced repetition (later)
@@ -27,9 +34,8 @@ Local-first web app: all data lives on the device and the app works fully offlin
 - **sql.js** + **JSZip**: read Anki `.apkg` files (a zipped SQLite database plus media) for import.
 
 ## Testing & quality
-- **Vitest**: unit tests (scheduling, test generation, grading).
-- **Playwright**: end-to-end tests for study and test flows.
-- **ESLint** + **Prettier**: linting and formatting.
+- **Playwright**: end-to-end checks of each flow, run as scripts against the dev server (not in the repo yet).
+- Planned: **Vitest** for unit tests (scheduling, test generation, grading), **ESLint**.
 
 ## Possible later additions
 - **PWA** (service worker) for installable offline use.

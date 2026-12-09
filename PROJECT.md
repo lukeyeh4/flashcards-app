@@ -5,6 +5,11 @@ A study app built around flashcards and practice tests, with a high level of cus
 
 Down the road it should support Anki-style spaced repetition and be able to import Anki decks.
 
+## Status (wireframe)
+Clickable wireframe on built-in sample data (`src/data/sample.ts`). Deck/folder edits last until reload; flashcard settings, stars and test results are saved in the browser.
+- **Built:** Home (continue, totals, recent decks, search), Decks (folders with nesting, boxes, search, new deck/folder, rename/move/duplicate/delete), deck page (stats, card list, hide definitions), flashcards (start panel, flip, grade, undo, star, custom session, summary), practice test (multiple choice, setup, results), Tests page, sidebar. Decks and whole folders can be studied and tested.
+- **Not yet:** real storage (Dexie), saving cards from the editor, Import/Export, Stats, study history (streaks, "studied today"), typed/true-false/matching questions, Write/Match modes, spaced repetition, restyling Settings and the card editor.
+
 ## Core features (v1)
 - **Decks & cards**: create, edit, organize decks (folders/tags), and bulk-edit cards.
 - **Card types**: basic (front/back), reversible, cloze, multiple choice. Rich text, images, and code blocks.

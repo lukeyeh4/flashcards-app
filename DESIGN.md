@@ -6,6 +6,9 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - Minimal first: start bare, add elements only when needed.
 - Content over chrome: the flashcard shows only its side's text.
 - One primary (dark) action per view.
+- Square corners everywhere; the flashcard is the only rounded element.
+- No placeholders: real data or nothing. Unbuilt menu items say "Soon".
+- One X icon (`XIcon`), never ✕/× text. Stars, not flags.
 - Every control is a real `<button>`/`<a>`, keyboard-usable, ≥44px tall (exception: 32px keycaps in the study header, toolbars, dialog footers).
 - Respect `prefers-reduced-motion`.
 
@@ -30,14 +33,12 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 ## Shape
 | Element | Radius | Border | Shadow |
 |---|---|---|---|
-| Button | `rounded-lg` | 1px `neutral-300` (secondary) | — |
-| Card / panel | `rounded-xl` | 1px `neutral-300` | — |
+| Legacy button / panel (`ui.ts`) | `rounded-lg` / `rounded-xl` | 1px `neutral-300` | — | only on pages not yet restyled (see below); don't use in new work |
 | Flashcard | `rounded-2xl` | 1px `neutral-300` | `shadow-sm` |
 | Menu button (keycap) | square | 1px `neutral-300`, 2px bottom; hover/open `neutral-400`; open: 1px bottom, `neutral-50` fill; no caret | — |
 | Menu (ruled list) | square; top-layer popover: floats over dialogs/boxes (never clipped or scrolled), 4px from trigger, flips up when no room | 1px `neutral-300` | — |
 | Menu label | square, `neutral-50` fill | 1px `neutral-200` bottom | — |
 | Menu item | square, `text-[13px]`, hover `neutral-50` | 1px `neutral-200` bottom (none on last) | — |
-| Tag | `rounded-full` | — | — |
 | Dialog | square, `max-w-lg (settings: max-w-sm)` | 1px `neutral-300`; sections split by 1px `neutral-200` | — |
 | Icon button | keycap, square 32×32, 18px icon, 1.75 stroke | as keycap; press: 1px bottom + 1px down | — |
 | Switch | square 36×20, knob 14px; on: neutral-800 fill | knob springs across, 300ms overshoot | — |
@@ -54,19 +55,20 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 | Search field | `SearchField`: 32px square, magnifier, own X clear (browser's hidden). Decks: searches names in the current folder and below; results show their folder above the name | — | — |
 | New deck / folder | `NewItemDialog`. Decks header: Import, New folder (quiet), + New deck (primary); phones: title above, buttons in a row. Modal `max-w-md`: Name (44px input, focused) + Folder / Inside Select (defaults to the current folder; paths joined with ` / `); footer Cancel + Create deck/folder (primary, off while name blank); Enter submits; opens what was made. Empty: deck “No cards yet”, folder “Empty”; no progress bar without cards | Modal | — |
 | X / close | one icon (`XIcon`: 24-box, 2.5 stroke, square caps); never ✕/× text. Close button: 32px square, top right of panel/dialog headers, `neutral-600`, hover `neutral-100` fill | — | — |
-| Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck over time-ago, score right, `font-semibold`). No primary | — | — |
-| Practice test | bare header (deck · Practice test, answered count, close X); joined 32px question squares (answered `neutral-100`, current 2px bottom); question panel: eyebrow + prompt `text-xl font-medium`, choices as ruled radio rows with square A–D keys (selected: dark key + `neutral-100` row); footer Previous / Next, Submit = primary on last. Result panel like Session summary | — | — |
+| Tests page | title; "Decks" = DeckList (meta: best score · last taken, action: Take test); "Recent results" = ruled rows (deck or folder over time-ago, score right, `font-semibold`). No primary | — | — |
+| Practice test | bare header (deck or folder · Practice test, answered count, close X); joined 32px question squares (answered `neutral-100`, current 2px bottom); question panel: eyebrow + prompt `text-xl font-medium`, choices as ruled radio rows with square A–D keys (selected: dark key + `neutral-100` row); footer Previous / Next, Submit = primary on last. Result panel like Session summary | — | — |
 | Start panel | `SetupPanel` frame before any session: square `max-w-lg`; title (+ X if the page header has none); option rows (label left, control right); footer: optional left action, count, Start (primary, focused). Flashcards: Cards / Front / Shuffle + More options. Practice test: Cards / Prompt (Term/Definition) / Questions (5/10/All). Study/Take test link straight here | enters like a card | — |
 | Card list | each card its own square box (1px `neutral-300`, gap-2): term `font-medium` │ 1px `neutral-200` divider │ definition `neutral-700` (2:3; stacked on phone); star toggle top right. No checkboxes, no group headings. Hide definitions → definitions blurred 6px; hover/focus peeks, click keeps shown | blur 150ms | — |
 | Session summary | dialog-style panel, square, `max-w-lg`: header title; score `text-4xl font-semibold` + time; footer (`neutral-50`) holds keycap actions, Restart = primary. No %. Missed cards in a dialog | enters like a card | — |
-| Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (✕ Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
+| Grade buttons | keycap h-11 w-32, `font-normal neutral-600`, icon + label (`XIcon` Missed / ✓ Got it), centered 24px under card; 40% opacity until flipped | press: 1px down | — |
 | Select | keycap trigger, full width, `font-normal`, no caret; min 32px, grows to fit wrapped text; equal height across a row | ruled-list menu, `menuitemradio`, ✓ on current | — |
 | Segmented filter | square, joined (`-ml-px`) | 1px `neutral-300`; selected: 2px bottom `neutral-400`, `neutral-100` fill | — |
 | Tree row | square, indent 20px/level, `text-sm` | 1px `neutral-200` bottom | — |
 | Primary keycap | square, `neutral-800` fill, white text | 1px `neutral-900`, 2px bottom | — |
 
 ## Motion
-- Menus: fade + 4px slide down, 150ms `ease-out`, in and out. Off under reduced motion.
+- Menus: fade + 4px slide away from the trigger (down, or up when flipped), 150ms `ease-out`, in and out. Off under reduced motion.
+- Box hover: border (and folder tab) → `neutral-400`; box menu button fades in, 150ms.
 - Next card: graded card slides off (Got it → right, Missed → left; 40%, ±4°, fade, 300ms ease-in); next fades/scales in 0.97→1, 250ms. Keyframes in `src/index.css`.
 - Tree expand arrow: rotates 90°, 150ms.
 - Icon buttons ("bouncy"): hover/focus rotates icon 90°, 500ms `cubic-bezier(0.34,1.56,0.64,1)` (overshoot); press scales icon to 0.9.
@@ -77,10 +79,10 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - Buttons: `h-11` default; keycap menu buttons `h-8`, `text-sm font-medium`.
 
 ## Components
-- `src/components/ui.ts`: `btnPrimary`, `btnSecondary`, `card`, `eyebrow`, `tag`.
+- `src/components/ui.ts`: legacy rounded classes (`btnPrimary`, `btnSecondary`, `card`); only `eyebrow` is current. Don't use the rest in new work.
 - `src/components/Dropdown.tsx`: menu button; `menuItemClass`, `menuLabelClass`, `keycapClass`.
-- `src/components/CustomSessionDialog.tsx`: centered `<dialog>` pattern.
-- `src/components/Modal.tsx`: shared dialog shell (title, ✕, Esc/backdrop close).
+- `src/components/CustomSessionDialog.tsx`: custom session (Modal + DeckTreePicker); preselects the decks being studied.
+- `src/components/Modal.tsx`: shared dialog shell (title, X, Esc/backdrop close). Every dialog uses it.
 - `src/components/FlashcardSettingsDialog.tsx`: flashcard settings; apply instantly, no Save. Same fields on the Settings page; one saved copy in `src/settings/flashcardSettings.tsx`.
 - `src/components/XIcon.tsx`: `XIcon`, `CloseButton` — every X in the app.
 - `src/components/SetupPanel.tsx`: shared frame; `StartPanel.tsx`: flashcard options (+ Cards filter shared with the test). `Segmented.tsx`: shared segmented control. Methods menu list: `src/study/methods.ts`.
@@ -90,5 +92,9 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 - `src/components/CardList.tsx`: every list of cards uses it (`hideBacks`). No ad-hoc card rows or tables.
 - `src/components/StarButton.tsx`: star toggle; shared starred set in `src/study/starred.tsx`. Stars (not flags) everywhere.
 - `src/components/SettingsCog.tsx`: icon button pattern.
-- `src/components/Select.tsx`: custom select; no native `<select>`. Menus near a container's bottom open up (`placement="up"`).
+- `src/components/Select.tsx`: custom select; no native `<select>`. Menus flip up on their own when there's no room below.
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.
+
+## Not yet restyled
+- Settings (`/settings`), Card editor (`/decks/:id/cards/new`), Stats (`Placeholder`), the study page's empty-deck message: still legacy rounded `ui.ts` styles.
+- Design exploration pages (not linked): `/design/buttons`, `/design/menus`.
