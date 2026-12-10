@@ -489,7 +489,7 @@ function Flashcard({ e, onAction }: { e: Entry; onAction: OnAction }) {
       >
         <Link to={e.to} aria-label={isFolder ? `Folder ${e.name}` : undefined} className="flex flex-1 flex-col items-center justify-center px-8 pt-6 text-center">
           {e.context && <span className="mb-1 text-xs text-neutral-500">{e.context}</span>}
-          <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
+          <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{keepRanges(e.name)}</span>
         </Link>
         <div className="flex items-center gap-3 px-4 pb-4">
           <span className="flex-1 text-sm text-neutral-500">{e.count}</span>
@@ -516,6 +516,9 @@ function FlashcardLayout({ onAction, ...rest }: LayoutProps) {
 }
 
 /* ---------- F5 / F6: chrome folded into the card ---------- */
+
+/** Keeps number ranges like "1–3" on one line (word joiners around the dash), and a " · " with the words before it. */
+const keepRanges = (name: string) => name.replace(/(\d)\s?–\s?(\d)/g, '$1\u2060–\u2060$2').replace(/ · /g, '\u00a0· ')
 
 /** Right-click (or long-press, where the browser sends contextmenu) opens the card's menu at the pointer. */
 function useContextMenu() {
@@ -569,7 +572,7 @@ function CardShell({
             className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl px-10 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
           >
             {e.context && <span className="mb-1 text-xs text-neutral-500">{e.context}</span>}
-            <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
+            <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{keepRanges(e.name)}</span>
           </Link>
           <div className="absolute top-2 right-2">
             <ItemMenu item={e.item} name={e.name} icon="more" hidden first={first} openAt={menu.openAt} onAction={(a) => onAction(e.item, a)} />
@@ -627,6 +630,55 @@ function DogEarCard({ e, onAction }: { e: Entry; onAction: OnAction }) {
   )
 }
 
+/* ---------- S · Stationery: dog-ear decks + manila folders ---------- */
+
+/** A plain manila folder: back panel with a tab, deck sheets peeking out, front panel with the name.
+ *  Hover slides the sheets up a little. Click opens; ⋯ / right-click has Study folder and the rest. */
+function ManilaFolder({ e, onAction }: { e: Entry; onAction: OnAction }) {
+  const navigate = useNavigate()
+  const menu = useContextMenu()
+  // Paper peeking out of the folder: one sheet per deck, at most 3 (none when empty).
+  const sheets = Math.min(3, e.decks.length)
+  const back = 'var(--color-manila-dark, var(--color-neutral-100))'
+  const front = 'var(--color-manila, var(--color-neutral-50))'
+  const edge = 'var(--color-manila-edge, var(--color-neutral-300))'
+  return (
+    <li className="group/card relative aspect-[5/3] min-h-48" onContextMenu={menu.onContextMenu}>
+      {/* Back panel + tab. */}
+      <span aria-hidden="true" className="absolute top-0 left-0 h-5 w-2/5 rounded-t-lg border border-b-0" style={{ background: back, borderColor: edge }} />
+      <span aria-hidden="true" className="absolute inset-x-0 top-4 bottom-0 rounded-lg rounded-tl-none border" style={{ background: back, borderColor: edge }} />
+      {/* Deck sheets. */}
+      {Array.from({ length: sheets }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-2 border border-neutral-300 bg-white transition-transform duration-200 ease-out group-hover/card:-translate-y-1.5 motion-reduce:transition-none"
+          style={{ top: `${1.75 + i * 0.3}rem`, left: `${0.75 + i * 0.6}rem`, right: `${1.25 - i * 0.35}rem`, rotate: `${jitter(e.item.id, i) * 2}deg` }}
+        />
+      ))}
+      {/* Front panel. */}
+      <div className="sheet absolute inset-x-0 top-9 bottom-0 rounded-lg border" style={{ background: front, borderColor: edge }}>
+        <Link
+          to={e.to}
+          aria-label={`Open folder ${e.name}`}
+          className="absolute inset-0 flex flex-col items-center justify-center rounded-lg px-10 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+        >
+          {e.context && <span className="mb-1 text-xs text-neutral-600">{e.context}</span>}
+          <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{keepRanges(e.name)}</span>
+        </Link>
+        <div className="absolute top-2 right-2">
+          <ItemMenu item={e.item} name={e.name} icon="more" hidden first={{ label: 'Study folder', run: () => navigate(`${e.to}/study`) }} openAt={menu.openAt} onAction={(a) => onAction(e.item, a)} />
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/** Stationery grid item: decks are dog-ear cards (F6), folders are manila folders. */
+function StationeryItem({ e, onAction }: { e: Entry; onAction: OnAction }) {
+  return e.item.kind === 'folder' ? <ManilaFolder e={e} onAction={onAction} /> : <DogEarCard e={e} onAction={onAction} />
+}
+
 function CardGrid({ Card, onAction, ...rest }: LayoutProps & { Card: typeof StudyCard }) {
   return (
     <ul aria-label="Decks" className="grid gap-x-8 gap-y-10 pt-2 pb-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -665,6 +717,7 @@ export default function DeckGrid({
         id="decks.layout"
         label="Decks & folders"
         options={{
+          'S · Stationery': <CardGrid Card={StationeryItem} {...props} />,
           'Boxes (current)': <BoxesLayout {...props} />,
           'F5 · Click to study': <CardGrid Card={StudyCard} {...props} />,
           'F6 · Dog-ear': <CardGrid Card={DogEarCard} {...props} />,
