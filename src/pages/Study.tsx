@@ -337,6 +337,9 @@ function StudySession({ set }: { set: StudySet }) {
   )
 }
 
+/** Answers longer than this get the `long-text` hook class. */
+const LONG_TEXT = 120
+
 /** Card text by Settings › Card text size (medium is the original size). */
 const cardText: Record<TextSize, string> = {
   small: 'text-2xl sm:text-3xl',
@@ -397,7 +400,8 @@ function FlipCard({
           {c.front}
           {star(!flipped)}
         </div>
-        <div className={`${face} rotate-y-180`}>
+        {/* long-text: themes may set long answers differently (Rustic keeps them printed). */}
+        <div className={`${face} rotate-y-180 ${c.back.length > LONG_TEXT ? 'long-text' : ''}`}>
           {c.back}
           {star(flipped)}
         </div>

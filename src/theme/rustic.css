@@ -19,7 +19,9 @@
 
 /* ── Imperfect edges ───────────────────────────────────────────────────────────────────────── */
 
-/* Boxes: the straight 1px border is swapped for a pen outline that wobbles (SVG filter #rough). */
+/* Boxes: the straight 1px border is hidden and a hand-drawn outline (vector SVG, 9-slice
+   border-image) is drawn just outside it. Vector, so it stays smooth at any zoom. Corners keep
+   their shape; the edges stretch into long, gentle bows. */
 .rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *) {
   border-color: transparent;
   background-clip: padding-box; /* the hidden straight border mustn't show beside the pen line */
@@ -30,21 +32,29 @@
 .rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *)::after {
   content: "";
   position: absolute;
-  inset: -1px;
-  border: 1.5px solid var(--pen-line);
-  border-radius: 3px 7px 4px 6px / 6px 3px 7px 4px;
-  filter: url(#rough);
+  inset: -6px;
+  border: 12px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M5 6.8 C 30 5.6, 68 7.4, 94.2 6.1 C 95 30, 93.4 68, 94.4 93.6 C 70 94.6, 32 93.2, 6.2 94.3 C 5.2 70, 6.9 32, 6.1 5.2' fill='none' stroke='%23a79a80' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 / 12px stretch;
   pointer-events: none;
 }
-/* Every other box is cut a little differently. */
-.rustic-edges :is(div, section, li).border:nth-child(2n):not([class*="rounded"])::after {
-  border-radius: 6px 3px 7px 4px / 4px 7px 3px 6px;
+/* Every other box is drawn a little differently. */
+.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *):nth-child(2n)::after {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M6.4 5.6 C 34 7, 66 5.2, 95 6.6 C 93.8 32, 95.2 70, 93.6 94.4 C 68 93.4, 30 95, 5.8 93.6 C 6.8 66, 5.4 34, 6.9 7.4' fill='none' stroke='%23a79a80' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.rustic-edges :is(li, label).border:not([class*="rounded"]):is(:hover, :focus-within)::after {
-  border-color: var(--color-neutral-600);
+.rustic-edges :is(li, label).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *):is(:hover, :focus-within)::after {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M5 6.8 C 30 5.6, 68 7.4, 94.2 6.1 C 95 30, 93.4 68, 94.4 93.6 C 70 94.6, 32 93.2, 6.2 94.3 C 5.2 70, 6.9 32, 6.1 5.2' fill='none' stroke='%236b5f4b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.dark.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *)::after {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M5 6.8 C 30 5.6, 68 7.4, 94.2 6.1 C 95 30, 93.4 68, 94.4 93.6 C 70 94.6, 32 93.2, 6.2 94.3 C 5.2 70, 6.9 32, 6.1 5.2' fill='none' stroke='%236f6656' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.dark.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *):nth-child(2n)::after {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M6.4 5.6 C 34 7, 66 5.2, 95 6.6 C 93.8 32, 95.2 70, 93.6 94.4 C 68 93.4, 30 95, 5.8 93.6 C 6.8 66, 5.4 34, 6.9 7.4' fill='none' stroke='%236f6656' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.dark.rustic-edges :is(li, label).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *):is(:hover, :focus-within)::after {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M5 6.8 C 30 5.6, 68 7.4, 94.2 6.1 C 95 30, 93.4 68, 94.4 93.6 C 70 94.6, 32 93.2, 6.2 94.3 C 5.2 70, 6.9 32, 6.1 5.2' fill='none' stroke='%23a39a88' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-/* Small controls (keycaps, fields, chips): uneven corners, no filter (text stays crisp). */
+/* Small controls (keycaps, fields, chips): uneven corners only (text stays crisp). */
 .rustic-edges :is(a, button, input, textarea, select, span, kbd).border:not([class*="rounded"], [data-variant-menu] *) {
   border-radius: 3px 5px 3px 6px / 5px 3px 6px 3px;
 }
@@ -52,12 +62,14 @@
   border-radius: 4px 8px 5px 7px / 7px 4px 8px 5px;
 }
 
-/* Rules between rows: a slightly uneven ink line instead of a ruler-straight one. */
-.rustic-edges :is(div, li, h3, header, footer, nav).border-b:not(.border, [data-variant-menu] *) {
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.2 C 60 1.2, 110 3, 170 2 S 290 1.3, 340 2.4 S 390 1.8, 400 2' fill='none' stroke='%23a3967c' stroke-opacity='0.75' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 4 0 / 0 0 1.5px 0 stretch;
+/* Rules between rows and cells: a slightly wavy ink line instead of a ruler-straight one.
+   One frame image, drawn at 2× each side's own border width, so only the sides that really
+   have a border (at this breakpoint) get a line, thick enough to stay solid when zoomed out. */
+.rustic-edges :is(div, li, h3, header, footer, nav, dt, dd):is(.border-b, .border-t, .border-l, .border-r, [class*=":border-b"], [class*=":border-t"], [class*=":border-l"], [class*=":border-r"]):not(.border, .border-transparent, .sidebar, [data-variant-menu] *) {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' preserveAspectRatio='none'%3E%3Cpath d='M0 2.1 C 80 1.5, 150 2.7, 230 2 S 350 1.6, 400 2.2 M0 397.9 C 90 398.5, 170 397.4, 250 398 S 360 398.4, 400 397.8 M2.1 0 C 1.5 80, 2.7 150, 2 230 S 1.6 350, 2.2 400 M397.9 0 C 398.5 90, 397.4 170, 398 250 S 398.4 360, 397.8 400' fill='none' stroke='%23b3a68b' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") 4 / 2 stretch;
 }
-.dark.rustic-edges :is(div, li, h3, header, footer, nav).border-b:not(.border, [data-variant-menu] *) {
-  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.2 C 60 1.2, 110 3, 170 2 S 290 1.3, 340 2.4 S 390 1.8, 400 2' fill='none' stroke='%23706756' stroke-width='1.6'/%3E%3C/svg%3E");
+.dark.rustic-edges :is(div, li, h3, header, footer, nav, dt, dd):is(.border-b, .border-t, .border-l, .border-r, [class*=":border-b"], [class*=":border-t"], [class*=":border-l"], [class*=":border-r"]):not(.border, .border-transparent, .sidebar, [data-variant-menu] *) {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' preserveAspectRatio='none'%3E%3Cpath d='M0 2.1 C 80 1.5, 150 2.7, 230 2 S 350 1.6, 400 2.2 M0 397.9 C 90 398.5, 170 397.4, 250 398 S 360 398.4, 400 397.8 M2.1 0 C 1.5 80, 2.7 150, 2 230 S 1.6 350, 2.2 400 M397.9 0 C 398.5 90, 397.4 170, 398 250 S 398.4 360, 397.8 400' fill='none' stroke='%235f574a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 /* Cards set down by hand: a little off straight, squared up when you reach for one. */
@@ -175,5 +187,28 @@
   pointer-events: none;
 }
 .dark.rustic-materials section[aria-labelledby="continue"]::before {
-  background: rgb(120 105 70 / 0.55);
+  background: rgb(150 135 95 / 0.3);
+}
+
+/* Reduce motion (system or Settings): nothing sits askew or swings back. */
+@media (prefers-reduced-motion: reduce) {
+  .rustic-edges ul[aria-label="Decks"] > li,
+  .rustic-edges .perspective-\[1200px\],
+  .rustic-materials section[aria-labelledby="continue"] {
+    rotate: none !important;
+    transition: none !important;
+  }
+}
+.reduce-motion.rustic-edges ul[aria-label="Decks"] > li,
+.reduce-motion.rustic-edges .perspective-\[1200px\],
+.reduce-motion.rustic-materials section[aria-labelledby="continue"] {
+  rotate: none !important;
+}
+
+/* Long definitions stay printed: handwriting is for short answers. */
+.rustic-hand .ruled.long-text {
+  font-family: var(--font-display);
+  font-size-adjust: none;
+  font-weight: 500;
+  color: inherit;
 }
