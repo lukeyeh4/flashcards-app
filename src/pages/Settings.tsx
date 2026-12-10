@@ -13,7 +13,7 @@ import { defaultFlashcardSettings, useFlashcardSettings, type FlashcardSettings 
 
 const sectionTitle = 'text-xl font-semibold'
 const box = 'border border-neutral-300 bg-white'
-const rowClass = 'flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm'
+const rowClass = 'row flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm'
 const groupLabel = 'border-b border-neutral-200 bg-neutral-50 px-5 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600'
 const quietKey = `inline-flex items-center ${keycapClass} active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
 

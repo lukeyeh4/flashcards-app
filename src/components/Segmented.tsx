@@ -12,7 +12,7 @@ export default function Segmented<T extends string>({
   onChange: (value: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="flex">
+    <div role="group" aria-label={label} className="segmented flex">
       {options.map((o, i) => (
         <button
           key={o.value}

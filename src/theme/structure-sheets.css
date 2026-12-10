@@ -1,0 +1,121 @@
+/* Structure 1 · Sheets (DESIGN.md › Structure). Boxes become sheets of paper lying on the desk:
+   no outline, softly rounded, a gentle shadow. Rows inside are separated by faint, inset rules;
+   coloured header/footer bands go. Controls are soft rounded keys. Same markup, CSS only.
+   Box = a bordered block that isn't already rounded, positioned or dev UI. */
+
+.structure-sheets {
+  --sheet-radius: 14px;
+  --sheet-shadow: 0 1px 2px rgb(70 50 20 / 0.06), 0 6px 18px -6px rgb(70 50 20 / 0.18);
+  --key-shadow: 0 1px 2px rgb(70 50 20 / 0.1);
+}
+.structure-sheets.dark {
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 22px -8px rgb(0 0 0 / 0.7);
+  --key-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* ── Sheets ── */
+.structure-sheets :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"], .absolute, .fixed, [data-variant-menu], [data-variant-menu] *) {
+  border-color: transparent;
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+}
+/* Bands and rows at a sheet's edges follow its corners. */
+.structure-sheets :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"]) > :first-child {
+  border-top-left-radius: var(--sheet-radius);
+  border-top-right-radius: var(--sheet-radius);
+}
+.structure-sheets :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"]) > :last-child {
+  border-bottom-left-radius: var(--sheet-radius);
+  border-bottom-right-radius: var(--sheet-radius);
+}
+.structure-sheets dialog.modal,
+.structure-sheets [role="menu"],
+.structure-sheets [role="listbox"] {
+  border-color: transparent;
+  border-radius: var(--sheet-radius);
+  box-shadow: 0 2px 6px rgb(70 50 20 / 0.1), 0 18px 40px -12px rgb(70 50 20 / 0.35);
+  overflow: hidden;
+}
+.structure-sheets.dark :is(dialog.modal, [role="menu"], [role="listbox"]) {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.8);
+}
+
+/* Inner rules: faint and inset from the sheet's edges (only sides that have a border are drawn). */
+.structure-sheets :is(div, li, h3, header, footer, nav, dt, dd, dl):is(.border-b, .border-t, .border-l, [class*=":border-l"], [class*=":border-t"]):not(.border, .border-transparent, .sidebar, [data-variant-menu] *) {
+  border-image: linear-gradient(to right, transparent 20px, var(--color-neutral-200) 20px, var(--color-neutral-200) calc(100% - 20px), transparent calc(100% - 20px)) 1;
+}
+/* Cells with a left rule: inset top and bottom; plain when they also carry a top/bottom rule (small screens). */
+.structure-sheets :is(div, dt, dd):is(.border-l, [class*=":border-l"]):not(.border, [data-variant-menu] *) {
+  border-image: linear-gradient(to bottom, transparent 14px, var(--color-neutral-200) 14px, var(--color-neutral-200) calc(100% - 14px), transparent calc(100% - 14px)) 1;
+}
+.structure-sheets :is(div, dt, dd):is(.border-l, [class*=":border-l"]):is(.border-t, .border-b):not(.border, [data-variant-menu] *) {
+  border-image: linear-gradient(var(--color-neutral-200), var(--color-neutral-200)) 1;
+}
+/* Tinted header/footer bands inside sheets and dialogs become part of the paper. */
+.structure-sheets :is(.border, dialog) :is(header, footer, h3, div).bg-neutral-50:not([data-variant-menu] *) {
+  background-color: transparent;
+}
+/* Page chrome lines (study header, sidebar edge). */
+.structure-sheets .desk > header,
+.structure-sheets .sidebar {
+  border-color: transparent;
+}
+.structure-sheets .desk > header {
+  background-color: transparent;
+}
+
+/* ── Controls ── */
+/* Keys: small rounded sheets with a hairline edge. */
+.structure-sheets :is(a, button).border:not([class*="rounded"], [role="switch"], [data-variant-menu] *, .segmented > *, .bg-ink) {
+  border-width: 1px;
+  border-color: var(--color-neutral-200);
+  border-radius: 10px;
+  box-shadow: var(--key-shadow);
+}
+.structure-sheets .bg-ink {
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(20 30 60 / 0.25), 0 4px 10px -4px rgb(20 30 60 / 0.45);
+}
+/* Segmented: a soft tray; the chosen option is a small raised sheet (still highlighted). */
+.structure-sheets .segmented {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background-color: var(--color-neutral-100);
+}
+.structure-sheets .segmented > button {
+  margin-left: 0;
+  border-color: transparent;
+  border-radius: 9px;
+  background-color: transparent;
+  box-shadow: none;
+}
+.structure-sheets .segmented > button[aria-pressed="true"] {
+  background-color: var(--color-white);
+  box-shadow: var(--key-shadow), inset 0 -2px 0 var(--color-highlight);
+}
+/* Switches, fields, chips, progress. */
+.structure-sheets [role="switch"],
+.structure-sheets [role="switch"] > span {
+  border-radius: 999px;
+}
+.structure-sheets :is(label, input, textarea, select).border:not([data-variant-menu] *) {
+  border-color: var(--color-neutral-200);
+  border-radius: 10px;
+}
+.structure-sheets :is(label, input, textarea).border:focus-within {
+  border-color: var(--color-neutral-400);
+}
+.structure-sheets :is(span, kbd).border:not([class*="rounded"], [role="switch"] > span, [data-variant-menu] *) {
+  border-radius: 6px;
+}
+.structure-sheets .pencil,
+.structure-sheets .pencil > * {
+  border-radius: 999px;
+}
+/* Nav: rounded hover/active plates. */
+.structure-sheets .sidebar a,
+.structure-sheets nav[aria-label="Settings sections"] a {
+  border-radius: 10px;
+}

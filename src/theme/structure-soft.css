@@ -1,0 +1,212 @@
+/* Structure 3 · Soft 3D (DESIGN.md › Structure). Clay-like surfaces lit from the top left: raised
+   panels (light edge up-left, soft shadow down-right), sunken fields and tracks, keys that press in,
+   tiles for headline numbers, a raised dial under the progress ring, deck cards that tilt toward
+   you in 3D, and a study card leaning back in perspective. No outlines; generous rounding. */
+
+.structure-soft {
+  --soft-hi: rgb(255 255 255 / 0.9);
+  --soft-lo: rgb(125 100 60 / 0.26);
+  --soft-surface: linear-gradient(145deg, var(--color-white), var(--color-neutral-50));
+  --soft-raised: 7px 7px 18px var(--soft-lo), -6px -6px 16px var(--soft-hi), inset 1px 1px 0 rgb(255 255 255 / 0.6);
+  --soft-raised-sm: 3px 3px 8px var(--soft-lo), -3px -3px 7px var(--soft-hi), inset 1px 1px 0 rgb(255 255 255 / 0.5);
+  --soft-sunken: inset 3px 3px 7px var(--soft-lo), inset -3px -3px 7px var(--soft-hi);
+  --soft-radius: 22px;
+}
+.structure-soft.dark {
+  --soft-hi: rgb(255 255 255 / 0.05);
+  --soft-lo: rgb(0 0 0 / 0.6);
+  --soft-raised: 7px 7px 18px var(--soft-lo), -5px -5px 14px var(--soft-hi), inset 1px 1px 0 rgb(255 255 255 / 0.05);
+  --soft-raised-sm: 3px 3px 8px var(--soft-lo), -2px -2px 6px var(--soft-hi), inset 1px 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* ── Raised panels ── */
+.structure-soft :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"], .absolute, .fixed, [data-variant-menu], [data-variant-menu] *) {
+  border-color: transparent;
+  border-radius: var(--soft-radius);
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised);
+}
+.structure-soft :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"]) > :first-child {
+  border-top-left-radius: var(--soft-radius);
+  border-top-right-radius: var(--soft-radius);
+}
+.structure-soft :is(div, section, dl, ul, ol, li, form, aside, article).border:not([class*="rounded"]) > :last-child {
+  border-bottom-left-radius: var(--soft-radius);
+  border-bottom-right-radius: var(--soft-radius);
+}
+.structure-soft :is(div, li, h3, header, footer, nav, dt, dd, dl):is(.border-b, .border-t, .border-l, [class*=":border-l"], [class*=":border-t"]):not(.border, .border-transparent, .sidebar, [data-variant-menu] *) {
+  border-image: linear-gradient(to right, transparent 22px, var(--color-neutral-200) 22px, var(--color-neutral-200) calc(100% - 22px), transparent calc(100% - 22px)) 1;
+}
+/* Cells with a left rule: inset top and bottom; plain when they also carry a top/bottom rule (small screens). */
+.structure-soft :is(div, dt, dd):is(.border-l, [class*=":border-l"]):not(.border, [data-variant-menu] *) {
+  border-image: linear-gradient(to bottom, transparent 16px, var(--color-neutral-200) 16px, var(--color-neutral-200) calc(100% - 16px), transparent calc(100% - 16px)) 1;
+}
+.structure-soft :is(div, dt, dd):is(.border-l, [class*=":border-l"]):is(.border-t, .border-b):not(.border, [data-variant-menu] *) {
+  border-image: linear-gradient(var(--color-neutral-200), var(--color-neutral-200)) 1;
+}
+.structure-soft :is(.border, dialog) :is(header, footer, h3, div).bg-neutral-50:not([data-variant-menu] *) {
+  background-color: transparent;
+}
+.structure-soft .desk > header,
+.structure-soft .sidebar {
+  border-color: transparent;
+}
+.structure-soft .desk > header {
+  background-color: transparent;
+}
+.structure-soft dialog.modal,
+.structure-soft [role="menu"],
+.structure-soft [role="listbox"] {
+  border-color: transparent;
+  border-radius: var(--soft-radius);
+  background-image: var(--soft-surface);
+  box-shadow: 14px 18px 40px -10px var(--soft-lo), -4px -4px 14px var(--soft-hi);
+  overflow: hidden;
+}
+
+/* Headline numbers (Home overview): separate raised tiles on the desk instead of one strip. */
+.structure-soft dl.grid.border {
+  gap: 16px;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.structure-soft dl.grid.border > div {
+  border-color: transparent;
+  border-image: none;
+  border-radius: 18px;
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised-sm);
+}
+
+/* ── Keys: raised, press in ── */
+.structure-soft :is(a, button).border:not([class*="rounded"], [role="switch"], .segmented > *, .bg-ink, [data-variant-menu] *) {
+  border-color: transparent;
+  border-radius: 14px;
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised-sm);
+  transition: box-shadow 120ms ease-out, translate 120ms ease-out;
+}
+.structure-soft :is(a, button).border:not([class*="rounded"], [role="switch"], .segmented > *, .bg-ink, [data-variant-menu] *):active {
+  box-shadow: var(--soft-sunken);
+  translate: 0 1px;
+}
+.structure-soft .bg-ink {
+  border-color: transparent;
+  border-radius: 14px;
+  background-image: linear-gradient(150deg, var(--color-ink-hover), var(--color-ink));
+  box-shadow: 4px 6px 14px -2px color-mix(in srgb, var(--color-ink) 45%, transparent), -3px -3px 8px var(--soft-hi), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.structure-soft .bg-ink:active {
+  box-shadow: inset 2px 3px 6px rgb(0 0 0 / 0.35);
+  translate: 0 1px;
+}
+
+/* ── Sunken: segmented trays, fields, tracks ── */
+.structure-soft .segmented {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background-color: var(--color-neutral-100);
+  box-shadow: var(--soft-sunken);
+}
+.structure-soft .segmented > button {
+  margin-left: 0;
+  border-color: transparent;
+  border-radius: 10px;
+  background-color: transparent;
+}
+.structure-soft .segmented > button[aria-pressed="true"] {
+  background-color: transparent;
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised-sm), inset 0 -2px 0 var(--color-highlight);
+}
+.structure-soft [role="switch"] {
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: var(--soft-sunken);
+}
+.structure-soft [role="switch"] > span {
+  border-color: transparent;
+  border-radius: 999px;
+  background-image: var(--soft-surface);
+  box-shadow: 1px 2px 4px var(--soft-lo);
+}
+.structure-soft :is(label, input, textarea, select).border:not([data-variant-menu] *) {
+  border-color: transparent;
+  border-radius: 14px;
+  background-color: var(--color-neutral-50);
+  box-shadow: var(--soft-sunken);
+}
+.structure-soft :is(span, kbd).border:not([class*="rounded"], [role="switch"] > span, [data-variant-menu] *) {
+  border-radius: 8px;
+  box-shadow: var(--soft-raised-sm);
+  border-color: transparent;
+}
+/* Progress: a groove with a raised, glossy fill. */
+.structure-soft .pencil {
+  border-radius: 999px;
+  background-image: none;
+  background-color: var(--color-neutral-100);
+  box-shadow: var(--soft-sunken);
+  gap: 0;
+}
+.structure-soft .pencil > * {
+  border-radius: 999px;
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.35), transparent 60%);
+  box-shadow: 1px 1px 2px var(--soft-lo);
+}
+/* Progress ring sits on a raised dial. */
+.structure-soft div[role="img"].size-40 {
+  border-radius: 50%;
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised);
+  padding: 10px;
+}
+.structure-soft div[role="img"].size-40 > svg {
+  filter: drop-shadow(1px 2px 2px var(--soft-lo));
+}
+
+/* ── Nav: the current page is a raised pill ── */
+.structure-soft .sidebar a,
+.structure-soft nav[aria-label="Settings sections"] a {
+  border-radius: 14px;
+  border-color: transparent;
+}
+.structure-soft :is(.sidebar, nav[aria-label="Settings sections"]) a.nav-active {
+  background-image: var(--soft-surface);
+  box-shadow: var(--soft-raised-sm);
+}
+
+/* ── 3D ── */
+/* Deck cards and folders tilt toward you when reached for. */
+.structure-soft ul[aria-label="Decks"] {
+  perspective: 1000px;
+}
+.structure-soft ul[aria-label="Decks"] > li {
+  transform-style: preserve-3d;
+  transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.structure-soft ul[aria-label="Decks"] > li:is(:hover, :focus-within) {
+  transform: rotateX(7deg) rotateY(-6deg) translateZ(14px);
+}
+.structure-soft ul[aria-label="Decks"] > li.border:not([class*="rounded"]):is(:hover, :focus-within) {
+  box-shadow: 14px 18px 30px -8px var(--soft-lo), -6px -6px 16px var(--soft-hi);
+}
+/* The study card leans back on the desk, with a deep soft shadow. */
+.structure-soft .perspective-\[1200px\] {
+  transform: perspective(1400px) rotateX(6deg);
+  transform-origin: 50% 100%;
+}
+.structure-soft .sheet.ruled {
+  box-shadow: 0 34px 50px -24px var(--soft-lo), 0 10px 18px -10px var(--soft-lo), -4px -4px 12px var(--soft-hi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .structure-soft ul[aria-label="Decks"] > li {
+    transition: none;
+  }
+}
+.reduce-motion.structure-soft ul[aria-label="Decks"] > li:is(:hover, :focus-within) {
+  transform: none;
+}

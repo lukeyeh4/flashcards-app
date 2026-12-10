@@ -5,7 +5,7 @@ import { CloseButton } from './XIcon'
 // Frame for "before you start" screens (flashcards, practice test). See DESIGN.md › Start panel.
 // Title (+ close X unless the page has one); option rows; footer with an optional left action, a count, and Start.
 
-export const setupRow = 'flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm last:border-b-0'
+export const setupRow = 'row flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm last:border-b-0'
 
 export default function SetupPanel({
   title,
