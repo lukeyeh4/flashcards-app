@@ -4,7 +4,7 @@ Source of truth for visual design. **Editing rule:** keep entries short — rule
 
 ## Aesthetic directions
 The current look is a wireframe. Candidate directions (each = a theme layer over the same layout: tokens, font, radius, shadows, one signature detail):
-1. **Stationery / study desk:** paper off-white, warm greys, navy ink, highlighter yellow + red-pen accents; serif headings + Inter UI; ruled card faces, paper shadows; highlighter on active nav, pencil-underline progress. In progress: branch `aesthetic-stationery` (see § Stationery theme there).
+1. **Stationery / study desk:** paper off-white, warm greys, navy ink, highlighter yellow + red-pen accents; serif headings + Inter UI; ruled card faces, paper shadows; highlighter on active nav, pencil-underline progress. Built on branch `aesthetic-stationery` (§ Stationery theme).
 2. **Editorial / Swiss:** black/white + one loud accent (orange or cobalt) on the primary only; big tight display headings, oversized stat numbers; no shadows, 2px rules. Closest to current rules.
 3. **Soft modern app:** cool off-white, saturated violet/blue + tinted fills, green/red grading; rounded geometric sans; 12–16px radius, layered soft shadows, springy motion; streak/celebration moments. Drops square corners.
 4. **Retro terminal / keyboard:** dark-first, phosphor green or amber (cream light mode); monospace throughout; chunky keycaps, dotted dividers; shortcut hints everywhere, blinking cursor in empty states.
@@ -116,3 +116,12 @@ Recommended: 1 or 2 (or 2's structure + 1's paper and serif).
 ## Dark mode
 - `html.dark` (Settings › Theme; System follows `prefers-color-scheme` live) redefines `--color-white` and `--color-neutral-50…950` in `src/index.css`; every neutral/white utility flips, so dark keycaps turn light. Use palette tokens, not raw hex (DeckGrid uses `var(--color-…)`).
 - `index.html` applies the saved theme before first paint.
+
+## Stationery theme (branch `aesthetic-stationery`)
+Theme layer only: layout, features and component structure unchanged.
+- **Files:** tokens + hook classes in `src/theme/stationery.css` (imported by `src/index.css`; drop the import → wireframe). Fonts linked in `index.html`.
+- **Semantic tokens** (in `index.css` `@theme`, wireframe defaults; theme overrides on `:root` / `:root.dark`): `ink` / `ink-hover` / `ink-edge` (primary keycap, Switch on, chosen choice in tests), `known`, `learning`, `track` (progress bars, ring, calendar, time chart), `missed`, `got` (grade icons), `font-display`. Use these, not raw neutrals, for those roles.
+- **Palette:** card stock `#fffdf8`, desk `#f4eee2` + grain, warm greys, text `#221f1a`, navy ink `#24395f`, highlighter `#fbe27c` / learning `#f2cf4a`, red pen `#b8432f`, green pen `#2f6b4b`, rules `#d3e1f0`, header line `#e6a1a1`, manila `#f1e2ba`. Dark = night desk (warm charcoal, light-blue ink, dim highlighter).
+- **Type:** Fraunces for h1/h2, deck/folder names, card text, ring number (`font-display`); Inter for UI.
+- **Hooks:** `desk` (app + study/test background), `sheet` (paper shadow on boxes, study card), `manila` / `manila-dark` (folders, their tabs, strips, piles), `ruled` (study card: red header + blue rules; `ruled-blank` = term side, header only), `ruled-top` (deck cards), `nav-active` + `nav-label` (sidebar, Settings menu: highlighter instead of fill/bar), `seg-on` (chosen Segmented = highlighter), `pencil` (progress: dotted baseline, hatched strokes), `marker` (inline highlighter).
+- Unlayered CSS beats Tailwind utilities: hook classes may override `bg-*`/`border-*`; keep them in the theme file.

@@ -12,9 +12,9 @@ const eyebrow = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
 
 /** Known / learning / new, darkest first (same shades as the deck boxes). */
 const levels = [
-  { status: 'Known', swatch: 'bg-neutral-800', stroke: 'stroke-neutral-800' },
-  { status: 'Learning', swatch: 'bg-neutral-400', stroke: 'stroke-neutral-400' },
-  { status: 'New', swatch: 'bg-neutral-200', stroke: 'stroke-neutral-200' },
+  { status: 'Known', swatch: 'bg-known', stroke: 'stroke-known' },
+  { status: 'Learning', swatch: 'bg-learning', stroke: 'stroke-learning' },
+  { status: 'New', swatch: 'bg-track', stroke: 'stroke-track' },
 ] as const
 
 function counts(cards: Card[]) {
@@ -27,7 +27,7 @@ const describe = (cards: Card[]) => counts(cards).map((p) => `${p.n} ${p.status.
 function ProgressBar({ cards, height = 'h-2' }: { cards: Card[]; height?: string }) {
   const pct = (n: number) => `${(n / Math.max(1, cards.length)) * 100}%`
   return (
-    <span role="img" aria-label={describe(cards)} className={`flex w-full bg-neutral-200 ${height}`}>
+    <span role="img" aria-label={describe(cards)} className={`pencil flex w-full bg-track ${height}`}>
       {counts(cards).slice(0, 2).map((p) => (
         <span key={p.status} className={p.swatch} style={{ width: pct(p.n) }} />
       ))}
@@ -43,7 +43,7 @@ function ProgressRing({ cards }: { cards: Card[] }) {
   return (
     <div role="img" aria-label={describe(cards)} className="relative size-40 flex-none">
       <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden="true">
-        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="4" className="stroke-neutral-200" />
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="4" className="stroke-track" />
         {parts.slice(0, 2).map((p) => {
           const len = (p.n / Math.max(1, cards.length)) * 100
           const seg = (
@@ -53,7 +53,7 @@ function ProgressRing({ cards }: { cards: Card[] }) {
           return seg
         })}
       </svg>
-      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-2xl font-semibold tabular-nums">
+      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-2xl font-semibold tabular-nums">
         {parts[0].n} / {cards.length}
       </span>
     </div>

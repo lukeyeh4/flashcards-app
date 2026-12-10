@@ -306,10 +306,10 @@ export default function Settings() {
                   onClick={() => setActive(sec.id)}
                   aria-current={active === sec.id ? 'true' : undefined}
                   className={`flex h-10 items-center border-l-2 px-3 text-sm ${
-                    active === sec.id ? 'border-neutral-900 bg-neutral-100 font-semibold' : 'border-transparent text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                    active === sec.id ? 'nav-active border-neutral-900 bg-neutral-100 font-semibold' : 'border-transparent text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
                   }`}
                 >
-                  {sec.title}
+                  <span className="nav-label">{sec.title}</span>
                 </a>
               </li>
             ))}

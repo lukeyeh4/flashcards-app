@@ -112,15 +112,15 @@ function ContinueBox({ deck }: { deck: Deck }) {
     <section aria-labelledby="continue" className="flex flex-wrap items-center gap-x-6 gap-y-4 border border-neutral-300 bg-white px-5 py-4">
       <div className="flex min-w-60 flex-1 flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Continue</span>
-        <Link id="continue" to={`/decks/${deck.id}`} className="text-lg font-semibold underline-offset-2 hover:underline">
+        <Link id="continue" to={`/decks/${deck.id}`} className="font-display text-lg font-semibold underline-offset-2 hover:underline">
           {deck.name}
         </Link>
         <span className="text-sm text-neutral-600">
           {cards.length} cards · studied {deck.lastStudied}
         </span>
-        <span role="img" aria-label={`${known} known, ${learning} learning, ${cards.length - known - learning} new`} className="mt-1.5 flex h-1.5 w-full max-w-md bg-neutral-200">
-          <span className="bg-neutral-800" style={{ width: pct(known) }} />
-          <span className="bg-neutral-400" style={{ width: pct(learning) }} />
+        <span role="img" aria-label={`${known} known, ${learning} learning, ${cards.length - known - learning} new`} className="pencil mt-1.5 flex h-1.5 w-full max-w-md bg-track">
+          <span className="bg-known" style={{ width: pct(known) }} />
+          <span className="bg-learning" style={{ width: pct(learning) }} />
         </span>
       </div>
       <Link to={`/decks/${deck.id}/study`} className={`h-11 px-6 ${keycapPrimaryClass}`}>

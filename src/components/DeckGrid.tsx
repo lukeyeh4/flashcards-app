@@ -9,7 +9,7 @@ import { Variant } from '../dev/variants'
 // switchable in dev via the Variants panel (id `decks.layout`, so Home and Decks change together).
 
 const quietKey = `${keycapSurfaceClass} inline-flex h-8 flex-none items-center active:translate-y-px active:border-b!`
-const box = 'group/box relative flex flex-col border border-neutral-300 bg-white hover:border-neutral-400'
+const box = 'sheet group/box relative flex flex-col border border-neutral-300 bg-white hover:border-neutral-400'
 /** Top-right corner slot for the box menu; names leave room for it. */
 const corner = 'absolute right-2 top-2'
 
@@ -29,9 +29,9 @@ function Progress({ decks }: { decks: Deck[] }) {
   const pct = (n: number) => `${(n / Math.max(1, p.total)) * 100}%`
   return (
     <span className="flex flex-col gap-1.5">
-      <span role="img" aria-label={`${p.known} known, ${p.learning} learning, ${p.fresh} new`} className="flex h-1.5 w-full bg-neutral-200">
-        <span className="bg-neutral-800" style={{ width: pct(p.known) }} />
-        <span className="bg-neutral-400" style={{ width: pct(p.learning) }} />
+      <span role="img" aria-label={`${p.known} known, ${p.learning} learning, ${p.fresh} new`} className="pencil flex h-1.5 w-full bg-track">
+        <span className="bg-known" style={{ width: pct(p.known) }} />
+        <span className="bg-learning" style={{ width: pct(p.learning) }} />
       </span>
       <span aria-hidden="true" className="text-xs text-neutral-600 tabular-nums">
         {p.known} known · {p.learning} learning · {p.fresh} new
@@ -69,20 +69,20 @@ function StudyStrip({ base, name, className }: { base: string; name: string; cla
 function FolderBox({ folder, context, onAction }: { folder: Folder; context?: string; onAction: OnAction }) {
   const { all, meta } = folderInfo(folder)
   return (
-    <li className={`${box.replace('bg-white', 'bg-neutral-50')}`}>
-      <span aria-hidden="true" className="absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50 group-hover/box:border-neutral-400" />
+    <li className={`manila ${box.replace('bg-white', 'bg-neutral-50')}`}>
+      <span aria-hidden="true" className="manila absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50 group-hover/box:border-neutral-400" />
       <Link to={`/decks/folder/${folder.id}`} aria-label={`Folder ${folder.name}`} className="group flex flex-1 flex-col gap-3 p-4">
         {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
         <span className="flex items-start gap-2 pr-8">
           <FolderIcon />
-          <span className="text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{folder.name}</span>
+          <span className="font-display text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{folder.name}</span>
         </span>
         <span className="text-sm text-neutral-600">{meta}</span>
         <span className="mt-auto pt-2">
           <Progress decks={all} />
         </span>
       </Link>
-      <StudyStrip base={`/decks/folder/${folder.id}`} name={folder.name} className="border-neutral-200 bg-neutral-100" />
+      <StudyStrip base={`/decks/folder/${folder.id}`} name={folder.name} className="manila-dark border-neutral-200 bg-neutral-100" />
       <div className={corner}>
         <ItemMenu item={{ kind: 'folder', id: folder.id }} name={folder.name} onAction={(a) => onAction({ kind: 'folder', id: folder.id }, a)} />
       </div>
@@ -95,7 +95,7 @@ function DeckBox({ deck, context, onAction }: { deck: Deck; context?: string; on
     <li className={box}>
       <Link to={`/decks/${deck.id}`} className="group flex flex-1 flex-col gap-3 p-4">
         {context && <span className="pr-8 text-xs text-neutral-600">{context}</span>}
-        <span className="pr-8 text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{deck.name}</span>
+        <span className="pr-8 font-display text-lg font-semibold leading-snug underline-offset-2 group-hover:underline">{deck.name}</span>
         <span className="text-sm text-neutral-600">
           {deck.cardCount === 0 ? 'No cards yet' : `${deck.cardCount} cards · ${deck.lastStudied === 'never' ? 'not studied yet' : `studied ${deck.lastStudied}`}`}
         </span>
@@ -146,9 +146,9 @@ function MiniBar({ decks, className = '' }: { decks: Deck[]; className?: string 
   const p = progress(decks)
   const pct = (n: number) => `${(n / Math.max(1, p.total)) * 100}%`
   return (
-    <span role="img" aria-label={`${p.known} known, ${p.learning} learning, ${p.fresh} new`} className={`flex bg-neutral-200 ${className}`}>
-      <span className="bg-neutral-800" style={{ width: pct(p.known) }} />
-      <span className="bg-neutral-400" style={{ width: pct(p.learning) }} />
+    <span role="img" aria-label={`${p.known} known, ${p.learning} learning, ${p.fresh} new`} className={`pencil flex bg-track ${className}`}>
+      <span className="bg-known" style={{ width: pct(p.known) }} />
+      <span className="bg-learning" style={{ width: pct(p.learning) }} />
     </span>
   )
 }
@@ -254,7 +254,7 @@ function SimpleBox({ e, look, surface = 'flat', onAction }: { e: Entry; look: Lo
   return (
     <li ref={tilt.ref} style={tilt.style} {...tilt.handlers} className={`group/box relative flex min-h-48 flex-col border ${fill} ${skin}`}>
       {isFolder && look === 'flush' && (
-        <span aria-hidden="true" className="absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50 group-hover/box:border-neutral-400" />
+        <span aria-hidden="true" className="manila absolute -top-3 -left-px h-3 w-24 border border-b-0 border-neutral-300 bg-neutral-50 group-hover/box:border-neutral-400" />
       )}
       <Link to={e.to} aria-label={isFolder ? `Folder ${e.name}` : undefined} className="group flex flex-1 flex-col gap-1 p-4">
         {e.context && <span className="pr-8 text-xs text-neutral-500">{e.context}</span>}
@@ -483,13 +483,13 @@ function Flashcard({ e, onAction }: { e: Entry; onAction: OnAction }) {
   const layers = isFolder ? 3 : pileLayers(cards)
   return (
     <li className="group/card relative aspect-[5/3] min-h-48">
-      <Pile id={e.item.id} layers={layers} paper={isFolder ? 'var(--color-neutral-50)' : 'var(--color-white)'} edge="var(--color-neutral-300)" rounded="rounded-2xl" />
+      <Pile id={e.item.id} layers={layers} paper={isFolder ? 'var(--color-manila, var(--color-neutral-50))' : 'var(--color-white)'} edge={isFolder ? 'var(--color-manila-edge, var(--color-neutral-300))' : 'var(--color-neutral-300)'} rounded="rounded-2xl" />
       <div
         className={`absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-neutral-300 shadow-sm transition-[transform,box-shadow] duration-200 ease-out group-hover/card:-translate-y-1 group-hover/card:shadow-[0_8px_18px_rgb(0_0_0/0.10)] motion-reduce:transition-none ${isFolder ? 'bg-neutral-50' : 'bg-white'}`}
       >
         <Link to={e.to} aria-label={isFolder ? `Folder ${e.name}` : undefined} className="flex flex-1 flex-col items-center justify-center px-8 pt-6 text-center">
           {e.context && <span className="mb-1 text-xs text-neutral-500">{e.context}</span>}
-          <span className="text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
+          <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
         </Link>
         <div className="flex items-center gap-3 px-4 pb-4">
           <span className="flex-1 text-sm text-neutral-500">{e.count}</span>
@@ -559,9 +559,9 @@ function CardShell({
   const menu = useContextMenu()
   return (
     <li className="group/card relative aspect-[5/3] min-h-48" onContextMenu={menu.onContextMenu}>
-      <Pile id={e.item.id} layers={isFolder ? 3 : pileLayers(cards)} paper={isFolder ? 'var(--color-neutral-50)' : 'var(--color-white)'} edge="var(--color-neutral-300)" rounded="rounded-2xl" />
+      <Pile id={e.item.id} layers={isFolder ? 3 : pileLayers(cards)} paper={isFolder ? 'var(--color-manila, var(--color-neutral-50))' : 'var(--color-white)'} edge={isFolder ? 'var(--color-manila-edge, var(--color-neutral-300))' : 'var(--color-neutral-300)'} rounded="rounded-2xl" />
       <div className={`absolute inset-0 transition-[transform,filter] duration-200 ease-out group-hover/card:-translate-y-1 motion-reduce:transition-none ${liftClass}`}>
-        <div className={`absolute inset-0 rounded-2xl border border-neutral-300 ${isFolder ? 'bg-neutral-50' : 'bg-white'} ${cardClass}`}>
+        <div className={`absolute inset-0 rounded-2xl border border-neutral-300 ${isFolder ? 'manila bg-neutral-50' : 'ruled-top bg-white'} ${cardClass}`}>
           <Link
             to={href}
             aria-label={hrefLabel}
@@ -569,7 +569,7 @@ function CardShell({
             className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl px-10 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
           >
             {e.context && <span className="mb-1 text-xs text-neutral-500">{e.context}</span>}
-            <span className="text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
+            <span className="font-display text-xl font-medium leading-snug text-balance sm:text-2xl">{e.name}</span>
           </Link>
           <div className="absolute top-2 right-2">
             <ItemMenu item={e.item} name={e.name} icon="more" hidden first={first} openAt={menu.openAt} onAction={(a) => onAction(e.item, a)} />

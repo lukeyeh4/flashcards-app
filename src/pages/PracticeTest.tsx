@@ -133,7 +133,7 @@ function Test({ set }: { set: StudySet }) {
   const missed = questions.filter((qq) => !correct.includes(qq)).map((qq) => qq.card)
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
+    <div className="desk flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-3 border-b border-neutral-300 bg-white px-6 py-3">
         <h1 className="min-w-0 flex-1 truncate font-semibold">
           {set.name} <span className="font-normal text-neutral-600">· Practice test</span>
@@ -237,7 +237,7 @@ function Test({ set }: { set: StudySet }) {
                       <span
                         aria-hidden="true"
                         className={`flex size-6 flex-none items-center justify-center border text-xs font-semibold ${
-                          on ? 'border-neutral-900 bg-neutral-800 text-white' : 'border-neutral-300 text-neutral-600'
+                          on ? 'border-ink-edge bg-ink text-white' : 'border-neutral-300 text-neutral-600'
                         }`}
                       >
                         {letters[i]}

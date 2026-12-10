@@ -28,12 +28,12 @@ export default function Sidebar() {
                 `flex h-11 items-center whitespace-nowrap px-3 text-sm ${
                   isActive
                     ? // Selected: fill + 2px dark bar (left on desktop, bottom on phones).
-                      'bg-neutral-100 font-semibold text-neutral-900 shadow-[inset_0_-2px_0_var(--color-neutral-800)] md:shadow-[inset_2px_0_0_var(--color-neutral-800)]'
+                      'nav-active bg-neutral-100 font-semibold text-neutral-900 shadow-[inset_0_-2px_0_var(--color-neutral-800)] md:shadow-[inset_2px_0_0_var(--color-neutral-800)]'
                     : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
                 }`
               }
             >
-              {l.label}
+              <span className="nav-label">{l.label}</span>
             </NavLink>
           </li>
         ))}

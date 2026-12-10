@@ -183,7 +183,7 @@ function StudySession({ set }: { set: StudySet }) {
   // Deliberately bare: just the heading and the card. Keyboard still works
   // (Space flip, 1/2 or ←/→ grade, Z undo, S star, E edit, Esc exit).
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
+    <div className="desk flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
         <h1 className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold">
           <Dropdown label={custom ? 'Custom session' : set.name}>
@@ -296,10 +296,10 @@ function StudySession({ set }: { set: StudySet }) {
             </div>
             <div className="mt-6 flex gap-3">
               <button type="button" onClick={() => grade('missed')} disabled={!state.flipped} className={gradeButton}>
-                <XIcon size={12} /> Missed
+                <span className="text-missed"><XIcon size={12} /></span> Missed
               </button>
               <button type="button" onClick={() => grade('got')} disabled={!state.flipped} className={gradeButton}>
-                <span aria-hidden="true">✓</span> Got it
+                <span aria-hidden="true" className="text-got">✓</span> Got it
               </button>
             </div>
           </>
@@ -346,7 +346,7 @@ const cardText: Record<TextSize, string> = {
 
 /** Look of a card face (also used for the copy that slides off when graded). */
 const cardSurface = (size: TextSize) =>
-  `flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center font-medium shadow-sm ${cardText[size]}`
+  `sheet ruled flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center font-display font-medium shadow-sm ${cardText[size]}`
 
 /** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
 const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
@@ -393,7 +393,7 @@ function FlipCard({
       <div
         className={`pointer-events-none grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div className={face}>
+        <div className={`${face} ruled-blank`}>
           {c.front}
           {star(!flipped)}
         </div>

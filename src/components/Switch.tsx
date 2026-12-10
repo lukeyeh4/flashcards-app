@@ -8,7 +8,7 @@ export default function Switch({ checked, onChange, label }: { checked: boolean;
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative h-5 w-9 flex-none border transition-colors duration-150 motion-reduce:transition-none ${
-        checked ? 'border-neutral-900 bg-neutral-800' : 'border-neutral-300 bg-neutral-100 hover:border-neutral-400'
+        checked ? 'border-ink-edge bg-ink' : 'border-neutral-300 bg-neutral-100 hover:border-neutral-400'
       }`}
     >
       <span

@@ -190,10 +190,10 @@ function TotalsStrip({ log }: { log: StudyLog }) {
 /** Study-time shades, lightest (none) to darkest (1h+). */
 const calendarLevels = [
   { max: 0, fill: 'bg-neutral-100' },
-  { max: 15 * 60, fill: 'bg-neutral-300' },
-  { max: 30 * 60, fill: 'bg-neutral-400' },
-  { max: 60 * 60, fill: 'bg-neutral-600' },
-  { max: Infinity, fill: 'bg-neutral-900' },
+  { max: 15 * 60, fill: 'bg-known/25' },
+  { max: 30 * 60, fill: 'bg-known/45' },
+  { max: 60 * 60, fill: 'bg-known/70' },
+  { max: Infinity, fill: 'bg-known' },
 ]
 const shade = (s: number) => calendarLevels.find((l) => s <= l.max)!.fill
 

@@ -37,7 +37,7 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   const dir = usePageDirection(pathname)
   return (
-    <div className="flex min-h-screen flex-col bg-white text-neutral-900 md:flex-row">
+    <div className="desk flex min-h-screen flex-col bg-white text-neutral-900 md:flex-row">
       <Sidebar />
       <main className="min-w-0 flex-1 overflow-x-clip px-6 py-8 md:px-10">
         <div key={pathname} className={`${pageAnimation[dir]} motion-reduce:animate-none`}>

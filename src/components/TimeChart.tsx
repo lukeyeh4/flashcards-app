@@ -130,7 +130,7 @@ export default function TimeChart({ log }: { log: StudyLog }) {
           <li key={c.key} title={`${c.name}: ${formatDuration(c.seconds)}`} aria-label={`${c.name}: ${formatDuration(c.seconds)}`} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
             <span aria-hidden="true" className="flex h-40 w-full flex-col items-center justify-end gap-1.5 border-b border-neutral-300">
               {showValues && c.seconds > 0 && <span className="text-xs font-semibold tabular-nums">{formatDuration(c.seconds)}</span>}
-              <span className={`w-full max-w-12 ${c.current ? 'bg-neutral-800' : 'bg-neutral-400'}`} style={{ height: `${(c.seconds / max) * 80}%` }} />
+              <span className={`w-full max-w-12 ${c.current ? 'bg-known' : 'bg-known/35'}`} style={{ height: `${(c.seconds / max) * 80}%` }} />
             </span>
             <span aria-hidden="true" className={`h-4 text-xs whitespace-nowrap ${c.current ? 'font-semibold text-neutral-900' : c.future ? 'text-neutral-400' : 'text-neutral-600'}`}>
               {c.axis}

@@ -1,0 +1,183 @@
+/* Stationery / study desk theme (DESIGN.md › Stationery theme).
+   Unlayered on purpose: these rules beat Tailwind's theme + utility layers, so the theme restyles
+   without touching layout. Hook classes (desk, sheet, manila, ruled, marker, pencil, nav-active,
+   seg-on) do nothing without this file. */
+
+/* ── Tokens: paper, warm greys, navy ink, highlighter, red pen ─────────────────────────────── */
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  --color-white: #fffdf8; /* card stock */
+  --color-neutral-50: #faf6ee;
+  --color-neutral-100: #f3ecdd;
+  --color-neutral-200: #e8dfcb;
+  --color-neutral-300: #d9cdb3;
+  --color-neutral-400: #b4a68a;
+  --color-neutral-500: #8a7e66;
+  --color-neutral-600: #685e4b;
+  --color-neutral-700: #4b4437;
+  --color-neutral-800: #2d2922;
+  --color-neutral-900: #221f1a; /* text: warm near-black */
+  --color-neutral-950: #17150f;
+
+  --color-ink: #24395f; /* navy fountain-pen ink: primary actions, known */
+  --color-ink-hover: #2e4a7a;
+  --color-ink-edge: #172640;
+  --color-known: var(--color-ink);
+  --color-learning: #f2cf4a; /* highlighter */
+  --color-track: #e8dfcb;
+  --color-missed: #b8432f; /* red pen */
+  --color-got: #2f6b4b; /* green pen */
+
+  --color-desk: #f4eee2;
+  --color-highlight: #fbe27c;
+  --color-rule: #d3e1f0; /* blue ruled lines */
+  --color-margin: #e6a1a1; /* red header line */
+  --color-manila: #f1e2ba;
+  --color-manila-dark: #e8d5a3;
+  --color-manila-edge: #d3bd84;
+  --paper-shadow: 0 1px 0 rgb(90 70 30 / 0.06), 0 2px 5px -2px rgb(90 70 30 / 0.18);
+}
+
+/* Night desk: warm charcoal paper, light-blue ink, dimmed highlighter. Beats index.css's html.dark. */
+:root.dark {
+  --color-white: #1c1a16;
+  --color-neutral-50: #22201b;
+  --color-neutral-100: #2b2822;
+  --color-neutral-200: #35312a;
+  --color-neutral-300: #464037;
+  --color-neutral-400: #665f52;
+  --color-neutral-500: #8f8676;
+  --color-neutral-600: #b1a794;
+  --color-neutral-700: #cfc5b1;
+  --color-neutral-800: #e6ddc9;
+  --color-neutral-900: #f3ebda;
+  --color-neutral-950: #fbf6ea;
+
+  --color-ink: #a9c1ea;
+  --color-ink-hover: #c0d3f2;
+  --color-ink-edge: #7f9bc9;
+  --color-learning: #b39424;
+  --color-track: #35312a;
+  --color-missed: #f08f7c;
+  --color-got: #8fd1a8;
+
+  --color-desk: #161410;
+  --color-highlight: #6b5a19;
+  --color-rule: #2d3b4a;
+  --color-margin: #6a3333;
+  --color-manila: #3a3222;
+  --color-manila-dark: #443a27;
+  --color-manila-edge: #5c4d2e;
+  --paper-shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 3px 8px -2px rgb(0 0 0 / 0.5);
+}
+
+/* ── Type: serif headings ──────────────────────────────────────────────────────────────────── */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-weight: 650;
+}
+
+/* ── Surfaces ──────────────────────────────────────────────────────────────────────────────── */
+/* The desk under everything: warm paper with a faint grain. */
+.desk {
+  background-color: var(--color-desk);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.12 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .desk {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.7 0 0 0 0.03 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A sheet of card stock lifted off the desk. */
+.sheet {
+  box-shadow: var(--paper-shadow);
+}
+
+/* Manila folder (folder boxes, folder cards, their tabs and piles). */
+.manila {
+  background-color: var(--color-manila);
+  border-color: var(--color-manila-edge);
+}
+.manila-dark {
+  background-color: var(--color-manila-dark);
+  border-color: var(--color-manila-edge);
+}
+
+/* Index card: red header line, then blue rules (study card faces, deck cards). */
+.ruled {
+  background-image:
+    linear-gradient(var(--color-margin), var(--color-margin)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--color-rule) calc(2rem - 1px) 2rem);
+  background-size: 100% 2px, 100% calc(100% - 3.5rem);
+  background-position: 0 3rem, 0 3.5rem;
+  background-repeat: no-repeat;
+}
+/* Front of an index card: header line, no rules (the term side). */
+.ruled.ruled-blank {
+  background-size: 100% 2px, 0 0;
+}
+/* Small cards: header line only. */
+.ruled-top {
+  background-image: linear-gradient(var(--color-margin), var(--color-margin));
+  background-size: 100% 1.5px;
+  background-position: 0 2.25rem;
+  background-repeat: no-repeat;
+}
+
+/* ── Signature marks ───────────────────────────────────────────────────────────────────────── */
+/* Highlighter stroke behind text: uneven ends, slightly low, wraps cleanly. */
+.marker {
+  background-image: linear-gradient(100deg, transparent 0.1em, var(--color-highlight) 0.25em, var(--color-highlight) calc(100% - 0.3em), transparent calc(100% - 0.1em));
+  background-size: 100% 0.85em;
+  background-position: 0 70%;
+  background-repeat: no-repeat;
+  padding: 0 0.35em;
+  margin: 0 -0.35em;
+  border-radius: 0.4em 0.15em 0.5em 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Sidebar: the current page is highlighted, not filled. */
+.nav-active {
+  background-color: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.nav-active .nav-label {
+  background-image: linear-gradient(100deg, transparent 0.1em, var(--color-highlight) 0.25em, var(--color-highlight) calc(100% - 0.3em), transparent calc(100% - 0.1em));
+  background-size: 100% 0.85em;
+  background-position: 0 75%;
+  background-repeat: no-repeat;
+  padding: 0 0.35em;
+  margin: 0 -0.35em;
+  border-radius: 0.4em 0.15em 0.5em 0.2em;
+}
+
+/* Segmented: the chosen option is highlighted. */
+.seg-on {
+  background-color: color-mix(in oklab, var(--color-highlight) 75%, var(--color-white));
+  border-color: color-mix(in oklab, var(--color-highlight) 40%, var(--color-neutral-500));
+}
+
+/* Progress as pencil work: a faint dotted baseline, hatched graphite / highlighter strokes. */
+.pencil {
+  background-color: transparent;
+  background-image: radial-gradient(circle, var(--color-neutral-400) 0.6px, transparent 0.9px);
+  background-size: 4px 100%;
+  background-position: 0 50%;
+  gap: 2px;
+}
+.pencil > * {
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(-60deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 3px);
+}
+.pencil > :empty[style*="width: 0%"] {
+  display: none;
+}
