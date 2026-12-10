@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* Aesthetic layer (DESIGN.md › Stationery theme). Remove this line to get the plain wireframe back. */
 @import "./theme/stationery.css";
+/* Rustic layers on top (src/theme/ThemeLayers.tsx turns each on). */
+@import "./theme/rustic.css";
 
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;

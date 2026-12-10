@@ -109,6 +109,13 @@ Recommended: 1 or 2 (or 2's structure + 1's paper and serif).
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus flip up on their own when there's no room below.
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.
 
+## Rustic layers (on top of Stationery)
+Three switchable layers, each a class on `<html>` set by `src/theme/ThemeLayers.tsx` (dev: Variants panel “Rustic · …”, On/Off; production: all on). Styles in `src/theme/rustic.css`.
+- **Imperfect edges** (`rustic-edges`): boxes (`.border` blocks, not rounded) hide their straight border and draw a pen outline in `::after` with SVG filter `#rough`; corners uneven, alternating per box. Keycaps/fields/chips: uneven radius, no filter. Row rules (`border-b`): wavy ink `border-image`. Deck cards rotate −0.9° / 0.7° / −0.35° by position, square up on hover/focus. Study card −0.6°.
+- **Handwriting** (`rustic-hand`): Caveat (`--font-hand`). Small uppercase labels → handwritten ink notes. Definition side of the study card handwritten in ink (`font-size-adjust`, so Card text size still applies); term stays Fraunces. Pen squiggle under page titles in the app layout.
+- **Materials** (`rustic-materials`): desk = lamp vignette + paper fibres; kraft sidebar (`.sidebar` hook) with shadow; speckled ink-stamp primary buttons (`.bg-ink`); Home's Continue note taped and slightly rotated.
+- Don't use `color-mix()` with `var(--color-neutral-*)` in theme files: the build inlines the default palette there. Use plain vars or hex.
+
 ## Import dialog
 - `src/components/ImportDialog.tsx` (Decks / folder page Import; deck page ⋯ › Import cards… adds to that deck). Parsing in `src/data/importCards.ts`.
 - `max-w-2xl` Modal: Cards label + Choose file… keycap (file name beside it), mono textarea (paste or drop), then once there's text: Separator Segmented (Auto · detected / Tab / Comma / Semicolon / Dash) + Swap sides Switch, ruled preview box (`neutral-50` head: “N cards”, “N lines skipped”; first 5 rows term | definition, truncated; “and N more”). New deck: Deck name (prefilled from file name) + Folder Select (current folder). Footer: Cancel, primary “Import N cards” (off until cards + name). Errors in `text-missed`, `role=alert`.

@@ -144,6 +144,24 @@ export function Variant({ id, label, options }: { id: string; label: string; opt
   )
 }
 
+/** A sitewide switch: the chosen option is a class list put on <html> (e.g. theme layers).
+ *  Listed in the panel like any Variant; production uses the first option. Renders nothing. */
+export function ClassVariant({ id, label, options }: { id: string; label: string; options: Record<string, string> }) {
+  const names = Object.keys(options)
+  const ctx = useContext(VariantsContext)
+  const chosen = ctx && names.includes(ctx.choices[id]) ? ctx.choices[id] : names[0]
+  const namesKey = names.join('|')
+  const register = ctx?.register
+  useEffect(() => register?.({ id, label, names: namesKey.split('|') }), [register, id, label, namesKey])
+  const classes = options[chosen] ?? ''
+  useEffect(() => {
+    const list = classes.split(' ').filter(Boolean)
+    document.documentElement.classList.add(...list)
+    return () => document.documentElement.classList.remove(...list)
+  }, [classes])
+  return null
+}
+
 /** Floating dev panel: pick-mode toggle and every Variant on the page with its options. */
 function Panel({ picking, setPicking, reset }: { picking: boolean; setPicking: (p: boolean) => void; reset: () => void }) {
   const registry = useContext(RegistryContext)

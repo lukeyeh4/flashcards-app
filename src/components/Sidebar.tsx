@@ -15,7 +15,7 @@ export default function Sidebar() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col gap-3 border-b border-neutral-300 bg-neutral-50 px-4 py-3 md:w-60 md:flex-none md:gap-6 md:border-r md:border-b-0 md:py-6"
+      className="sidebar flex flex-col gap-3 border-b border-neutral-300 bg-neutral-50 px-4 py-3 md:w-60 md:flex-none md:gap-6 md:border-r md:border-b-0 md:py-6"
     >
       <ClassSwitcher />
       <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">

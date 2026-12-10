@@ -1,0 +1,179 @@
+/* Rustic layers over the Stationery theme (DESIGN.md › Rustic layers).
+   Each block hangs off a class on <html> set by src/theme/ThemeLayers.tsx, so any can be switched off:
+   .rustic-edges      imperfect edges: pen-drawn outlines, uneven corners, ink rules, cards set down by hand
+   .rustic-hand       handwriting: Caveat for small labels and the definition side, a squiggle under titles
+   .rustic-materials  kraft sidebar, lamp-lit desk with paper fibres, speckled ink-stamp buttons, taped note
+   Unlayered like stationery.css, so it beats Tailwind utilities. Dev UI ([data-variant-menu]) is left alone. */
+
+:root {
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --color-kraft: #d4b98c;
+  --color-kraft-text: #3d3224;
+  --pen-line: #a79a80;
+}
+:root.dark {
+  --pen-line: #6f6656;
+  --color-kraft: #3a2f22;
+  --color-kraft-text: #eadfc9;
+}
+
+/* ── Imperfect edges ───────────────────────────────────────────────────────────────────────── */
+
+/* Boxes: the straight 1px border is swapped for a pen outline that wobbles (SVG filter #rough). */
+.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *) {
+  border-color: transparent;
+  background-clip: padding-box; /* the hidden straight border mustn't show beside the pen line */
+}
+.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *, .absolute, .fixed, .sticky) {
+  position: relative;
+}
+.rustic-edges :is(div, section, dl, ul, ol, li, aside, form, label, header, footer, table).border:not([class*="rounded"], [data-variant-menu], [data-variant-menu] *)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--pen-line);
+  border-radius: 3px 7px 4px 6px / 6px 3px 7px 4px;
+  filter: url(#rough);
+  pointer-events: none;
+}
+/* Every other box is cut a little differently. */
+.rustic-edges :is(div, section, li).border:nth-child(2n):not([class*="rounded"])::after {
+  border-radius: 6px 3px 7px 4px / 4px 7px 3px 6px;
+}
+.rustic-edges :is(li, label).border:not([class*="rounded"]):is(:hover, :focus-within)::after {
+  border-color: var(--color-neutral-600);
+}
+
+/* Small controls (keycaps, fields, chips): uneven corners, no filter (text stays crisp). */
+.rustic-edges :is(a, button, input, textarea, select, span, kbd).border:not([class*="rounded"], [data-variant-menu] *) {
+  border-radius: 3px 5px 3px 6px / 5px 3px 6px 3px;
+}
+.rustic-edges dialog.modal {
+  border-radius: 4px 8px 5px 7px / 7px 4px 8px 5px;
+}
+
+/* Rules between rows: a slightly uneven ink line instead of a ruler-straight one. */
+.rustic-edges :is(div, li, h3, header, footer, nav).border-b:not(.border, [data-variant-menu] *) {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.2 C 60 1.2, 110 3, 170 2 S 290 1.3, 340 2.4 S 390 1.8, 400 2' fill='none' stroke='%23a3967c' stroke-opacity='0.75' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 4 0 / 0 0 1.5px 0 stretch;
+}
+.dark.rustic-edges :is(div, li, h3, header, footer, nav).border-b:not(.border, [data-variant-menu] *) {
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.2 C 60 1.2, 110 3, 170 2 S 290 1.3, 340 2.4 S 390 1.8, 400 2' fill='none' stroke='%23706756' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
+/* Cards set down by hand: a little off straight, squared up when you reach for one. */
+.rustic-edges ul[aria-label="Decks"] > li {
+  transition: rotate 250ms ease-out;
+}
+.rustic-edges ul[aria-label="Decks"] > li:nth-child(3n + 1) {
+  rotate: -0.9deg;
+}
+.rustic-edges ul[aria-label="Decks"] > li:nth-child(3n + 2) {
+  rotate: 0.7deg;
+}
+.rustic-edges ul[aria-label="Decks"] > li:nth-child(3n) {
+  rotate: -0.35deg;
+}
+.rustic-edges ul[aria-label="Decks"] > li:is(:hover, :focus-within) {
+  rotate: 0deg;
+}
+/* The study card sits slightly askew on the desk. */
+.rustic-edges .perspective-\[1200px\] {
+  rotate: -0.6deg;
+}
+
+/* ── Handwriting ───────────────────────────────────────────────────────────────────────────── */
+
+/* Small caps labels (CONTINUE, KNOWN, group labels, Soon…) become notes in ink. */
+.rustic-hand .uppercase.tracking-wide:not([data-variant-menu] *) {
+  font-family: var(--font-hand);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.2rem;
+  line-height: 1.05;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* The definition side is written by hand; the term stays printed. font-size-adjust keeps
+   Card text size working: Caveat is scaled up to the printed text's x-height. */
+.rustic-hand .ruled:not(.ruled-blank) {
+  font-family: var(--font-hand);
+  font-size-adjust: 0.56;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+/* A pen squiggle under each page title. */
+.rustic-hand .desk > main h1::after {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  height: 9px;
+  margin-top: 2px;
+  background-color: var(--color-ink);
+  opacity: 0.8;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 18 2, 32 9, 50 5.5 S 84 2.5, 100 5 S 114 6.5, 118 4' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ── Materials ─────────────────────────────────────────────────────────────────────────────── */
+
+/* Lamp-lit desk: warm vignette, long paper fibres over the grain. */
+.rustic-materials .desk {
+  background-image:
+    radial-gradient(ellipse 120% 90% at 55% 25%, transparent 50%, rgb(80 50 15 / 0.13) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.15 0 0 0 0.09 -0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.12 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed, scroll, scroll;
+}
+.dark.rustic-materials .desk {
+  background-image:
+    radial-gradient(ellipse 120% 90% at 55% 25%, transparent 45%, rgb(0 0 0 / 0.45) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.7 0 0 0 0.05 -0.01'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* Kraft-paper sidebar with a soft shadow where it meets the desk. */
+.rustic-materials .sidebar {
+  background-color: var(--color-kraft);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.08 0 0 0 0.22 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  border-color: transparent;
+  box-shadow: 3px 0 10px -6px rgb(60 35 10 / 0.45);
+  color: var(--color-kraft-text);
+  position: relative;
+  z-index: 1;
+}
+.rustic-materials .sidebar a {
+  color: var(--color-kraft-text);
+}
+.rustic-materials .sidebar a:hover {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+/* Primary buttons: an ink stamp, speckled where the ink didn't take. */
+.rustic-materials .bg-ink {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -9 4.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='0.16'/%3E%3C/svg%3E");
+}
+
+/* The Continue note on Home is taped to the desk. */
+.rustic-materials section[aria-labelledby="continue"] {
+  position: relative;
+  rotate: -0.4deg;
+}
+.rustic-materials section[aria-labelledby="continue"]::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 104px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgb(236 224 186 / 0.72);
+  box-shadow: 0 1px 2px rgb(60 40 10 / 0.12);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 12%, 96% 0, 100% 10%, 100% 90%, 96% 100%, 92% 88%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
+  z-index: 1;
+  pointer-events: none;
+}
+.dark.rustic-materials section[aria-labelledby="continue"]::before {
+  background: rgb(120 105 70 / 0.55);
+}
