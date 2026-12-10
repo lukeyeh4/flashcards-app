@@ -15,6 +15,7 @@ Local-first web app: all data lives on the device and the app works fully offlin
 - **React Router 7**: navigation. Sidebar pages sit inside `AppLayout`; study and test pages are full-screen.
 - **State**: React context + `localStorage` (flashcard settings, stars, test results). Zustand isn't needed so far.
 - **Data**: sample data in `src/data/sample.ts`, with in-memory edits and a small change signal (`useDataVersion`). Stand-in for Dexie.
+- **Theme**: plain CSS layered over Tailwind markup (`src/theme/*.css`: palette/hooks, handwriting + materials, structure), toggled by classes on `<html>`. Fonts: Fraunces, Inter, Caveat (Google Fonts). See DESIGN.md › How it's built.
 - **Browser features**: native `<dialog>` for dialogs, Popover API (top layer) for menus.
 
 ## Commands
@@ -27,7 +28,7 @@ Local-first web app: all data lives on the device and the app works fully offlin
 - **IndexedDB via Dexie**: local database for decks, cards, review logs, and settings. Replaces `sample.ts`.
 - **Review log as the source of truth**: every answer is recorded, so stats and future scheduling can be recomputed.
 - **TipTap** (or similar): rich-text card editor (formatting, images, code).
-- Import/export in JSON and CSV.
+- Export in JSON and CSV (import is built).
 
 ## Spaced repetition (later)
 - **ts-fsrs**: FSRS scheduling algorithm (what modern Anki uses), with SM-2 as an optional fallback.

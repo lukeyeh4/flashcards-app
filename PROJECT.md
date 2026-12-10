@@ -5,13 +5,13 @@ A study app built around flashcards and practice tests, with a high level of cus
 
 Down the road it should support Anki-style spaced repetition and be able to import Anki decks.
 
-## Status (wireframe)
-Clickable wireframe on built-in sample data (`src/data/sample.ts`). Deck/folder edits last until reload; flashcard settings, stars and test results are saved in the browser.
-- **Built:** Home (continue, totals, recent decks, search), Decks (folders with nesting, boxes, search, new deck/folder, rename/move/duplicate/delete), deck page (stats, card list, hide definitions), flashcards (start panel, flip, grade, undo, star, custom session, summary), practice test (multiple choice, setup, results), Tests page, sidebar. Decks and whole folders can be studied and tested.
-- **Not yet:** real storage (Dexie), saving cards from the editor, Export, Anki .apkg import, Stats, study history (streaks, "studied today"), typed/true-false/matching questions, Write/Match modes, spaced repetition, restyling Settings and the card editor.
+## Status (clickable prototype)
+Runs on built-in sample data (`src/data/sample.ts`). Deck/folder edits and imports last until reload; settings, stars, test results and study time are saved in the browser.
+- **Built:** Home (continue, totals, recent decks, search), Decks (nested folders, search, new deck/folder, rename/move/duplicate/delete), deck page (stats, card list, hide definitions), Import (paste or file: CSV/TSV/text/JSON/Anki plain text), flashcards (start panel, flip, grade, undo, star, auto-flip, read aloud, custom session, summary), practice test (multiple choice, setup, results), Tests, Stats (time studied calendar, progress), Settings (search, sections, theme incl. dark mode), sidebar. Decks and whole folders can be studied and tested.
+- **Not yet:** real storage (Dexie), saving cards from the editor, Export, Anki .apkg import, streaks, typed/true-false/matching questions, Write/Match modes, spaced repetition, Appearance placeholders (accent, font, density, deck style), restyling the card editor.
 
 ## Visual design
-Wireframe today. Four aesthetic directions are listed in DESIGN.md › Aesthetic directions; Stationery (1) is being built on branch `aesthetic-stationery`.
+"Study desk" stationery look (DESIGN.md): paper sheets on a warm desk, navy ink, highlighter, index cards and manila folders, handwritten labels. Lives on branch `aesthetic-stationery`; `main` is still the wireframe.
 
 ## Core features (v1)
 - **Decks & cards**: create, edit, organize decks (folders/tags), and bulk-edit cards.
