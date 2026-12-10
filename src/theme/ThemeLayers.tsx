@@ -5,7 +5,7 @@ import { ClassVariant } from '../dev/variants'
 export default function ThemeLayers() {
   return (
     <>
-      <ClassVariant id="theme.edges" label="Rustic · Imperfect edges" options={{ On: 'rustic-edges', Off: '' }} />
+      <ClassVariant id="theme.edges" label="Rustic · Imperfect edges" options={{ Off: '', On: 'rustic-edges' }} />
       <ClassVariant id="theme.hand" label="Rustic · Handwriting" options={{ On: 'rustic-hand', Off: '' }} />
       <ClassVariant id="theme.materials" label="Rustic · Materials" options={{ On: 'rustic-materials', Off: '' }} />
     </>
