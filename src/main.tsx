@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import { DevVariantsProvider } from './dev/variants'
 import { FlashcardSettingsProvider } from './settings/flashcardSettings'
 import { StarredProvider } from './study/starred'
 import { TestResultsProvider } from './study/testResults'
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')!).render(
       <FlashcardSettingsProvider>
         <StarredProvider>
           <TestResultsProvider>
-            <App />
+            <DevVariantsProvider>
+              <App />
+            </DevVariantsProvider>
           </TestResultsProvider>
         </StarredProvider>
       </FlashcardSettingsProvider>

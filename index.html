@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Study App</title>
+    <!-- Apply the saved theme before first paint (no white flash in dark mode). Kept in step with src/settings/flashcardSettings.tsx. -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('flashcard-settings') || '{}').theme
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

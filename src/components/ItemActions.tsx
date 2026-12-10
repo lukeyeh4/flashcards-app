@@ -33,9 +33,38 @@ function MenuIcon() {
   )
 }
 
-/** The corner button. Faint until the box (`group/box`) is hovered, it's focused, or its menu is open. */
-export function ItemMenu({ item, name, onAction }: { item: Item; name: string; onAction: (a: Action) => void }) {
-  const items: { label: string; run: () => void }[] =
+/** Three dots: "more options for this item" (flashcard designs). */
+function MoreIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="4" y="10.5" width="3" height="3" />
+      <rect x="10.5" y="10.5" width="3" height="3" />
+      <rect x="17" y="10.5" width="3" height="3" />
+    </svg>
+  )
+}
+
+/** The corner button. Faint until the box (`group/box`) is hovered, it's focused, or its menu is open.
+ *  Flashcard designs: `icon="more"` (⋯), `hidden` (invisible until the card is hovered/focused; faint on touch),
+ *  `first` (an extra first item, e.g. Open deck / Study folder), `openAt` (right-click position). */
+export function ItemMenu({
+  item,
+  name,
+  onAction,
+  icon = 'menu',
+  hidden = false,
+  first,
+  openAt,
+}: {
+  item: Item
+  name: string
+  onAction: (a: Action) => void
+  icon?: 'menu' | 'more'
+  hidden?: boolean
+  first?: { label: string; run: () => void }
+  openAt?: { x: number; y: number; key: number } | null
+}) {
+  const base: { label: string; run: () => void }[] =
     item.kind === 'deck'
       ? [
           { label: 'Rename…', run: () => onAction('rename') },
@@ -49,12 +78,17 @@ export function ItemMenu({ item, name, onAction }: { item: Item; name: string; o
           { label: 'New deck here…', run: () => onAction('new-deck') },
           { label: 'Delete…', run: () => onAction('delete') },
         ]
+  const items = first ? [first, ...base] : base
+  const rest = hidden
+    ? 'opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-60'
+    : 'opacity-35 group-hover/box:opacity-100'
   return (
     <Dropdown
-      label={<MenuIcon />}
+      label={icon === 'more' ? <MoreIcon /> : <MenuIcon />}
       ariaLabel={`Actions for ${name}`}
       align="end"
-      buttonClassName="size-8 justify-center text-neutral-700 opacity-35 transition-opacity duration-150 hover:bg-neutral-100 hover:opacity-100 focus-visible:opacity-100 group-hover/box:opacity-100 motion-reduce:transition-none"
+      openAt={openAt}
+      buttonClassName={`size-8 justify-center text-neutral-700 transition-opacity duration-150 hover:bg-neutral-100 hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none ${rest}`}
       openClassName="bg-neutral-100 opacity-100!"
     >
       {(close) =>

@@ -12,9 +12,10 @@ import { XIcon } from '../components/XIcon'
 import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
-import { useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
+import { useFlashcardSettings, type FlashcardSettings, type TextSize } from '../settings/flashcardSettings'
 import { cardById, decks, studySet, type Card, type StudySet } from '../data/sample'
 import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
+import { recordReview, useStudyTimer } from '../study/studyTime'
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60)
@@ -66,6 +67,27 @@ function StudySession({ set }: { set: StudySet }) {
   )
   const done = isDone(state)
   const elapsed = useElapsed(!done)
+  useStudyTimer(started && !done, set.id)
+
+  // Settings › Auto-flip: an unflipped card turns over on its own after a few seconds.
+  const showingId = started && !done ? state.order[state.index] : undefined
+  useEffect(() => {
+    if (!showingId || state.flipped || settings.autoFlip === 0) return
+    const t = setTimeout(() => dispatch({ type: 'flip' }), settings.autoFlip * 1000)
+    return () => clearTimeout(t)
+  }, [showingId, state.index, state.flipped, settings.autoFlip])
+
+  // Settings › Read cards aloud: speak the side that's showing.
+  useEffect(() => {
+    if (!settings.readAloud || !showingId || typeof speechSynthesis === 'undefined') return
+    const c = cardById.get(showingId)
+    if (!c) return
+    const termFirst = settings.front === 'term'
+    const text = state.flipped === termFirst ? c.back : c.front
+    speechSynthesis.cancel()
+    speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+    return () => speechSynthesis.cancel()
+  }, [settings.readAloud, settings.front, showingId, state.index, state.flipped])
   const current = done ? undefined : cardById.get(state.order[state.index])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const front: Front = settings.front
@@ -127,6 +149,7 @@ function StudySession({ set }: { set: StudySet }) {
     const text = front === 'definition' ? current.front : current.back
     setLeaving((l) => ({ key: (l?.key ?? 0) + 1, text, dir: g === 'got' ? 'right' : 'left' }))
     dispatch({ type: 'grade', grade: g })
+    recordReview(g)
   }
   const gradeRef = useRef(grade)
   gradeRef.current = grade
@@ -250,6 +273,7 @@ function StudySession({ set }: { set: StudySet }) {
                 card={current}
                 front={front}
                 animate={settings.animate}
+                textSize={settings.textSize}
                 flipped={state.flipped}
                 onFlip={() => dispatch({ type: 'flip' })}
                 starred={starred.has(current.id)}
@@ -260,7 +284,7 @@ function StudySession({ set }: { set: StudySet }) {
                   key={leaving.key}
                   aria-hidden="true"
                   onAnimationEnd={() => setLeaving(null)}
-                  className={`${cardSurface} pointer-events-none absolute inset-0 z-10 motion-reduce:hidden ${
+                  className={`${cardSurface(settings.textSize)} pointer-events-none absolute inset-0 z-10 motion-reduce:hidden [.reduce-motion_&]:hidden ${
                     leaving.dir === 'right'
                       ? 'animate-[card-out-right_300ms_ease-in_forwards]'
                       : 'animate-[card-out-left_300ms_ease-in_forwards]'
@@ -313,9 +337,16 @@ function StudySession({ set }: { set: StudySet }) {
   )
 }
 
+/** Card text by Settings › Card text size (medium is the original size). */
+const cardText: Record<TextSize, string> = {
+  small: 'text-2xl sm:text-3xl',
+  medium: 'text-3xl sm:text-4xl',
+  large: 'text-4xl sm:text-5xl',
+}
+
 /** Look of a card face (also used for the copy that slides off when graded). */
-const cardSurface =
-  'flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center text-3xl font-medium shadow-sm sm:text-4xl'
+const cardSurface = (size: TextSize) =>
+  `flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center font-medium shadow-sm ${cardText[size]}`
 
 /** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
 const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
@@ -325,6 +356,7 @@ function FlipCard({
   card,
   front,
   animate,
+  textSize,
   flipped,
   onFlip,
   starred,
@@ -334,6 +366,7 @@ function FlipCard({
   card: Card
   front: Front
   animate: boolean
+  textSize: TextSize
   flipped: boolean
   onFlip: () => void
   starred: boolean
@@ -342,7 +375,7 @@ function FlipCard({
   // "Front: Definition" swaps which side is shown first.
   const c = front === 'definition' ? { front: card.back, back: card.front } : card
   // Each face shows only its own text: nothing else on the card.
-  const face = `relative col-start-1 row-start-1 backface-hidden ${cardSurface}`
+  const face = `relative col-start-1 row-start-1 backface-hidden ${cardSurface(textSize)}`
   // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
   // button is a full-size layer underneath; the faces let clicks through except on the star.
   const star = (showing: boolean) => (

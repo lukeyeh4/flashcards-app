@@ -6,11 +6,13 @@ import DeckDetail from './pages/DeckDetail'
 import Study from './pages/Study'
 import PracticeTest from './pages/PracticeTest'
 import Tests from './pages/Tests'
+import Stats from './pages/Stats'
 import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
 import ButtonOptions from './pages/ButtonOptions'
 import MenuOptions from './pages/MenuOptions'
+import TimeOptions from './pages/TimeOptions'
 
 export default function App() {
   return (
@@ -22,7 +24,7 @@ export default function App() {
         <Route path="/decks/folder/:folderId" element={<Decks />} />
         <Route path="/decks/:deckId" element={<DeckDetail />} />
         <Route path="/tests" element={<Tests />} />
-        <Route path="/stats" element={<Placeholder title="Stats" />} />
+        <Route path="/stats" element={<Stats />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
@@ -30,6 +32,7 @@ export default function App() {
       {/* Design exploration: compare heading button styles */}
       <Route path="/design/buttons" element={<ButtonOptions />} />
       <Route path="/design/menus" element={<MenuOptions />} />
+      <Route path="/design/time" element={<TimeOptions />} />
 
       {/* Full-screen focus pages */}
       <Route path="/decks/:deckId/study" element={<Study />} />

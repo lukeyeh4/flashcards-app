@@ -10,7 +10,9 @@ import { CloseButton } from '../components/XIcon'
 import { decks, cardsForDeck, studySet, type Card, type StudySet } from '../data/sample'
 import { shuffled } from '../study/session'
 import { useStarred } from '../study/starred'
+import { useFlashcardSettings } from '../settings/flashcardSettings'
 import { useTestResults } from '../study/testResults'
+import { useStudyTimer } from '../study/studyTime'
 
 // Practice test: one multiple-choice question at a time, then a score panel.
 // Same language as the study page: bare header, square panels, ruled rows, one primary action.
@@ -57,7 +59,9 @@ function Test({ set }: { set: StudySet }) {
   const deckPath = set.path
   const { starred } = useStarred()
   /** Setup panel choices; `started` flips once Start is pressed. */
-  const [setup, setSetup] = useState<Setup>({ which: 'all', prompt: 'term', count: 'all' })
+  // Starts from Settings › Practice tests defaults; changes here are for this test only.
+  const { settings } = useFlashcardSettings()
+  const [setup, setSetup] = useState<Setup>({ which: 'all', prompt: settings.testPrompt, count: settings.testCount })
   const [started, setStarted] = useState(false)
   const pool = filterCards(set.cards, setup.which, starred)
   const plannedCount = setup.count === 'all' ? pool.length : Math.min(pool.length, Number(setup.count))
@@ -68,6 +72,7 @@ function Test({ set }: { set: StudySet }) {
   const [submitted, setSubmitted] = useState(false)
   const [missedOpen, setMissedOpen] = useState(false)
   const { addResult } = useTestResults()
+  useStudyTimer(started && !submitted, set.id)
 
   const total = questions.length
   const q = questions[index]

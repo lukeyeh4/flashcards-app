@@ -34,6 +34,7 @@ export default function Dropdown({
   align = 'start',
   block = false,
   ariaLabel,
+  openAt,
 }: {
   label: ReactNode
   /** Preferred side: below (default) or above the trigger. Flips if there isn't room. */
@@ -48,10 +49,19 @@ export default function Dropdown({
   buttonClassName?: string
   /** Extra classes on the trigger while its menu is open. */
   openClassName?: string
+  /** Open the menu at a screen point instead of under the trigger (e.g. right-click). A new `key` reopens it. */
+  openAt?: { x: number; y: number; key: number } | null
   /** Menu contents. Call `close` from an item's onClick; pass `true` to refocus the trigger (e.g. before opening a dialog). */
   children: (close: (returnFocus?: boolean) => void) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  /** Set while the menu is open at a point (context menu) rather than at the trigger. */
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
+  useEffect(() => {
+    if (!openAt) return
+    setPoint({ x: openAt.x, y: openAt.y })
+    setOpen(true)
+  }, [openAt])
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -70,7 +80,7 @@ export default function Dropdown({
     const menu = menuRef.current
     const button = buttonRef.current
     if (!menu || !button) return
-    const r = button.getBoundingClientRect()
+    const r = point ? new DOMRect(point.x, point.y, 0, 0) : button.getBoundingClientRect()
     if (block) menu.style.minWidth = `${r.width}px`
     const m = menu.getBoundingClientRect()
     const gap = 4
@@ -78,7 +88,7 @@ export default function Dropdown({
     const roomAbove = r.top - gap
     const up = placement === 'up' ? roomAbove >= m.height || roomAbove > roomBelow : roomBelow < m.height && roomAbove > roomBelow
     const top = up ? r.top - gap - m.height : r.bottom + gap
-    const left = align === 'end' ? r.right - m.width : r.left
+    const left = align === 'end' && !point ? r.right - m.width : r.left
     menu.style.top = `${Math.max(gap, top)}px`
     menu.style.left = `${Math.min(Math.max(gap, left), window.innerWidth - m.width - gap)}px`
     menu.dataset.side = up ? 'up' : 'down'
@@ -137,7 +147,10 @@ export default function Dropdown({
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setPoint(null)
+          setOpen((o) => !o)
+        }}
         className={`inline-flex items-center ${block ? 'w-full flex-1' : ''} ${buttonClassName} ${open ? openClassName : ''}`}
       >
         {label}
