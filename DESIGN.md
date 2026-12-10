@@ -109,6 +109,11 @@ Recommended: 1 or 2 (or 2's structure + 1's paper and serif).
 - `src/components/Select.tsx`: custom select; no native `<select>`. Menus flip up on their own when there's no room below.
 - `src/components/DeckTreePicker.tsx`: collapsible tree, tri-state checkboxes, search.
 
+## Import dialog
+- `src/components/ImportDialog.tsx` (Decks / folder page Import; deck page ⋯ › Import cards… adds to that deck). Parsing in `src/data/importCards.ts`.
+- `max-w-2xl` Modal: Cards label + Choose file… keycap (file name beside it), mono textarea (paste or drop), then once there's text: Separator Segmented (Auto · detected / Tab / Comma / Semicolon / Dash) + Swap sides Switch, ruled preview box (`neutral-50` head: “N cards”, “N lines skipped”; first 5 rows term | definition, truncated; “and N more”). New deck: Deck name (prefilled from file name) + Folder Select (current folder). Footer: Cancel, primary “Import N cards” (off until cards + name). Errors in `text-missed`, `role=alert`.
+- Accepts .txt/.csv/.tsv/.json and Anki “Notes in Plain Text”; .apkg explains how to export instead. Header rows (Term,Definition) and HTML are dropped. Opens the deck after import.
+
 ## Not yet restyled
 - Card editor (`/decks/:id/cards/new`), the study page's empty-deck message: still legacy rounded `ui.ts` styles.
 - Design exploration pages (not linked): `/design/buttons`, `/design/menus`, `/design/time` (Time studied options).

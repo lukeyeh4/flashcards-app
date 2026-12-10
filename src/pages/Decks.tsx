@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DeckGrid from '../components/DeckGrid'
 import { keycapPrimaryClass, keycapSurfaceClass } from '../components/Dropdown'
+import ImportDialog from '../components/ImportDialog'
 import NewItemDialog from '../components/NewItemDialog'
 import SearchField from '../components/SearchField'
 import { decksIn, decksUnder, folderById, folderPath, foldersIn, useDataVersion, type Folder } from '../data/sample'
@@ -28,6 +29,7 @@ function DecksView({ folderId }: { folderId?: string }) {
   const [newOpen, setNewOpen] = useState(false)
   /** Where the new item goes: this folder, or another via a folder box's "New deck here…". */
   const [newIn, setNewIn] = useState<string | undefined>(folderId)
+  const [importOpen, setImportOpen] = useState(false)
   const startNew = (kind: 'deck' | 'folder', inFolder = folder?.id) => {
     setNewKind(kind)
     setNewIn(inFolder)
@@ -57,7 +59,7 @@ function DecksView({ folderId }: { folderId?: string }) {
           )}
           <h1 className="text-3xl font-bold">{folder?.name ?? 'Decks'}</h1>
         </div>
-        <button type="button" className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
+        <button type="button" onClick={() => setImportOpen(true)} className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
           Import
         </button>
         <button type="button" onClick={() => startNew('folder')} className={`${keycapSurfaceClass} inline-flex h-11 items-center px-4 active:translate-y-px active:border-b!`}>
@@ -83,6 +85,7 @@ function DecksView({ folderId }: { folderId?: string }) {
       </div>
 
       <NewItemDialog kind={newKind} open={newOpen} onClose={() => setNewOpen(false)} folderId={newIn} />
+      <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} folderId={folder?.id} />
     </div>
   )
 }

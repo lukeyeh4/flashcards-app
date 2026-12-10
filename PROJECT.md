@@ -8,7 +8,7 @@ Down the road it should support Anki-style spaced repetition and be able to impo
 ## Status (wireframe)
 Clickable wireframe on built-in sample data (`src/data/sample.ts`). Deck/folder edits last until reload; flashcard settings, stars and test results are saved in the browser.
 - **Built:** Home (continue, totals, recent decks, search), Decks (folders with nesting, boxes, search, new deck/folder, rename/move/duplicate/delete), deck page (stats, card list, hide definitions), flashcards (start panel, flip, grade, undo, star, custom session, summary), practice test (multiple choice, setup, results), Tests page, sidebar. Decks and whole folders can be studied and tested.
-- **Not yet:** real storage (Dexie), saving cards from the editor, Import/Export, Stats, study history (streaks, "studied today"), typed/true-false/matching questions, Write/Match modes, spaced repetition, restyling Settings and the card editor.
+- **Not yet:** real storage (Dexie), saving cards from the editor, Export, Anki .apkg import, Stats, study history (streaks, "studied today"), typed/true-false/matching questions, Write/Match modes, spaced repetition, restyling Settings and the card editor.
 
 ## Visual design
 Wireframe today. Four aesthetic directions are listed in DESIGN.md › Aesthetic directions; Stationery (1) is being built on branch `aesthetic-stationery`.

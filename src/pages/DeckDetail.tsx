@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
 import Dropdown, { keycapOpenClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
+import ImportDialog from '../components/ImportDialog'
 import SearchField from '../components/SearchField'
-import { cardsForDeck, deckById, folderPath } from '../data/sample'
+import { cardsForDeck, deckById, folderPath, useDataVersion } from '../data/sample'
 
 // Deck page: title + one primary action (Study), real counts, then the cards. See DESIGN.md.
 
@@ -12,10 +13,12 @@ const toolKey = `${keycapSurfaceClass} inline-flex h-8 items-center active:trans
 const statuses = ['New', 'Learning', 'Known'] as const
 
 export default function DeckDetail() {
+  useDataVersion() // re-render after an import adds cards
   const deck = deckById(useParams().deckId)
   const cards = cardsForDeck(deck.id)
   const [query, setQuery] = useState('')
   const [hideBacks, setHideBacks] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   const q = query.trim().toLowerCase()
   const shown = q ? cards.filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q)) : cards
@@ -44,14 +47,26 @@ export default function DeckDetail() {
             align="end"
             buttonClassName={`${keycapSurfaceClass} h-11 w-11 justify-center px-0!`}
           >
-            {(close) =>
-              ['Import / Export', 'Rename deck', 'Delete deck'].map((a) => (
+            {(close) => [
+              <button
+                key="import"
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  close()
+                  setImportOpen(true)
+                }}
+                className={menuItemClass}
+              >
+                Import cards…
+              </button>,
+              ...['Export', 'Rename deck', 'Delete deck'].map((a) => (
                 <button key={a} type="button" role="menuitem" aria-disabled="true" onClick={() => close()} className={menuItemClass}>
                   {a}
                   <span className="text-xs">Soon</span>
                 </button>
-              ))
-            }
+              )),
+            ]}
           </Dropdown>
         </div>
       </header>
@@ -85,6 +100,8 @@ export default function DeckDetail() {
           empty={query ? `No cards match “${query}”.` : 'No cards yet.'}
         />
       </section>
+
+      <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} intoDeck={deck} />
     </div>
   )
 }

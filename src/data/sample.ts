@@ -157,6 +157,21 @@ export function duplicateDeck(id: string): Deck {
   return copy
 }
 
+/** Wireframe: add cards to a deck for this session (Import). New cards start as New. */
+export function addCards(deckId: string, cards: { front: string; back: string }[]) {
+  const deck = deckById(deckId)
+  let n = cardsForDeck(deckId).length
+  for (const c of cards) {
+    let id = `${deckId}:${++n}`
+    while (cardById.has(id)) id = `${deckId}:${++n}`
+    const card: Card = { id, deckId, front: c.front, back: c.back, type: 'Basic', tags: '', status: 'New' }
+    allCards.push(card)
+    cardById.set(id, card)
+  }
+  deck.cardCount = cardsForDeck(deckId).length
+  changed()
+}
+
 /** Delete a deck and its cards. */
 export function deleteDeck(id: string) {
   for (let i = allCards.length - 1; i >= 0; i--) {
