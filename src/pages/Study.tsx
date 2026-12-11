@@ -4,7 +4,6 @@ import CustomSessionDialog, { type Front, type SessionConfig } from '../componen
 import Dropdown, { keycapPrimaryClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import { stackShadow } from '../components/Stacks'
 import Modal from '../components/Modal'
-import PlaceholderButton from '../components/PlaceholderButton'
 import CardDialog from '../components/CardDialog'
 import CardList from '../components/CardList'
 import CardText from '../components/CardText'
@@ -356,8 +355,6 @@ function StudySession({ set }: { set: StudySet }) {
                 <span aria-hidden="true" className="text-lg">✓</span> Got it
               </button>
             </div>
-            {/* Before the flip only; kept in the layout after so the keys don't jump. */}
-            <PlaceholderButton label="Don’t know" className={`mt-3 ${state.flipped ? 'invisible' : ''}`} />
           </>
         ) : (
           <Summary
@@ -376,7 +373,6 @@ function StudySession({ set }: { set: StudySet }) {
           <CardList
             columns=""
             cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])}
-            action={() => <PlaceholderButton label="I was right" className="h-9 text-sm" />}
           />
         </div>
         <footer className="flex justify-end px-5 pt-3 pb-5">

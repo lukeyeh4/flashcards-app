@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
 import Modal from '../components/Modal'
-import PlaceholderButton from '../components/PlaceholderButton'
 import Segmented from '../components/Segmented'
 import SetupPanel, { setupRow } from '../components/SetupPanel'
 import { filterCards, whichOptions, type Which } from '../components/StartPanel'
@@ -383,7 +382,6 @@ function Test({ set }: { set: StudySet }) {
                   Previous
                 </button>
                 <span className="flex-1" />
-                <PlaceholderButton label="Don’t know" />
                 {isLast ? (
                   <button type="button" onClick={() => submit()} className="key key-primary h-12 px-8 text-base">
                     Submit
@@ -404,14 +402,11 @@ function Test({ set }: { set: StudySet }) {
           {/* Built only after submitting: during the test these would be live copies of the questions. */}
           {submitted && missedOrders.map((events, i) => (
             <section key={i} aria-label={`Timeline question ${i + 1}`} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-[15px] font-extrabold">Your order</h3>
-                <PlaceholderButton label="I was right" className="h-9 text-sm" />
-              </div>
+              <h3 className="text-[15px] font-extrabold">Your order</h3>
               <TimelineList events={events} onChange={() => {}} result={inOrder(events)} centered={false} />
             </section>
           ))}
-          {submitted && missedCards.length > 0 && <CardList columns="" cards={missedCards} action={() => <PlaceholderButton label="I was right" className="h-9 text-sm" />} />}
+          {submitted && missedCards.length > 0 && <CardList columns="" cards={missedCards} />}
         </div>
       </Modal>
     </div>

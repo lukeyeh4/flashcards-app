@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../data/sample'
 import { parseDate } from '../data/dates'
 import { useStarred } from '../study/starred'
@@ -17,7 +17,6 @@ export default function CardList({
   columns = 'sm:grid-cols-2 lg:grid-cols-3',
   empty = 'No cards.',
   onEdit,
-  action,
 }: {
   cards: Card[]
   /** Blur every definition; hover/focus to peek, click to keep one shown. */
@@ -27,8 +26,6 @@ export default function CardList({
   empty?: string
   /** Clicking a card edits it. */
   onEdit?: (card: Card) => void
-  /** A control under a card's text (e.g. I was right in a missed list). */
-  action?: (card: Card) => ReactNode
 }) {
   const { starred, toggleStar } = useStarred()
   const [peeked, setPeeked] = useState<Set<string>>(new Set())
@@ -80,7 +77,6 @@ export default function CardList({
                 </div>
               )}
             </div>
-            {action && <div className="-mt-3 flex justify-end px-2 pb-2">{action(c)}</div>}
             <StarButton
               starred={isStarred}
               onToggle={() => toggleStar(c.id)}
