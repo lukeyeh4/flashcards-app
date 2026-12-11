@@ -46,7 +46,7 @@ export default function NewItemDialog({
 
   // Folders shown with their full path, e.g. "Period 1–3 / Early".
   const options: SelectOption<string>[] = [
-    { value: TOP, label: 'None (top level)' },
+    { value: TOP, label: 'None' },
     ...folders.map((f) => ({ value: f.id, label: folderPath(f.id).map((p) => p.name).join(' / ') })),
   ]
   const trimmed = name.trim()

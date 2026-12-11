@@ -175,7 +175,7 @@ export function ItemActionDialog({
   // A folder can't go inside itself or its own subfolders.
   const blocked = item.kind === 'folder' ? folderAndDescendants(item.id) : new Set<string>()
   const options: SelectOption<string>[] = [
-    { value: TOP, label: 'None (top level)' },
+    { value: TOP, label: 'None' },
     ...folders.filter((f) => !blocked.has(f.id)).map((f) => ({ value: f.id, label: folderPath(f.id).map((p) => p.name).join(' / ') })),
   ]
 
