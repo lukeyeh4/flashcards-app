@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { addCards, addDeck, folderPath, folders, type Deck } from '../data/sample'
+import { addCards, addDeck, decks, folderPath, folders, type Deck } from '../data/sample'
+import { deckColors, type DeckColor } from '../data/deckColors'
 import { parseCards, separatorNames, type Separator } from '../data/importCards'
 import { findDate } from '../data/dates'
+import DeckColorPicker from './DeckColorPicker'
 import { keycapClass, keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import Segmented from './Segmented'
@@ -11,7 +13,7 @@ import Switch from './Switch'
 
 // Import cards: paste text or choose/drop a file (.txt .csv .tsv .json, Anki plain-text export).
 // Live preview, separator auto-detected (overridable), optional side swap. Makes a new deck
-// (name + folder) or, with `intoDeck`, adds to that deck.
+// (name, folder, colour) or, with `intoDeck`, adds to that deck.
 
 const TOP = 'top'
 const PREVIEW_ROWS = 5
@@ -41,6 +43,7 @@ export default function ImportDialog({
   const [findDates, setFindDates] = useState(true)
   const [name, setName] = useState('')
   const [folder, setFolder] = useState(folderId ?? TOP)
+  const [color, setColor] = useState<DeckColor>('ochre')
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
 
@@ -54,6 +57,8 @@ export default function ImportDialog({
     setFindDates(true)
     setName('')
     setFolder(folderId ?? TOP)
+    // Same default as New deck: a different colour from the last deck made.
+    setColor(deckColors[decks.length % deckColors.length])
     setError('')
     textRef.current?.focus()
   }, [open, folderId])
@@ -101,7 +106,7 @@ export default function ImportDialog({
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready) return
-    const deck = intoDeck ?? addDeck(trimmedName, folder === TOP ? undefined : folder)
+    const deck = intoDeck ?? addDeck(trimmedName, folder === TOP ? undefined : folder, color)
     addCards(deck.id, cards)
     onClose()
     navigate(`/decks/${deck.id}`)
@@ -229,6 +234,7 @@ export default function ImportDialog({
               <Select label="Folder" value={folder} options={folderOptions} onChange={setFolder} />
             </div>
           )}
+          {!intoDeck && <DeckColorPicker value={color} onChange={setColor} />}
         </div>
         <footer className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">
           <button type="button" onClick={onClose} className="quiet h-10 px-4 text-[15px] font-bold">
