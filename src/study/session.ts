@@ -1,4 +1,6 @@
 // A flashcard study session: pure state + reducer, no React or storage.
+// A session runs in rounds: round 1 is every chosen card; each later round is only the cards still
+// learning (missed the last time they came up), until every card is known.
 // Spaced repetition (FSRS) can later replace the two-button grading here.
 
 export type Grade = 'missed' | 'got'
@@ -15,8 +17,12 @@ export type SessionState = {
   requeued: boolean[]
   /** Missed cards are re-queued at the end until answered correctly. */
   repeatMissed: boolean
-  /** Counts restarts (the round timer resets on it). */
+  /** Counts fresh starts (the session timer resets on it; next rounds keep counting). */
   round: number
+  /** Which round of this session is showing: 1, then 2, 3… for the cards still learning. */
+  step: number
+  /** Every card in the session (round 1's cards), for known counts across rounds. */
+  pool: string[]
 }
 
 export type SessionAction =
@@ -25,21 +31,25 @@ export type SessionAction =
   | { type: 'undo' }
   | { type: 'shuffle' }
   | { type: 'restart'; ids: string[]; repeatMissed?: boolean }
+  /** The next round: the given cards (the ones still learning), same session. */
+  | { type: 'nextRound'; ids: string[] }
   | { type: 'unshuffle'; ids: string[] }
   | { type: 'setRepeatMissed'; on: boolean }
   | { type: 'drop'; id: string }
 
 export function startSession(ids: string[], repeatMissed = false): SessionState {
-  return { order: [...ids], index: 0, flipped: false, grades: [], requeued: [], repeatMissed, round: 0 }
+  return { order: [...ids], index: 0, flipped: false, grades: [], requeued: [], repeatMissed, round: 0, step: 1, pool: [...new Set(ids)] }
 }
 
 export function isDone(s: SessionState): boolean {
   return s.index >= s.order.length
 }
 
-/** Distinct cards missed at least once, in first-missed order. */
-export function missedIds(s: SessionState): string[] {
-  return [...new Set(s.grades.flatMap((g, i) => (g === 'missed' ? [s.order[i]] : [])))]
+/** Cards whose latest answer this round was Missed, in first-answered order: the next round's cards. */
+export function stillLearning(s: SessionState): string[] {
+  const last = new Map<string, Grade>()
+  s.grades.forEach((g, i) => last.set(s.order[i], g))
+  return [...last].flatMap(([id, g]) => (g === 'missed' ? [id] : []))
 }
 
 export function shuffled<T>(items: T[]): T[] {
@@ -99,9 +109,10 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
     }
     case 'drop':
       // A card was deleted mid-session: take it out of what's still to come (graded rounds stay).
-      if (isDone(s)) return s
+      if (isDone(s)) return { ...s, pool: s.pool.filter((id) => id !== action.id) }
       return {
         ...s,
+        pool: s.pool.filter((id) => id !== action.id),
         order: [...s.order.slice(0, s.index), ...s.order.slice(s.index).filter((id) => id !== action.id)],
         flipped: s.order[s.index] === action.id ? false : s.flipped,
       }
@@ -109,5 +120,7 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
       return { ...s, repeatMissed: action.on }
     case 'restart':
       return { ...startSession(action.ids, action.repeatMissed ?? s.repeatMissed), round: s.round + 1 }
+    case 'nextRound':
+      return { ...startSession(action.ids, s.repeatMissed), round: s.round, step: s.step + 1, pool: s.pool }
   }
 }

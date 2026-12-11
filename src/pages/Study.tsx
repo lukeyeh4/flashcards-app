@@ -18,7 +18,7 @@ import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
 import { useFlashcardSettings, type FlashcardSettings, type TextSize } from '../settings/flashcardSettings'
 import { cardById, decks, recordAnswer, removeAnswer, studySet, type Card, type StudySet } from '../data/sample'
-import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
+import { isDone, sessionReducer, shuffled, startSession, stillLearning, type SessionState } from '../study/session'
 import { recordReview, unrecordReview, useStudyTimer } from '../study/studyTime'
 
 function formatTime(seconds: number) {
@@ -145,6 +145,12 @@ function StudySession({ set }: { set: StudySet }) {
     setStarted(true)
     dispatch({ type: 'restart', ids: orderedIds(ids), repeatMissed: settings.repeatMissed })
     // Card mounts on this render; focus it so Space works straight away.
+    requestAnimationFrame(() => cardRef.current?.focus())
+  }
+
+  /** The next round: only the cards still learning, same session (time and known count carry on). */
+  function nextRound() {
+    dispatch({ type: 'nextRound', ids: orderedIds(stillLearning(state)) })
     requestAnimationFrame(() => cardRef.current?.focus())
   }
 
@@ -280,7 +286,8 @@ function StudySession({ set }: { set: StudySet }) {
         </h1>
         {started && !done && (
           <>
-            <span className="px-2 text-[15px] font-bold text-neutral-600 tabular-nums" aria-label={`Card ${state.index + 1} of ${state.order.length}`}>
+            <span className="px-2 text-[15px] font-bold text-neutral-600 tabular-nums" aria-label={`${state.step > 1 ? `Round ${state.step}, card` : 'Card'} ${state.index + 1} of ${state.order.length}`}>
+              {state.step > 1 && <span className="mr-2 font-extrabold text-neutral-900">Round {state.step}</span>}
               {state.index + 1} / {state.order.length}
             </span>
             <button type="button" onClick={undo} disabled={state.grades.length === 0} aria-label="Undo (Z)" title="Undo (Z)" className="quiet size-11 disabled:opacity-35">
@@ -361,18 +368,18 @@ function StudySession({ set }: { set: StudySet }) {
             state={state}
             elapsed={elapsed}
             onViewMissed={() => setMissedOpen(true)}
-            onStudyMissed={() => dispatch({ type: 'restart', ids: orderedIds(missedIds(state)) })}
+            onNextRound={nextRound}
             onCustom={() => setCustomOpen(true)}
             onRestart={() => dispatch({ type: 'restart', ids: orderedIds(baseIds) })}
           />
         )}
       </main>
 
-      <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
+      <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Still learning" width="max-w-md">
         <div className="max-h-96 overflow-y-auto px-5 pt-3 pb-4">
           <CardList
             columns=""
-            cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])}
+            cards={stillLearning(state).flatMap((id) => cardById.get(id) ?? [])}
           />
         </div>
         <footer className="flex justify-end px-5 pt-3 pb-5">
@@ -380,11 +387,11 @@ function StudySession({ set }: { set: StudySet }) {
             type="button"
             onClick={() => {
               setMissedOpen(false)
-              dispatch({ type: 'restart', ids: orderedIds(missedIds(state)) })
+              nextRound()
             }}
             className={`h-10 ${keycapPrimaryClass}`}
           >
-            Study missed
+            Round {state.step + 1}
           </button>
         </footer>
       </Modal>
@@ -512,47 +519,50 @@ function Face({
   )
 }
 
-// The end of a round: the score, big, then what to do next. Missed cards come first when there are any.
+// The end of a round: how many of the session's cards are known, then the next round for the ones still
+// learning. Once none are left, the session is done.
 function Summary({
   state,
   elapsed,
   onViewMissed,
-  onStudyMissed,
+  onNextRound,
   onCustom,
   onRestart,
 }: {
   state: SessionState
   elapsed: number
   onViewMissed: () => void
-  onStudyMissed: () => void
+  onNextRound: () => void
   onCustom: () => void
   onRestart: () => void
 }) {
-  const missed = missedIds(state).length
-  // Counted per answer, so repeats of a missed card count too.
-  const total = state.grades.length
-  const got = state.grades.filter((g) => g === 'got').length
+  const learning = stillLearning(state).length
+  const total = state.pool.length
+  const known = total - learning
+  const title = learning ? `Round ${state.step} done` : state.step > 1 ? `All known in ${state.step} rounds` : 'Done'
   return (
     <section aria-labelledby="summary-title" className="flex w-full max-w-lg animate-[card-in_250ms_ease-out] flex-col items-center gap-2 text-center motion-reduce:animate-none">
-      <h2 id="summary-title" className="text-xl font-extrabold text-neutral-600">Done</h2>
-      <p className="text-[64px] leading-none font-extrabold tracking-tight tabular-nums">
-        {got} / {total}
+      <h2 id="summary-title" className="text-xl font-extrabold text-neutral-600">{title}</h2>
+      <p className="text-[64px] leading-none font-extrabold tracking-tight tabular-nums" aria-label={`${known} of ${total} known`}>
+        {known} / {total}
       </p>
-      <p className="text-[15px] font-semibold text-neutral-600 tabular-nums">{formatTime(elapsed)}</p>
+      <p className="text-[15px] font-semibold text-neutral-600 tabular-nums">
+        cards known{learning > 0 && <> · <span className="text-missed">{learning} still learning</span></>} · {formatTime(elapsed)}
+      </p>
       <div className="mt-8 flex flex-wrap justify-center gap-4">
-        {missed > 0 && (
-          <button type="button" onClick={onStudyMissed} className="key key-primary h-[52px] px-7 text-base">
-            Study missed ({missed})
+        {learning > 0 && (
+          <button type="button" onClick={onNextRound} className="key key-primary h-[52px] px-7 text-base">
+            Round {state.step + 1}: {learning} {learning === 1 ? 'card' : 'cards'}
           </button>
         )}
-        <button type="button" onClick={onRestart} className={`key h-[52px] px-7 text-base ${missed ? '' : 'key-primary'}`}>
+        <button type="button" onClick={onRestart} className={`key h-[52px] px-7 text-base ${learning ? '' : 'key-primary'}`}>
           Study again
         </button>
       </div>
       <div className="mt-2 flex flex-wrap justify-center gap-1">
-        {missed > 0 && (
+        {learning > 0 && (
           <button type="button" onClick={onViewMissed} className="quiet h-11 px-3 text-[15px] font-bold">
-            See missed
+            See still learning
           </button>
         )}
         <button type="button" onClick={onCustom} className="quiet h-11 px-3 text-[15px] font-bold">

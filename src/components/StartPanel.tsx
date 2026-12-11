@@ -37,6 +37,9 @@ export default function StartPanel({
   const { starred } = useStarred()
   const [which, setWhich] = useState<Which>('all')
   const ids = filterCards(cards, which, starred).map((c) => c.id)
+  // Status from each card's latest answer: Got it = Known, Missed = Learning, never answered = New.
+  const count = (s: Card['status']) => cards.filter((c) => c.status === s).length
+  const progress = (['Known', 'Learning', 'New'] as const).flatMap((s) => (count(s) ? [`${count(s)} ${s.toLowerCase()}`] : []))
 
   return (
     <SetupPanel
@@ -49,6 +52,7 @@ export default function StartPanel({
         </button>
       }
     >
+      <p className="-mt-1 px-6 pb-2 text-[15px] font-semibold text-neutral-600 tabular-nums">{progress.join(' · ')}</p>
       <div className={setupRow}>
         <span>Cards</span>
         <Segmented label="Cards" value={which} onChange={setWhich} options={whichOptions} />
