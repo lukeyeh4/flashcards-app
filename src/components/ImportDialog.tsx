@@ -64,10 +64,11 @@ export default function ImportDialog({
   }, [open, folderId])
 
   const result = useMemo(() => parseCards(text, separator), [text, separator])
-  const sided = swap ? result.cards.map((c) => ({ ...c, front: c.back, back: c.front })) : result.cards
+  const sided = swap ? result.cards.map((c) => ({ ...c, front: c.back, back: c.front, frontHtml: c.backHtml, backHtml: c.frontHtml })) : result.cards
   // Find dates: a date column wins; otherwise the first date written in the term, then the definition (for Timeline).
   const cards = findDates ? sided.map((c) => (c.date ? c : { ...c, date: findDate(c.front) ?? findDate(c.back) })) : sided
   const dated = cards.filter((c) => c.date).length
+  const styled = cards.filter((c) => c.frontHtml || c.backHtml).length
   const trimmedName = name.trim()
   const ready = cards.length > 0 && (intoDeck !== undefined || trimmedName !== '')
 
@@ -103,11 +104,18 @@ export default function ImportDialog({
     if (file) load(file)
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready) return
+    // Formatting (bold, lists…) goes through the card editor's schema, which keeps only what cards support.
+    let toAdd = cards
+    if (styled > 0) {
+      const { importedHtml } = await import('../data/richImport')
+      const safe = (html?: string) => (html ? importedHtml(html) : undefined)
+      toAdd = cards.map((c) => ({ ...c, frontHtml: safe(c.frontHtml), backHtml: safe(c.backHtml) }))
+    }
     const deck = intoDeck ?? addDeck(trimmedName, folder === TOP ? undefined : folder, color)
-    addCards(deck.id, cards)
+    addCards(deck.id, toAdd)
     onClose()
     navigate(`/decks/${deck.id}`)
   }
@@ -193,6 +201,7 @@ export default function ImportDialog({
                   <span className={label}>
                     {cards.length} {cards.length === 1 ? 'card' : 'cards'}
                     {dated > 0 && <span className="font-semibold text-neutral-600"> · {dated === cards.length ? 'all' : dated} with dates</span>}
+                    {styled > 0 && <span className="font-semibold text-neutral-600"> · {styled === cards.length ? 'all' : styled} formatted</span>}
                   </span>
                   {result.skipped > 0 && (
                     <span className="text-xs text-neutral-600">

@@ -241,13 +241,13 @@ export function duplicateDeck(id: string): Deck | undefined {
 }
 
 /** Add cards to a deck (Import). New cards start as New. */
-export function addCards(deckId: string, cards: { front: string; back: string; date?: string }[]) {
+export function addCards(deckId: string, cards: { front: string; back: string; frontHtml?: string; backHtml?: string; date?: string }[]) {
   let n = cardsForDeck(deckId).length
   const added: Card[] = []
   for (const c of cards) {
     let id = `${deckId}:${++n}`
     while (cardById.has(id)) id = `${deckId}:${++n}`
-    const card: Card = { id, deckId, front: c.front, back: c.back, date: c.date, type: 'Basic', tags: '', status: 'New', pos: nextPos++ }
+    const card: Card = { id, deckId, front: c.front, back: c.back, frontHtml: c.frontHtml, backHtml: c.backHtml, date: c.date, type: 'Basic', tags: '', status: 'New', pos: nextPos++ }
     allCards.push(card)
     cardById.set(id, card)
     added.push(card)

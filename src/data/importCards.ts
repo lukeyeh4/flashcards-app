@@ -5,7 +5,15 @@
 import { parseDate } from './dates'
 
 export type Separator = 'tab' | 'comma' | 'semicolon' | 'dash'
-export type ParsedCard = { front: string; back: string; /** From a third column (or a date/year field in JSON) when it reads as a date. */ date?: string }
+export type ParsedCard = {
+  front: string
+  back: string
+  /** The side's source HTML when it has formatting tags (made safe by `richImport` before it's saved). */
+  frontHtml?: string
+  backHtml?: string
+  /** From a third column (or a date/year field in JSON) when it reads as a date. */
+  date?: string
+}
 export type ParseResult = {
   cards: ParsedCard[]
   /** Non-empty rows without both a term and a definition. */
@@ -27,6 +35,12 @@ const HEADER_WORDS = new Set(['term', 'terms', 'definition', 'definitions', 'fro
 
 /** A third column becomes the card's date when it reads as one (Timeline); otherwise it's ignored. */
 const dateOf = (s: string | undefined) => (s && parseDate(s) ? s.trim() : undefined)
+
+/** A field's source, kept when it has formatting tags the card editor supports. */
+const FORMAT_TAGS = /<(b|strong|i|em|u|s|strike|del|code|pre|ul|ol)\b/i
+const formatted = (s: string) => (FORMAT_TAGS.test(s) ? s : undefined)
+/** A card from two source fields: plain text always, plus the source HTML when it's formatted. */
+const side = (front: string, back: string) => ({ front: clean(front), back: clean(back), frontHtml: formatted(front), backHtml: formatted(back) })
 
 /** Rows of fields; quoted fields may hold the delimiter, newlines and "" for a quote. */
 function splitDelimited(text: string, delim: string): string[][] {
@@ -90,10 +104,11 @@ function toCards(rows: string[][]): { cards: ParsedCard[]; skipped: number } {
   let skipped = 0
   rows.forEach((r, i) => {
     const [front = '', back = '', third] = r.map(clean)
+    const [rawFront = '', rawBack = ''] = r
     if (!front && !back && r.every((f) => !f.trim())) return // blank line
     // A first row like "Term,Definition" is a header, not a card.
     if (i === 0 && HEADER_WORDS.has(front.toLowerCase()) && HEADER_WORDS.has(back.toLowerCase())) return
-    if (front && back) cards.push({ front, back, date: dateOf(third) })
+    if (front && back) cards.push({ ...side(rawFront, rawBack), front, back, date: dateOf(third) })
     else skipped++
   })
   return { cards, skipped }
@@ -110,13 +125,13 @@ function fromJson(text: string): ParsedCard[] | null {
   if (!Array.isArray(list)) return null
   const pick = (o: Record<string, unknown>, keys: string[]) => keys.map((k) => o[k]).find((v) => typeof v === 'string') as string | undefined
   return list.flatMap((item) => {
-    if (Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string') return [{ front: clean(item[0]), back: clean(item[1]), date: dateOf(item[2] === undefined ? undefined : String(item[2])) }]
+    if (Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string') return [{ ...side(item[0], item[1]), date: dateOf(item[2] === undefined ? undefined : String(item[2])) }]
     if (item && typeof item === 'object') {
       const o = item as Record<string, unknown>
       const front = pick(o, ['front', 'term', 'question', 'word'])
       const back = pick(o, ['back', 'definition', 'answer', 'meaning'])
       const when = o.date ?? o.year
-      if (front && back) return [{ front: clean(front), back: clean(back), date: dateOf(typeof when === 'number' ? String(when) : (when as string | undefined)) }]
+      if (front && back) return [{ ...side(front, back), date: dateOf(typeof when === 'number' ? String(when) : (when as string | undefined)) }]
     }
     return []
   })

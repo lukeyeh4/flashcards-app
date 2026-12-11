@@ -1,6 +1,6 @@
 import { useId, useRef } from 'react'
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import { cardExtensions, textToHtml } from '../data/richImport'
 
 // A formatted text field for one side of a card (TipTap). Loaded lazily by CardDialog, so the
 // editor's code is only fetched when you add or edit a card. See DESIGN.md › Card dialog.
@@ -8,9 +8,6 @@ import StarterKit from '@tiptap/starter-kit'
 /** A side's content: plain text always; HTML only when it has formatting. */
 export type RichValue = { text: string; html?: string }
 
-const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-/** Plain text as editor paragraphs (one per line). */
-const textToHtml = (text: string) => text.split('\n').map((l) => `<p>${escape(l)}</p>`).join('')
 
 function valueOf(editor: Editor): RichValue {
   const text = editor.getText({ blockSeparator: '\n' })
@@ -54,7 +51,7 @@ export default function RichField({
   onSubmitRef.current = onSubmit
 
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: false, blockquote: false, horizontalRule: false, link: false })],
+    extensions: cardExtensions,
     content: initial.html ?? textToHtml(initial.text),
     // Focus as soon as the editor exists (TipTap's own autofocus waits a tick, and keys typed
     // in that gap would land on the dialog's close button).
