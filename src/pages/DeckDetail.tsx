@@ -21,12 +21,23 @@ function MoreIcon() {
   )
 }
 
+/** Open eye; with `off`, the eye is broken where the slash crosses it (no line drawn over the outline). */
 function EyeIcon({ off }: { off: boolean }) {
   return (
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-      {off && <path d="M3 3l18 18" />}
+      {off ? (
+        <>
+          <path d="M10.73 5.08A10.7 10.7 0 0 1 21.94 11.65a1 1 0 0 1 0 .7 10.7 10.7 0 0 1-1.44 2.49" />
+          <path d="M14.08 14.16a3 3 0 0 1-4.24-4.24" />
+          <path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14" />
+          <path d="m2 2 20 20" />
+        </>
+      ) : (
+        <>
+          <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
     </svg>
   )
 }
@@ -105,9 +116,10 @@ function DeckPage({ deck }: { deck: Deck }) {
                 type="button"
                 aria-pressed={hideBacks}
                 aria-label="Hide definitions"
-                title="Hide definitions"
+                title={hideBacks ? 'Show definitions' : 'Hide definitions'}
                 onClick={() => setHideBacks((h) => !h)}
-                className={`size-10 ${hideBacks ? 'inset text-neutral-900' : 'quiet'}`}
+                // Same box either way (centred icon, 12px radius); only the surface changes: quiet ⇄ pressed in (inset).
+                className={`inline-flex size-10 items-center justify-center rounded-[12px]! ${hideBacks ? 'inset text-neutral-900' : 'quiet'}`}
               >
                 <EyeIcon off={hideBacks} />
               </button>

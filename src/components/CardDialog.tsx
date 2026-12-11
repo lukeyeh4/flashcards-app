@@ -4,6 +4,7 @@ import Modal from './Modal'
 import Select from './Select'
 import type { RichValue } from './RichField'
 import { addCard, cardsForDeck, decks, deleteCard, updateCard, type Card } from '../data/sample'
+import { parseDate } from '../data/dates'
 
 // The editor (TipTap) is fetched the first time this dialog opens, not with the app.
 const RichField = lazy(() => import('./RichField'))
@@ -57,6 +58,8 @@ export default function CardDialog({
   const formRef = useRef<HTMLFormElement>(null)
   const [front, setFront] = useState<RichValue>({ text: '' })
   const [back, setBack] = useState<RichValue>({ text: '' })
+  /** Optional, for Timeline. Kept as typed. */
+  const [date, setDate] = useState('')
   /** Bumped to remount the editors with fresh content (on open, after each add). */
   const [formKey, setFormKey] = useState(0)
   const [deck, setDeck] = useState(deckId)
@@ -73,6 +76,7 @@ export default function CardDialog({
     }
     setFront(card ? { text: card.front, html: card.frontHtml } : { text: '' })
     setBack(card ? { text: card.back, html: card.backHtml } : { text: '' })
+    setDate(card?.date ?? '')
     setDeck(card?.deckId ?? deckId)
     setAdded([])
     setStep('form')
@@ -80,12 +84,13 @@ export default function CardDialog({
     setPrimed(true)
   }, [open, card, deckId])
 
-  const ready = front.text.trim() !== '' && back.text.trim() !== ''
+  const badDate = date.trim() !== '' && !parseDate(date)
+  const ready = front.text.trim() !== '' && back.text.trim() !== '' && !badDate
   const dirty = card
-    ? front.text !== card.front || back.text !== card.back || front.html !== card.frontHtml || back.html !== card.backHtml || deck !== card.deckId
+    ? front.text !== card.front || back.text !== card.back || front.html !== card.frontHtml || back.html !== card.backHtml || date.trim() !== (card.date ?? '') || deck !== card.deckId
     : front.text.trim() !== '' || back.text.trim() !== ''
   const duplicate = front.text.trim() !== '' && cardsForDeck(deck).some((c) => c.id !== card?.id && same(c.front, front.text))
-  const content = () => ({ front: front.text.trim(), back: back.text.trim(), frontHtml: front.html, backHtml: back.html })
+  const content = () => ({ front: front.text.trim(), back: back.text.trim(), frontHtml: front.html, backHtml: back.html, date: date.trim() || undefined })
 
   /** Esc / X / backdrop / Cancel: step back out of a confirmation, or ask before losing typing. */
   function holdClose(): boolean {
@@ -120,6 +125,7 @@ export default function CardDialog({
       setAdded((a) => [...a, content().front])
       setFront({ text: '' })
       setBack({ text: '' })
+      setDate('')
       setFormKey((k) => k + 1)
     }
   }
@@ -156,6 +162,23 @@ export default function CardDialog({
                 )}
               </Suspense>
             )}
+            <label className="flex flex-col gap-1.5">
+              <span className={fieldLabel}>Date</span>
+              <input
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && (e.preventDefault(), submitForm())}
+                placeholder="Optional, for Timeline: 1848, Apr 1861, 1861–1865"
+                aria-invalid={badDate}
+                aria-describedby={badDate ? 'card-date-error' : undefined}
+                className="h-11 inset border-0 px-3.5 text-base outline-none focus-visible:outline-2 focus-visible:outline-ink aria-invalid:outline-2 aria-invalid:outline-solid aria-invalid:outline-missed"
+              />
+              {badDate && (
+                <span id="card-date-error" className="text-xs text-neutral-600">
+                  Use a year (1848), a month (Apr 1861) or a span (1861–1865).
+                </span>
+              )}
+            </label>
             <Select label="Deck" value={deck} options={decks.map((d) => ({ value: d.id, label: d.name }))} onChange={setDeck} placement="up" />
           </div>
         )}

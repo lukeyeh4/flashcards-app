@@ -57,7 +57,7 @@ function makeDeck(s: StoredDeck): Deck {
 }
 
 const storedDeck = ({ id, name, tag, folderId, lastStudiedAt, pos, color }: Deck): StoredDeck => ({ id, name, tag, folderId, lastStudiedAt, pos, color })
-const storedCard = ({ id, deckId, front, back, frontHtml, backHtml, type, tags, pos }: Card): StoredCard => ({ id, deckId, front, back, frontHtml, backHtml, type, tags, pos })
+const storedCard = ({ id, deckId, front, back, frontHtml, backHtml, date, type, tags, pos }: Card): StoredCard => ({ id, deckId, front, back, frontHtml, backHtml, date, type, tags, pos })
 const storedFolder = ({ id, name, parentId, pos }: Folder): StoredFolder => ({ id, name, parentId, pos })
 
 function updateStatus(cardId: string) {
@@ -98,9 +98,11 @@ export function deckById(id: string | undefined): Deck | undefined {
   return decks.find((d) => d.id === id)
 }
 
-/** A url-safe id from a name, not already `taken`. */
-function uniqueSlug(name: string, fallback: string, taken: (id: string) => boolean): string {
+/** A url-safe id from a name, not used by any deck or folder (test results and stars share one id space). */
+function uniqueSlug(name: string, fallback: string): string {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback
+  // "folder" would clash with the /decks/folder/… route.
+  const taken = (x: string) => x === 'folder' || decks.some((d) => d.id === x) || folders.some((f) => f.id === x)
   let id = base
   for (let i = 2; taken(id); i++) id = `${base}-${i}`
   return id
@@ -108,7 +110,7 @@ function uniqueSlug(name: string, fallback: string, taken: (id: string) => boole
 
 /** Add an empty deck. The id is a slug of the name, made unique. */
 export function addDeck(name: string, folderId?: string, color?: DeckColor): Deck {
-  const id = uniqueSlug(name, 'deck', (x) => x === 'folder' || decks.some((d) => d.id === x))
+  const id = uniqueSlug(name, 'deck')
   const deck = makeDeck({ id, name, tag: '', folderId, pos: nextPos++, color })
   decks.push(deck)
   persist(() => db.decks.put(storedDeck(deck)))
@@ -239,13 +241,13 @@ export function duplicateDeck(id: string): Deck | undefined {
 }
 
 /** Add cards to a deck (Import). New cards start as New. */
-export function addCards(deckId: string, cards: { front: string; back: string }[]) {
+export function addCards(deckId: string, cards: { front: string; back: string; date?: string }[]) {
   let n = cardsForDeck(deckId).length
   const added: Card[] = []
   for (const c of cards) {
     let id = `${deckId}:${++n}`
     while (cardById.has(id)) id = `${deckId}:${++n}`
-    const card: Card = { id, deckId, front: c.front, back: c.back, type: 'Basic', tags: '', status: 'New', pos: nextPos++ }
+    const card: Card = { id, deckId, front: c.front, back: c.back, date: c.date, type: 'Basic', tags: '', status: 'New', pos: nextPos++ }
     allCards.push(card)
     cardById.set(id, card)
     added.push(card)
@@ -254,8 +256,8 @@ export function addCards(deckId: string, cards: { front: string; back: string }[
   changed()
 }
 
-/** What the card editor saves: plain text of each side, plus HTML for a formatted side. */
-export type CardContent = Pick<Card, 'front' | 'back' | 'frontHtml' | 'backHtml'>
+/** What the card editor saves: plain text of each side, plus HTML for a formatted side, and an optional date. */
+export type CardContent = Pick<Card, 'front' | 'back' | 'frontHtml' | 'backHtml' | 'date'>
 
 /** Add one card (card editor). Starts as New. */
 export function addCard(deckId: string, content: CardContent): Card {
@@ -333,7 +335,7 @@ export function deleteFolder(id: string) {
 
 /** Add an empty folder. */
 export function addFolder(name: string, parentId?: string): Folder {
-  const folder: Folder = { id: uniqueSlug(name, 'folder', (x) => folders.some((f) => f.id === x)), name, parentId, pos: nextPos++ }
+  const folder: Folder = { id: uniqueSlug(name, 'folder'), name, parentId, pos: nextPos++ }
   folders.push(folder)
   persist(() => db.folders.put(storedFolder(folder)))
   changed()

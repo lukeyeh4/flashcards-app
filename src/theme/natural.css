@@ -152,6 +152,11 @@ body {
   .stage { background: radial-gradient(1200px 800px at 50% 30%, #f8f1e4 0%, #f1e7d6 60%, #e9dcc6 100%); }
   .dark .stage { background: radial-gradient(1200px 800px at 50% 30%, #2b2721 0%, #221f1a 60%, #1b1814 100%); }
 
+  /* Text that's cut off (clamped) fades out at the bottom; text that scrolls fades at both edges.
+     Added only when the text actually overflows (useOverflows). */
+  .fade-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5em), transparent); }
+  .fade-y { mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+
   /* Lifts a little on hover (decks, folders). */
   .lift { transition: transform 180ms ease; }
   .lift:hover, .lift:focus-within { transform: translateY(-4px) rotate(-0.5deg); }

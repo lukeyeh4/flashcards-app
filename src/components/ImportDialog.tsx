@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent,
 import { useNavigate } from 'react-router-dom'
 import { addCards, addDeck, folderPath, folders, type Deck } from '../data/sample'
 import { parseCards, separatorNames, type Separator } from '../data/importCards'
+import { findDate } from '../data/dates'
 import { keycapClass, keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import Segmented from './Segmented'
@@ -36,6 +37,8 @@ export default function ImportDialog({
   const [fileName, setFileName] = useState('')
   const [separator, setSeparator] = useState<Separator | 'auto'>('auto')
   const [swap, setSwap] = useState(false)
+  /** Fill in dates found in the card text (when there's no date column). */
+  const [findDates, setFindDates] = useState(true)
   const [name, setName] = useState('')
   const [folder, setFolder] = useState(folderId ?? TOP)
   const [error, setError] = useState('')
@@ -48,6 +51,7 @@ export default function ImportDialog({
     setFileName('')
     setSeparator('auto')
     setSwap(false)
+    setFindDates(true)
     setName('')
     setFolder(folderId ?? TOP)
     setError('')
@@ -55,7 +59,10 @@ export default function ImportDialog({
   }, [open, folderId])
 
   const result = useMemo(() => parseCards(text, separator), [text, separator])
-  const cards = swap ? result.cards.map((c) => ({ front: c.back, back: c.front })) : result.cards
+  const sided = swap ? result.cards.map((c) => ({ ...c, front: c.back, back: c.front })) : result.cards
+  // Find dates: a date column wins; otherwise the first date written in the term, then the definition (for Timeline).
+  const cards = findDates ? sided.map((c) => (c.date ? c : { ...c, date: findDate(c.front) ?? findDate(c.back) })) : sided
+  const dated = cards.filter((c) => c.date).length
   const trimmedName = name.trim()
   const ready = cards.length > 0 && (intoDeck !== undefined || trimmedName !== '')
 
@@ -163,10 +170,16 @@ export default function ImportDialog({
                     { value: 'dash', label: 'Dash' },
                   ]}
                 />
-                <label className="flex items-center gap-2 text-sm">
-                  Swap sides
-                  <Switch label="Swap sides" checked={swap} onChange={setSwap} />
-                </label>
+                <div className="flex items-center gap-5">
+                  <label className="flex items-center gap-2 text-sm" title="Takes the first year or date written in each card, for Timeline questions">
+                    Find dates
+                    <Switch label="Find dates" checked={findDates} onChange={setFindDates} />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    Swap sides
+                    <Switch label="Swap sides" checked={swap} onChange={setSwap} />
+                  </label>
+                </div>
               </div>
 
               {/* Preview: first few cards, term | definition. */}
@@ -174,6 +187,7 @@ export default function ImportDialog({
                 <div className="flex items-center justify-between px-4 pt-2.5 pb-1">
                   <span className={label}>
                     {cards.length} {cards.length === 1 ? 'card' : 'cards'}
+                    {dated > 0 && <span className="font-semibold text-neutral-600"> · {dated === cards.length ? 'all' : dated} with dates</span>}
                   </span>
                   {result.skipped > 0 && (
                     <span className="text-xs text-neutral-600">
@@ -188,7 +202,10 @@ export default function ImportDialog({
                     {cards.slice(0, PREVIEW_ROWS).map((c, i) => (
                       <li key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 py-1.5">
                         <span className="truncate font-medium" title={c.front}>{c.front}</span>
-                        <span className="truncate text-neutral-700" title={c.back}>{c.back}</span>
+                        <span className="flex min-w-0 gap-3">
+                          <span className="min-w-0 flex-1 truncate text-neutral-700" title={c.back}>{c.back}</span>
+                          {c.date && <span className="flex-none font-semibold text-neutral-600 tabular-nums">{c.date}</span>}
+                        </span>
                       </li>
                     ))}
                     {cards.length > PREVIEW_ROWS && <li className="px-4 py-2 text-xs text-neutral-600">and {cards.length - PREVIEW_ROWS} more</li>}

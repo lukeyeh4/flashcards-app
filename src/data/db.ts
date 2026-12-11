@@ -13,6 +13,8 @@ export type StoredCard = {
   /** Formatted version of a side, from the card editor (TipTap HTML). Missing when the side is plain text. */
   frontHtml?: string
   backHtml?: string
+  /** When it happened, as typed ("1848", "Apr 1861", "1861–1865"); read by data/dates.ts. Used by Timeline. */
+  date?: string
   type: string
   tags: string
   pos: number
@@ -23,12 +25,16 @@ export type StoredFolder = { id: string; name: string; parentId?: string; pos: n
 export type Grade = 'got' | 'missed'
 /** One answer. The review log is the source of truth for card status. */
 export type Review = { id: string; cardId: string; deckId: string; grade: Grade; at: number }
+/** AI-written test choices for one card side (data/aiChoices.ts). `prompt`/`answer` are the card text they were
+ *  written for, so an edited card asks again; `tidied` is the answer with formatting matched. */
+export type StoredChoices = { key: string; prompt: string; answer: string; tidied: string; wrong: string[]; at: number }
 
 export const db = new Dexie('flashcards') as Dexie & {
   cards: EntityTable<StoredCard, 'id'>
   decks: EntityTable<StoredDeck, 'id'>
   folders: EntityTable<StoredFolder, 'id'>
   reviews: EntityTable<Review, 'id'>
+  choices: EntityTable<StoredChoices, 'key'>
 }
 
 db.version(1).stores({
@@ -37,6 +43,8 @@ db.version(1).stores({
   folders: 'id, pos',
   reviews: 'id, cardId, deckId, at',
 })
+// v2: cache for AI-written answer choices.
+db.version(2).stores({ choices: 'key' })
 
 /** Ask the browser not to evict this site's storage under disk pressure or after inactivity.
  *  Chrome grants it quietly (more readily for bookmarked/installed sites), Firefox may ask, Safari decides itself. */

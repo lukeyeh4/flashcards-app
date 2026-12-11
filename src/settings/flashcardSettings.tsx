@@ -19,6 +19,8 @@ export type FlashcardSettings = {
   /** Practice test setup defaults. */
   testPrompt: Front
   testCount: '5' | '10' | 'all'
+  /** Practice tests: wrong answers written by Claude (needs an API key; see data/aiChoices.ts). */
+  aiChoices: boolean
   /** App-wide: animations and transitions off (on top of the system setting). */
   reduceMotion: boolean
   /** App-wide colour theme; System follows the OS. */
@@ -36,6 +38,7 @@ export const defaultFlashcardSettings: FlashcardSettings = {
   readAloud: false,
   testPrompt: 'term',
   testCount: 'all',
+  aiChoices: true,
   reduceMotion: false,
   theme: 'light',
 }

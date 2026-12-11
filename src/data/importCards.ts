@@ -1,9 +1,11 @@
 // Turn pasted text or an imported file into cards. Pure: no React, no app data.
 // Handles Quizlet/Knowt-style exports (term⇥definition per line), CSV/TSV (quoted fields, extra columns
-// ignored), "term - definition" lists, Anki "Notes in Plain Text" exports (#header lines, HTML), and JSON.
+// ignored, except a third column that reads as a date), "term - definition" lists, Anki "Notes in Plain Text" exports (#header lines, HTML), and JSON.
+
+import { parseDate } from './dates'
 
 export type Separator = 'tab' | 'comma' | 'semicolon' | 'dash'
-export type ParsedCard = { front: string; back: string }
+export type ParsedCard = { front: string; back: string; /** From a third column (or a date/year field in JSON) when it reads as a date. */ date?: string }
 export type ParseResult = {
   cards: ParsedCard[]
   /** Non-empty rows without both a term and a definition. */
@@ -22,6 +24,9 @@ export const separatorNames: Record<Separator | 'json', string> = {
 
 const delimiters: Record<Exclude<Separator, 'dash'>, string> = { tab: '\t', comma: ',', semicolon: ';' }
 const HEADER_WORDS = new Set(['term', 'terms', 'definition', 'definitions', 'front', 'back', 'question', 'answer', 'word', 'meaning'])
+
+/** A third column becomes the card's date when it reads as one (Timeline); otherwise it's ignored. */
+const dateOf = (s: string | undefined) => (s && parseDate(s) ? s.trim() : undefined)
 
 /** Rows of fields; quoted fields may hold the delimiter, newlines and "" for a quote. */
 function splitDelimited(text: string, delim: string): string[][] {
@@ -84,11 +89,11 @@ function toCards(rows: string[][]): { cards: ParsedCard[]; skipped: number } {
   const cards: ParsedCard[] = []
   let skipped = 0
   rows.forEach((r, i) => {
-    const [front = '', back = ''] = r.map(clean)
+    const [front = '', back = '', third] = r.map(clean)
     if (!front && !back && r.every((f) => !f.trim())) return // blank line
     // A first row like "Term,Definition" is a header, not a card.
     if (i === 0 && HEADER_WORDS.has(front.toLowerCase()) && HEADER_WORDS.has(back.toLowerCase())) return
-    if (front && back) cards.push({ front, back })
+    if (front && back) cards.push({ front, back, date: dateOf(third) })
     else skipped++
   })
   return { cards, skipped }
@@ -105,12 +110,13 @@ function fromJson(text: string): ParsedCard[] | null {
   if (!Array.isArray(list)) return null
   const pick = (o: Record<string, unknown>, keys: string[]) => keys.map((k) => o[k]).find((v) => typeof v === 'string') as string | undefined
   return list.flatMap((item) => {
-    if (Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string') return [{ front: clean(item[0]), back: clean(item[1]) }]
+    if (Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string') return [{ front: clean(item[0]), back: clean(item[1]), date: dateOf(item[2] === undefined ? undefined : String(item[2])) }]
     if (item && typeof item === 'object') {
       const o = item as Record<string, unknown>
       const front = pick(o, ['front', 'term', 'question', 'word'])
       const back = pick(o, ['back', 'definition', 'answer', 'meaning'])
-      if (front && back) return [{ front: clean(front), back: clean(back) }]
+      const when = o.date ?? o.year
+      if (front && back) return [{ front: clean(front), back: clean(back), date: dateOf(typeof when === 'number' ? String(when) : (when as string | undefined)) }]
     }
     return []
   })

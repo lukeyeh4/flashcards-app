@@ -1,15 +1,17 @@
-import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
+import { useEffect, useReducer, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { keycapPrimaryClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import { stackShadow } from '../components/Stacks'
 import Modal from '../components/Modal'
+import PlaceholderButton from '../components/PlaceholderButton'
 import CardDialog from '../components/CardDialog'
 import CardList from '../components/CardList'
 import CardText from '../components/CardText'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import StartPanel from '../components/StartPanel'
+import { useOverflows } from '../components/useOverflows'
 import NotFound from './NotFound'
 import { CloseButton, XIcon } from '../components/XIcon'
 import { useStarred } from '../study/starred'
@@ -26,9 +28,10 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-/** Seconds since mount, paused while `running` is false. */
-function useElapsed(running: boolean) {
+/** Seconds counted while `running`; back to 0 when `round` changes. */
+function useElapsed(running: boolean, round: number) {
   const [seconds, setSeconds] = useState(0)
+  useEffect(() => setSeconds(0), [round])
   useEffect(() => {
     if (!running) return
     const id = setInterval(() => setSeconds((s) => s + 1), 1000)
@@ -76,7 +79,7 @@ function StudySession({ set }: { set: StudySet }) {
     startSession(settings.shuffle ? shuffled(ids) : ids, settings.repeatMissed),
   )
   const done = isDone(state)
-  const elapsed = useElapsed(!done)
+  const elapsed = useElapsed(started && !done, state.round)
   useStudyTimer(started && !done, set.id)
 
   // Settings › Auto-flip: an unflipped card turns over on its own after a few seconds.
@@ -331,13 +334,17 @@ function StudySession({ set }: { set: StudySet }) {
                   key={leaving.key}
                   aria-hidden="true"
                   onAnimationEnd={() => setLeaving(null)}
-                  className={`${cardSurface(settings.textSize)} pointer-events-none absolute inset-0 z-10 -rotate-[0.4deg] motion-reduce:hidden [.reduce-motion_&]:hidden ${
+                  className={`${cardSurface(settings.textSize, 'back', leaving.text)} pointer-events-none absolute inset-0 z-10 overflow-hidden -rotate-[0.4deg] motion-reduce:hidden [.reduce-motion_&]:hidden ${
                     leaving.dir === 'right'
                       ? 'animate-[card-out-right_300ms_ease-in_forwards]'
                       : 'animate-[card-out-left_300ms_ease-in_forwards]'
                   }`}
                 >
-                  <CardText text={leaving.text} html={leaving.html} />
+                  <div className={faceText.replace('overflow-y-auto', 'overflow-hidden')}>
+                    <div className="max-w-full">
+                      <CardText text={leaving.text} html={leaving.html} />
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -349,6 +356,8 @@ function StudySession({ set }: { set: StudySet }) {
                 <span aria-hidden="true" className="text-lg">✓</span> Got it
               </button>
             </div>
+            {/* Before the flip only; kept in the layout after so the keys don't jump. */}
+            <PlaceholderButton label="Don’t know" className={`mt-3 ${state.flipped ? 'invisible' : ''}`} />
           </>
         ) : (
           <Summary
@@ -364,7 +373,11 @@ function StudySession({ set }: { set: StudySet }) {
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
         <div className="max-h-96 overflow-y-auto px-5 pt-3 pb-4">
-          <CardList columns="" cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])} />
+          <CardList
+            columns=""
+            cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])}
+            action={() => <PlaceholderButton label="I was right" className="h-9 text-sm" />}
+          />
         </div>
         <footer className="flex justify-end px-5 pt-3 pb-5">
           <button
@@ -386,16 +399,33 @@ function StudySession({ set }: { set: StudySet }) {
   )
 }
 
-/** Card text by Settings › Card text size (medium is the original size). Front, then back. */
-const cardText: Record<TextSize, [string, string]> = {
-  small: ['text-3xl sm:text-4xl', 'text-xl sm:text-2xl'],
-  medium: ['text-4xl sm:text-[52px]', 'text-2xl sm:text-[28px]'],
-  large: ['text-5xl sm:text-6xl', 'text-3xl sm:text-4xl'],
+/** Card text sizes, largest first. */
+const textLadder = [
+  'text-5xl sm:text-6xl',
+  'text-4xl sm:text-[52px]',
+  'text-3xl sm:text-4xl',
+  'text-2xl sm:text-[28px]',
+  'text-xl sm:text-2xl',
+  'text-lg sm:text-xl',
+  'text-base sm:text-[17px]',
+]
+/** Where each side starts on the ladder, by Settings › Card text size (medium is the original size). Front, then back. */
+const cardText: Record<TextSize, [number, number]> = {
+  small: [2, 4],
+  medium: [1, 3],
+  large: [0, 2],
+}
+/** Longer text steps down the ladder so more of it fits: past ~100, ~250 and ~500 characters. */
+function textClass(size: TextSize, side: 'front' | 'back', text: string): string {
+  const steps = [100, 250, 500].filter((n) => text.length > n).length
+  return textLadder[Math.min(textLadder.length - 1, cardText[size][side === 'front' ? 0 : 1] + steps)]
 }
 
 /** Look of a card face (also used for the copy that slides off when graded): thick white card stock. */
-const cardSurface = (size: TextSize, side: 'front' | 'back' = 'back') =>
-  `stock flex items-center justify-center rounded-[18px]! p-10 text-center leading-tight tracking-tight [overflow-wrap:anywhere] ${side === 'front' ? 'font-extrabold' : 'font-medium'} ${cardText[size][side === 'front' ? 0 : 1]}`
+const cardSurface = (size: TextSize, side: 'front' | 'back', text: string) =>
+  `stock rounded-[18px]! text-center leading-tight tracking-tight [overflow-wrap:anywhere] ${side === 'front' ? 'font-extrabold' : 'font-medium'} ${textClass(size, side, text)}`
+/** The text area inside a face: centred, and scrolls (from the top) when it doesn't fit. */
+const faceText = 'absolute inset-0 flex items-center-safe justify-center overflow-y-auto overscroll-contain p-10'
 
 function FlipCard({
   buttonRef,
@@ -420,8 +450,6 @@ function FlipCard({
 }) {
   // "Front: Definition" swaps which side is shown first.
   const c = front === 'definition' ? { front: card.back, frontHtml: card.backHtml, back: card.front, backHtml: card.frontHtml } : card
-  // Each face shows only its own text: nothing else on the card.
-  const face = (side: 'front' | 'back') => `relative col-start-1 row-start-1 backface-hidden ${cardSurface(textSize, side)}`
   // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
   // button is a full-size layer underneath; the faces let clicks through except on the star.
   const star = (showing: boolean) => (
@@ -437,17 +465,53 @@ function FlipCard({
         className="absolute inset-0 rounded-[18px] outline-none focus-visible:shadow-[0_0_0_6px_var(--color-ink)]"
       />
       <div
-        className={`pointer-events-none grid min-h-[300px] aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
+        // Fixed size whatever the text: 3:2 from sm; on phones a set height (a min-height with 3:2 would widen it past the screen).
+        className={`pointer-events-none grid h-[min(420px,55vh)] transform-3d sm:h-auto sm:aspect-[3/2] ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div className={face('front')}>
-          <CardText text={c.front} html={c.frontHtml} />
+        <Face side="front" text={c.front} html={c.frontHtml} size={textSize} showing={!flipped} onFlip={onFlip}>
           {star(!flipped)}
-        </div>
-        <div className={`${face('back')} rotate-y-180`}>
-          <CardText text={c.back} html={c.backHtml} />
+        </Face>
+        <Face side="back" text={c.back} html={c.backHtml} size={textSize} showing={flipped} onFlip={onFlip}>
           {star(flipped)}
+        </Face>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * One side of the flip card. The card keeps its 3:2 shape whatever the text (so the grade keys
+ * never move): long text gets smaller (textClass), and what still doesn't fit scrolls inside the
+ * card with faded edges. While it scrolls, the text takes the pointer (wheel, touch) and a click
+ * on it still flips.
+ */
+function Face({
+  side,
+  text,
+  html,
+  size,
+  showing,
+  onFlip,
+  children,
+}: {
+  side: 'front' | 'back'
+  text: string
+  html?: string
+  size: TextSize
+  showing: boolean
+  onFlip: () => void
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const over = useOverflows(ref)
+  return (
+    <div className={`relative col-start-1 row-start-1 min-h-0 backface-hidden ${side === 'back' ? 'rotate-y-180' : ''} ${cardSurface(size, side, text)}`}>
+      <div ref={ref} onClick={over ? onFlip : undefined} className={`${faceText} ${over ? `fade-y ${showing ? 'pointer-events-auto cursor-pointer' : ''}` : ''}`}>
+        <div className="max-w-full">
+          <CardText text={text} html={html} />
         </div>
       </div>
+      {children}
     </div>
   )
 }

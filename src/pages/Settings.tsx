@@ -4,6 +4,7 @@ import Modal from '../components/Modal'
 import SearchField from '../components/SearchField'
 import Segmented from '../components/Segmented'
 import Switch from '../components/Switch'
+import { clearAiChoices, getApiKey, setApiKey } from '../data/aiChoices'
 import { defaultFlashcardSettings, useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
 
 // Settings: sticky section menu (scroll-spy) + search across every row.
@@ -19,7 +20,7 @@ const quietKey = `inline-flex items-center ${keycapClass} disabled:pointer-event
 /** Everything the app saves in localStorage (dev-only keys excluded). */
 const SAVED_KEYS = ['flashcard-settings', 'starred-cards', 'test-results', 'study-time', 'study-days']
 
-type Row = { label: string; keywords?: string; group?: string; control: ReactNode}
+type Row = { label: string; keywords?: string; group?: string; control: ReactNode; /** Small print under the label. */ note?: string }
 type Section = { id: string; title: string; rows: Row[]; /** Settings a section's Reset puts back. */ resets?: (keyof FlashcardSettings)[] }
 
 /** A key drawn as a small square keycap. */
@@ -77,6 +78,46 @@ function download() {
   a.download = `flashcards-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`
   a.click()
   URL.revokeObjectURL(a.href)
+}
+
+/** The user's Claude API key: shown masked once saved; kept in this browser only. */
+function ApiKeyField() {
+  const [saved, setSaved] = useState(getApiKey)
+  const [draft, setDraft] = useState('')
+  function save() {
+    const key = draft.trim()
+    if (!key) return
+    setApiKey(key)
+    setSaved(key)
+    setDraft('')
+  }
+  if (saved) {
+    return (
+      <span className="flex items-center gap-2">
+        <span className="font-mono text-sm text-neutral-600">…{saved.slice(-4)}</span>
+        <button type="button" onClick={() => (setApiKey(''), setSaved(''))} className={quietKey}>
+          Remove
+        </button>
+      </span>
+    )
+  }
+  return (
+    <form onSubmit={(e) => (e.preventDefault(), save())} className="flex items-center gap-2">
+      <input
+        type="password"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder="sk-ant-…"
+        aria-label="Claude API key"
+        autoComplete="off"
+        spellCheck={false}
+        className="h-10 w-44 inset border-0 px-3 font-mono text-sm outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ink"
+      />
+      <button type="submit" disabled={!draft.trim()} className={quietKey}>
+        Save
+      </button>
+    </form>
+  )
 }
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -163,7 +204,7 @@ export default function Settings() {
     {
       id: 'tests',
       title: 'Practice tests',
-      resets: ['testPrompt', 'testCount'],
+      resets: ['testPrompt', 'testCount', 'aiChoices'],
       rows: [
         {
           label: 'Questions show',
@@ -177,6 +218,26 @@ export default function Settings() {
           keywords: 'count length test',
           control: (
             <Segmented label="Number of questions" value={s.testCount} onChange={(testCount) => update({ testCount })} options={[{ value: '5', label: '5' }, { value: '10', label: '10' }, { value: 'all', label: 'All' }]} />
+          ),
+        },
+        {
+          label: 'AI answer choices',
+          keywords: 'claude ai wrong answers distractors multiple choice',
+          control: <Switch label="AI answer choices" checked={s.aiChoices} onChange={(aiChoices) => update({ aiChoices })} />,
+        },
+        {
+          label: 'Claude API key',
+          keywords: 'anthropic ai key token',
+          note: 'Kept in this browser only. Tests send card text to Anthropic.',
+          control: <ApiKeyField />,
+        },
+        {
+          label: 'Saved AI answers',
+          keywords: 'claude ai cache clear',
+          control: (
+            <button type="button" onClick={() => void clearAiChoices()} className={quietKey}>
+              Clear
+            </button>
           ),
         },
       ],
@@ -308,9 +369,22 @@ export default function Settings() {
                   {sec.rows.map((r, i) => (
                     <div key={`${r.group}-${r.label}`}>
                       {r.group && r.group !== sec.rows[i - 1]?.group && <h3 className={groupLabel}>{r.group}</h3>}
-                      <div className={`${rowClass} ${i === sec.rows.length - 1 || (sec.rows[i + 1]?.group && sec.rows[i + 1].group !== r.group) ? '' : ''}`}>
-                        <span>{r.label}</span>
-                        {r.control}
+                      <div className={`${rowClass} ${r.note ? 'flex-wrap' : ''}`}>
+                        {r.note ? (
+                          <>
+                            {/* Wide enough to read; the control drops below it on phones. */}
+                            <span className="flex min-w-56 flex-1 flex-col py-1">
+                              {r.label}
+                              <span className="text-[13px] font-medium text-neutral-500">{r.note}</span>
+                            </span>
+                            <span className="ml-auto">{r.control}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{r.label}</span>
+                            {r.control}
+                          </>
+                        )}
                       </div>
                     </div>
                   ))}
