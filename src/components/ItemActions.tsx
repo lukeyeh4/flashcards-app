@@ -30,7 +30,7 @@ export type Action = 'rename' | 'move' | 'delete' | 'new-deck'
 /** Three-line (hamburger) icon, square caps to match the X icon. */
 function MenuIcon() {
   return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
       <path d="M5 7h14M5 12h14M5 17h14" />
     </svg>
   )
@@ -40,9 +40,9 @@ function MenuIcon() {
 function MoreIcon() {
   return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-      <rect x="4" y="10.5" width="3" height="3" />
-      <rect x="10.5" y="10.5" width="3" height="3" />
-      <rect x="17" y="10.5" width="3" height="3" />
+      <circle cx="5.5" cy="12" r="1.9" />
+      <circle cx="12" cy="12" r="1.9" />
+      <circle cx="18.5" cy="12" r="1.9" />
     </svg>
   )
 }
@@ -91,8 +91,9 @@ export function ItemMenu({
       ariaLabel={`Actions for ${name}`}
       align="end"
       openAt={openAt}
-      buttonClassName={`size-8 justify-center text-neutral-700 transition-opacity duration-150 hover:bg-neutral-100 hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none ${rest}`}
-      openClassName="bg-neutral-100 opacity-100!"
+      // Quiet, like other icon buttons: a rounded warm tint (see-through, so it suits any deck colour).
+      buttonClassName={`size-8 cursor-pointer justify-center rounded-[10px] text-current transition-[opacity,background-color] duration-150 hover:bg-[rgb(90_60_30/0.10)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none ${rest}`}
+      openClassName="bg-[rgb(90_60_30/0.14)] opacity-100!"
     >
       {(close) =>
         items.map((it) => (
