@@ -143,7 +143,7 @@ export default function ImportDialog({
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               spellCheck={false}
-              placeholder={'Paste or drop a file. One card per line:\nMayflower Compact\t1620 agreement for self-government\nJamestown - First permanent English settlement'}
+              placeholder={'Paste or drop a file. One card per line: term, definition, then an optional date, separated by tabs:\nJamestown\tFirst permanent English settlement\nMayflower Compact\tAgreement for self-government\t1620'}
               className={`inset h-36 resize-y px-3.5 py-2.5 font-mono text-sm leading-relaxed outline-none focus-visible:outline-2 focus-visible:outline-ink ${
                 dragging ? 'outline-2 outline-dashed outline-ink' : ''
               }`}
