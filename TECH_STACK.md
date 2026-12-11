@@ -28,6 +28,10 @@ Local-first web app: all data lives on the device and the app works fully offlin
 - `npm run build`: type-check, then build.
 - No Prettier config: don't run Prettier (it reformats whole files).
 
+## Hosting
+- **GitHub Pages**, public repo `lukeyeh4/flashcards-app`: `.github/workflows/pages.yml` builds and publishes every push to `main` (404.html = index.html so deep links load). Builds use base `/flashcards-app/` (`vite.config.ts`; the router reads `BASE_URL`); `npm run dev` stays at `/`.
+- **Security**: production adds a Content-Security-Policy `<meta>` (`vite.config.ts`): scripts from the site only (+ the inline theme script by hash; update nothing by hand, it's computed at build), connections only to the site and `api.anthropic.com`. Repo: secret scanning + push protection, Dependabot, `main` can't be force-pushed or deleted. Never commit keys (`.gitignore` covers `.env*`, `key.txt`, `*.pem`).
+
 ## Planned
 - Move settings, stars, test results and study time from localStorage into Dexie.
 - Export in JSON and CSV (import is built).
