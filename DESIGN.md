@@ -69,7 +69,7 @@ Figtree 400–800. h1 40/800 −0.025em · h2 22/800 · deck/card names 21/800 �
   - See missed: wrong Timeline questions as marked lists (date, definition 2 lines, ✓ green / X terracotta; right = largest set in order relative to each other), then missed cards.
 - **Tests:** deck tiles in their colours with Take test · recent results on paper.
 - **Stats:** Time studied (paper: totals + calendar, green shades) · Known (count / total + bar) · Decks (tiles in their colours, known bar).
-- **Settings:** header on the body's grid (title over the menu, search starts at the boxes' left edge); inset section menu; sections are paper with rows, no rules. A row may carry a grey note under its label (13px); such rows wrap, control below on phones. API key: password field + Save, then `…last4` + Remove.
+- **Settings:** header on the body's grid (title over the menu, search ends at the boxes' right edge); inset section menu; sections are paper with rows, no rules. A row may carry a grey note under its label (13px); such rows wrap, control below on phones. API key: password field + Save, then `…last4` + Remove.
 
 ## Motion
 - Pages: by depth (deeper from the right; back from the left; same level: rise). 180–240ms.
