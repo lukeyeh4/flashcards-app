@@ -89,12 +89,12 @@ export default function RichField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={labelId} onClick={() => editor?.commands.focus()} className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+      <span id={labelId} onClick={() => editor?.commands.focus()} className="text-sm font-bold text-neutral-700">
         {label}
       </span>
-      <div className="rich-field border border-neutral-300 bg-white focus-within:border-neutral-500">
+      <div className="rich-field inset overflow-hidden focus-within:outline-2 focus-within:outline-ink">
         {/* Formatting keys: mouse/touch; from the keyboard use the shortcuts (in each key's title). */}
-        <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-0.5 border-b border-neutral-200 px-1.5 py-1">
+        <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-0.5 px-1.5 pt-1.5">
           {tools.map((t, i) => (
             <button
               key={t.mark}

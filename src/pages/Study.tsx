@@ -1,8 +1,8 @@
 import { useEffect, useReducer, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
-import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
+import Dropdown, { keycapPrimaryClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
+import { stackShadow } from '../components/Stacks'
 import Modal from '../components/Modal'
 import CardDialog from '../components/CardDialog'
 import CardList from '../components/CardList'
@@ -10,6 +10,7 @@ import CardText from '../components/CardText'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import StartPanel from '../components/StartPanel'
+import NotFound from './NotFound'
 import { CloseButton, XIcon } from '../components/XIcon'
 import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
@@ -42,6 +43,13 @@ function isTyping(target: EventTarget | null) {
 
 export default function Study() {
   const set = studySet(useParams())
+  if (!set) {
+    return (
+      <div className="min-h-screen px-6 py-8 md:px-10">
+        <NotFound what="deck or folder" />
+      </div>
+    )
+  }
   // Keyed by deck/folder so switching from the heading starts a fresh session.
   return <StudySession key={set.path} set={set} />
 }
@@ -211,11 +219,13 @@ function StudySession({ set }: { set: StudySet }) {
 
   // Deliberately bare: just the heading and the card. Keyboard still works
   // (Space flip, 1/2 or ←/→ grade, Z undo, S star, E edit, Esc exit).
+  const remaining = Math.max(0, state.order.length - state.index - 1)
   return (
-    <div className="desk flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
-      <header className="flex items-center gap-2 border-b border-neutral-300 bg-white px-6 py-3">
-        <h1 className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold">
-          <Dropdown label={custom ? 'Custom session' : set.name}>
+    <div className="stage flex min-h-screen flex-col text-neutral-900">
+      <header className="flex items-center gap-2 px-4 pt-4 sm:px-6">
+        <CloseButton onClick={() => navigate(deckPath)} label="Exit study" />
+        <h1 className="min-w-0 flex-1">
+          <Dropdown label={<span className="truncate">{custom ? 'Custom session' : set.name}</span>} buttonClassName="quiet h-11 max-w-full gap-1.5 px-3 text-[17px] font-extrabold text-neutral-900!">
             {(close) => (
               <>
                 <div className={menuLabelClass}>Switch deck</div>
@@ -245,41 +255,41 @@ function StudySession({ set }: { set: StudySet }) {
                   }}
                   className={menuItemClass}
                 >
-                  {custom ? 'Edit custom session' : '+ Create custom study session'}
+                  {custom ? 'Edit custom session' : '+ Custom session'}
                   {custom && <span className="text-xs text-neutral-600">✓</span>}
                 </button>
-              </>
-            )}
-          </Dropdown>
-          <Dropdown label="Flashcards">
-            {(close) => (
-              <>
                 <div className={menuLabelClass}>Review method</div>
-                {studyMethods.map((m) =>
-                    m.path ? (
-                      <Link
-                        key={m.label}
-                        role="menuitem"
-                        to={m.path(set.path)}
-                        onClick={() => close()}
-                        aria-current={m.label === 'Flashcards' ? 'page' : undefined}
-                        className={menuItemClass}
-                      >
-                        {m.label}
-                        {m.label === 'Flashcards' && <span className="text-xs text-neutral-600">✓</span>}
-                      </Link>
-                    ) : (
-                      <span key={m.label} role="menuitem" aria-disabled="true" className={menuItemClass}>
-                        {m.label} <span className="text-xs">Soon</span>
-                      </span>
-                    ),
-                  )}
+                {studyMethods.map((m) => (
+                  <Link
+                    key={m.label}
+                    role="menuitem"
+                    to={m.path(set.path)}
+                    onClick={() => close()}
+                    aria-current={m.label === 'Flashcards' ? 'page' : undefined}
+                    className={menuItemClass}
+                  >
+                    {m.label}
+                    {m.label === 'Flashcards' && <span className="text-xs text-neutral-600">✓</span>}
+                  </Link>
+                ))}
               </>
             )}
           </Dropdown>
         </h1>
+        {started && !done && (
+          <>
+            <span className="px-2 text-[15px] font-bold text-neutral-600 tabular-nums" aria-label={`Card ${state.index + 1} of ${state.order.length}`}>
+              {state.index + 1} / {state.order.length}
+            </span>
+            <button type="button" onClick={undo} disabled={state.grades.length === 0} aria-label="Undo (Z)" title="Undo (Z)" className="quiet size-11 disabled:opacity-35">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 14L4 9l5-5" />
+                <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+              </svg>
+            </button>
+          </>
+        )}
         <SettingsCog onClick={() => setSettingsOpen(true)} />
-        <CloseButton onClick={() => navigate(deckPath)} label="Exit study" />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
@@ -294,7 +304,15 @@ function StudySession({ set }: { set: StudySet }) {
           />
         ) : current ? (
           <>
-            <div className="relative w-full max-w-2xl">
+            <div className="relative w-full max-w-2xl" style={{ marginBottom: 4 * Math.min(6, remaining) }}>
+              {/* The cards still to come, as a pile under this one. */}
+              {remaining > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 -rotate-[0.4deg] rounded-[18px] bg-(--n-stock-low)"
+                  style={{ boxShadow: stackShadow(Math.min(6, remaining), 0, 'var(--n-stock-low)', 'var(--n-stock-edge)') }}
+                />
+              )}
               {/* Keyed per position so each new card mounts and plays its entrance. */}
               <FlipCard
                 key={`${state.order.length}-${state.index}`}
@@ -313,7 +331,7 @@ function StudySession({ set }: { set: StudySet }) {
                   key={leaving.key}
                   aria-hidden="true"
                   onAnimationEnd={() => setLeaving(null)}
-                  className={`${cardSurface(settings.textSize)} pointer-events-none absolute inset-0 z-10 motion-reduce:hidden [.reduce-motion_&]:hidden ${
+                  className={`${cardSurface(settings.textSize)} pointer-events-none absolute inset-0 z-10 -rotate-[0.4deg] motion-reduce:hidden [.reduce-motion_&]:hidden ${
                     leaving.dir === 'right'
                       ? 'animate-[card-out-right_300ms_ease-in_forwards]'
                       : 'animate-[card-out-left_300ms_ease-in_forwards]'
@@ -323,12 +341,12 @@ function StudySession({ set }: { set: StudySet }) {
                 </div>
               )}
             </div>
-            <div className="mt-6 flex gap-3">
-              <button type="button" onClick={() => grade('missed')} disabled={!state.flipped} className={gradeButton}>
-                <span className="text-missed"><XIcon size={12} /></span> Missed
+            <div className="mt-10 grid w-full max-w-[460px] grid-cols-2 gap-4">
+              <button type="button" onClick={() => grade('missed')} disabled={!state.flipped} title="Missed (1)" className="key key-danger h-[60px] text-[17px]">
+                <XIcon size={15} /> Missed
               </button>
-              <button type="button" onClick={() => grade('got')} disabled={!state.flipped} className={gradeButton}>
-                <span aria-hidden="true" className="text-got">✓</span> Got it
+              <button type="button" onClick={() => grade('got')} disabled={!state.flipped} title="Got it (2)" className="key key-primary h-[60px] text-[17px]">
+                <span aria-hidden="true" className="text-lg">✓</span> Got it
               </button>
             </div>
           </>
@@ -337,6 +355,7 @@ function StudySession({ set }: { set: StudySet }) {
             state={state}
             elapsed={elapsed}
             onViewMissed={() => setMissedOpen(true)}
+            onStudyMissed={() => dispatch({ type: 'restart', ids: orderedIds(missedIds(state)) })}
             onCustom={() => setCustomOpen(true)}
             onRestart={() => dispatch({ type: 'restart', ids: orderedIds(baseIds) })}
           />
@@ -344,17 +363,17 @@ function StudySession({ set }: { set: StudySet }) {
       </main>
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
-        <div className="max-h-80 overflow-y-auto">
-          <CardList cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])} />
+        <div className="max-h-96 overflow-y-auto px-5 pt-3 pb-4">
+          <CardList columns="" cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])} />
         </div>
-        <footer className="flex justify-end border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+        <footer className="flex justify-end px-5 pt-3 pb-5">
           <button
             type="button"
             onClick={() => {
               setMissedOpen(false)
               dispatch({ type: 'restart', ids: orderedIds(missedIds(state)) })
             }}
-            className={`h-8 ${keycapPrimaryClass}`}
+            className={`h-10 ${keycapPrimaryClass}`}
           >
             Study missed
           </button>
@@ -367,19 +386,16 @@ function StudySession({ set }: { set: StudySet }) {
   )
 }
 
-/** Card text by Settings › Card text size (medium is the original size). */
-const cardText: Record<TextSize, string> = {
-  small: 'text-2xl sm:text-3xl',
-  medium: 'text-3xl sm:text-4xl',
-  large: 'text-4xl sm:text-5xl',
+/** Card text by Settings › Card text size (medium is the original size). Front, then back. */
+const cardText: Record<TextSize, [string, string]> = {
+  small: ['text-3xl sm:text-4xl', 'text-xl sm:text-2xl'],
+  medium: ['text-4xl sm:text-[52px]', 'text-2xl sm:text-[28px]'],
+  large: ['text-5xl sm:text-6xl', 'text-3xl sm:text-4xl'],
 }
 
-/** Look of a card face (also used for the copy that slides off when graded). */
-const cardSurface = (size: TextSize) =>
-  `sheet ruled flex items-center justify-center rounded-2xl border border-neutral-300 bg-white p-10 text-center font-display font-medium shadow-sm ${cardText[size]}`
-
-/** Subtle keycap grade buttons under the card; dimmed until the card is flipped. */
-const gradeButton = `${keycapSurfaceClass} inline-flex h-11 w-32 items-center justify-center gap-2 font-normal text-neutral-600 transition-opacity duration-150 hover:text-neutral-900 active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
+/** Look of a card face (also used for the copy that slides off when graded): thick white card stock. */
+const cardSurface = (size: TextSize, side: 'front' | 'back' = 'back') =>
+  `stock flex items-center justify-center rounded-[18px]! p-10 text-center leading-tight tracking-tight [overflow-wrap:anywhere] ${side === 'front' ? 'font-extrabold' : 'font-medium'} ${cardText[size][side === 'front' ? 0 : 1]}`
 
 function FlipCard({
   buttonRef,
@@ -405,29 +421,29 @@ function FlipCard({
   // "Front: Definition" swaps which side is shown first.
   const c = front === 'definition' ? { front: card.back, frontHtml: card.backHtml, back: card.front, backHtml: card.frontHtml } : card
   // Each face shows only its own text: nothing else on the card.
-  const face = `relative col-start-1 row-start-1 backface-hidden ${cardSurface(textSize)}`
+  const face = (side: 'front' | 'back') => `relative col-start-1 row-start-1 backface-hidden ${cardSurface(textSize, side)}`
   // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
   // button is a full-size layer underneath; the faces let clicks through except on the star.
   const star = (showing: boolean) => (
-    <StarButton starred={starred} onToggle={onToggleStar} inactive={!showing} className="pointer-events-auto absolute top-2 right-2" />
+    <StarButton starred={starred} onToggle={onToggleStar} inactive={!showing} className="pointer-events-auto absolute top-3 right-3" />
   )
   return (
-    <div className="relative w-full perspective-[1200px] animate-[card-in_250ms_ease-out] motion-reduce:animate-none">
+    <div className="relative w-full -rotate-[0.4deg] perspective-[1200px] animate-[card-in_250ms_ease-out] motion-reduce:animate-none">
       <button
         ref={buttonRef}
         type="button"
         onClick={onFlip}
         aria-label={flipped ? `Answer: ${c.back}. Click to show the question.` : `Question: ${c.front}. Click to reveal the answer.`}
-        className="absolute inset-0 rounded-2xl"
+        className="absolute inset-0 rounded-[18px] outline-none focus-visible:shadow-[0_0_0_6px_var(--color-ink)]"
       />
       <div
-        className={`pointer-events-none grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
+        className={`pointer-events-none grid min-h-[300px] aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div className={`${face} ruled-blank`}>
+        <div className={face('front')}>
           <CardText text={c.front} html={c.frontHtml} />
           {star(!flipped)}
         </div>
-        <div className={`${face} rotate-y-180`}>
+        <div className={`${face('back')} rotate-y-180`}>
           <CardText text={c.back} html={c.backHtml} />
           {star(flipped)}
         </div>
@@ -436,17 +452,19 @@ function FlipCard({
   )
 }
 
-// A plain panel like the dialogs: title, score, actions in the footer.
+// The end of a round: the score, big, then what to do next. Missed cards come first when there are any.
 function Summary({
   state,
   elapsed,
   onViewMissed,
+  onStudyMissed,
   onCustom,
   onRestart,
 }: {
   state: SessionState
   elapsed: number
   onViewMissed: () => void
+  onStudyMissed: () => void
   onCustom: () => void
   onRestart: () => void
 }) {
@@ -455,45 +473,43 @@ function Summary({
   const total = state.grades.length
   const got = state.grades.filter((g) => g === 'got').length
   return (
-    <section
-      aria-labelledby="summary-title"
-      className="w-full max-w-lg animate-[card-in_250ms_ease-out] border border-neutral-300 bg-white motion-reduce:animate-none"
-    >
-      <header className="border-b border-neutral-300 px-5 py-3">
-        <h2 id="summary-title" className="font-semibold">Session complete</h2>
-      </header>
-      <div className="flex items-baseline justify-between gap-4 px-5 py-6">
-        <span className="text-4xl font-semibold tabular-nums">
-          {got} / {total} correct
-        </span>
-        <span className="text-sm text-neutral-600 tabular-nums">{formatTime(elapsed)}</span>
-      </div>
-      <footer className="flex flex-wrap justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+    <section aria-labelledby="summary-title" className="flex w-full max-w-lg animate-[card-in_250ms_ease-out] flex-col items-center gap-2 text-center motion-reduce:animate-none">
+      <h2 id="summary-title" className="text-xl font-extrabold text-neutral-600">Done</h2>
+      <p className="text-[64px] leading-none font-extrabold tracking-tight tabular-nums">
+        {got} / {total}
+      </p>
+      <p className="text-[15px] font-semibold text-neutral-600 tabular-nums">{formatTime(elapsed)}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-4">
         {missed > 0 && (
-          <button type="button" onClick={onViewMissed} className={`inline-flex items-center ${keycapClass}`}>
-            View missed ({missed})
+          <button type="button" onClick={onStudyMissed} className="key key-primary h-[52px] px-7 text-base">
+            Study missed ({missed})
           </button>
         )}
-        <button type="button" onClick={onCustom} className={`inline-flex items-center ${keycapClass}`}>
-          Custom study session
+        <button type="button" onClick={onRestart} className={`key h-[52px] px-7 text-base ${missed ? '' : 'key-primary'}`}>
+          Study again
         </button>
-        <button type="button" onClick={onRestart} className={`h-8 ${keycapPrimaryClass}`}>
-          Restart
+      </div>
+      <div className="mt-2 flex flex-wrap justify-center gap-1">
+        {missed > 0 && (
+          <button type="button" onClick={onViewMissed} className="quiet h-11 px-3 text-[15px] font-bold">
+            See missed
+          </button>
+        )}
+        <button type="button" onClick={onCustom} className="quiet h-11 px-3 text-[15px] font-bold">
+          Custom session
         </button>
-      </footer>
+      </div>
     </section>
   )
 }
 
 function EmptyDeck({ set }: { set: StudySet }) {
   return (
-    <div className={`${card} flex max-w-md flex-col items-center gap-4 p-8 text-center`}>
-      <p className="text-neutral-700">This {set.kind} has no cards yet.</p>
-      {set.kind === 'deck' ? (
-        <Link to={set.path} className={btnPrimary}>Go to deck to add cards</Link>
-      ) : (
-        <Link to={set.path} className={btnPrimary}>Back to folder</Link>
-      )}
+    <div className="flex max-w-md flex-col items-center gap-6 text-center">
+      <p className="text-xl font-bold">This {set.kind} has no cards yet.</p>
+      <Link to={set.path} className="key key-primary h-12 px-6 text-base">
+        {set.kind === 'deck' ? 'Add cards' : 'Back to folder'}
+      </Link>
     </div>
   )
 }

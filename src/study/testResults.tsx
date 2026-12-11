@@ -1,28 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
-// Practice test results, newest first, saved in localStorage (seeded with a few samples).
+// Practice test results, newest first, saved in localStorage (starts empty).
 
 /** `deckId` is the deck's id, or the folder's id for a folder test. */
 export type TestResult = { deckId: string; score: number; total: number; at: number }
 
 const KEY = 'test-results'
 const HOUR = 3_600_000
-
-function samples(): TestResult[] {
-  const now = Date.now()
-  return [
-    { deckId: 'colonial-america', score: 5, total: 6, at: now - 3 * HOUR },
-    { deckId: 'revolution', score: 3, total: 5, at: now - 26 * HOUR },
-    { deckId: 'colonial-america', score: 4, total: 6, at: now - 4 * 24 * HOUR },
-  ]
-}
-
 function load(): TestResult[] {
   try {
     const saved = localStorage.getItem(KEY)
-    return saved ? (JSON.parse(saved) as TestResult[]) : samples()
+    return saved ? (JSON.parse(saved) as TestResult[]) : []
   } catch {
-    return samples()
+    return []
   }
 }
 

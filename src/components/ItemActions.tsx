@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import Dropdown, { keycapClass, keycapPrimaryClass, menuItemClass } from './Dropdown'
+import DeckColorPicker from './DeckColorPicker'
+import Dropdown, { menuItemClass } from './Dropdown'
+import { colorOf, type DeckColor } from '../data/deckColors'
 import Modal from './Modal'
 import Select, { type SelectOption } from './Select'
 import {
@@ -15,6 +17,7 @@ import {
   decksIn,
   moveItem,
   renameItem,
+  setDeckColor,
   deckById,
 } from '../data/sample'
 
@@ -67,7 +70,7 @@ export function ItemMenu({
   const base: { label: string; run: () => void }[] =
     item.kind === 'deck'
       ? [
-          { label: 'Rename…', run: () => onAction('rename') },
+          { label: 'Edit…', run: () => onAction('rename') },
           { label: 'Move to…', run: () => onAction('move') },
           { label: 'Duplicate', run: () => duplicateDeck(item.id) },
           { label: 'Delete…', run: () => onAction('delete') },
@@ -113,7 +116,7 @@ export function ItemMenu({
 }
 
 const TOP = 'top'
-const fieldLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
+const fieldLabel = 'text-sm font-bold text-neutral-700'
 
 /** Rename / Move / Delete dialog for one box. `open` is separate so the content stays put while it fades out. */
 export function ItemActionDialog({
@@ -134,6 +137,8 @@ export function ItemActionDialog({
   const parent = !current ? undefined : 'cardCount' in current ? current.folderId : current.parentId
   const [newName, setNewName] = useState(name)
   const [dest, setDest] = useState(parent ?? TOP)
+  const startColor = current && 'cardCount' in current ? colorOf(current) : 'ochre'
+  const [color, setColor] = useState<DeckColor>(startColor)
   const bodyRef = useRef<HTMLDivElement>(null)
   const submitRef = useRef<HTMLButtonElement>(null)
 
@@ -142,6 +147,7 @@ export function ItemActionDialog({
     if (!open) return
     setNewName(name)
     setDest(parent ?? TOP)
+    setColor(startColor)
     requestAnimationFrame(() => {
       if (action === 'rename') return // selected below, once the input shows the name
       if (action === 'move') bodyRef.current?.querySelector<HTMLElement>('button')?.focus()
@@ -173,25 +179,28 @@ export function ItemActionDialog({
   ]
 
   const trimmed = newName.trim()
-  const disabled = action === 'rename' ? !trimmed || trimmed === name : action === 'move' ? dest === (parent ?? TOP) : false
+  const disabled = action === 'rename' ? !trimmed || (trimmed === name && color === startColor) : action === 'move' ? dest === (parent ?? TOP) : false
 
   function submit(e: FormEvent) {
     e.preventDefault()
     if (disabled || !item) return
-    if (action === 'rename') renameItem(item.kind, item.id, trimmed)
+    if (action === 'rename') {
+      if (trimmed !== name) renameItem(item.kind, item.id, trimmed)
+      if (isDeck && color !== startColor) setDeckColor(item.id, color)
+    }
     if (action === 'move') moveItem(item.kind, item.id, dest === TOP ? undefined : dest)
     if (action === 'delete') (isDeck ? deleteDeck : deleteFolder)(item.id)
     onClose()
   }
 
   const kindWord = isDeck ? 'deck' : 'folder'
-  const title = action === 'rename' ? `Rename ${kindWord}` : action === 'move' ? `Move ${kindWord}` : `Delete ${kindWord}`
+  const title = action === 'rename' ? (isDeck ? 'Edit deck' : 'Rename folder') : action === 'move' ? `Move ${kindWord}` : `Delete ${kindWord}`
   const verb = action === 'rename' ? 'Save' : action === 'move' ? 'Move' : 'Delete'
 
   let deleteText = ''
   if (action === 'delete') {
     if (isDeck) {
-      const n = deckById(item.id).cardCount
+      const n = deckById(item.id)?.cardCount ?? 0
       deleteText = `“${name}” and its ${n} ${n === 1 ? 'card' : 'cards'} will be deleted. This can’t be undone.`
     } else {
       const inside = decksIn(item.id).length + foldersIn(item.id).length
@@ -213,10 +222,11 @@ export function ItemActionDialog({
                 ref={inputRef}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="h-11 border border-neutral-300 px-3 text-base outline-none focus:border-neutral-500"
+                className="h-11 inset border-0 px-3.5 text-base outline-none focus-visible:outline-2 focus-visible:outline-ink"
               />
             </label>
           )}
+          {action === 'rename' && isDeck && <DeckColorPicker value={color} onChange={setColor} />}
           {action === 'move' && (
             <>
               <p className="text-neutral-700">
@@ -227,11 +237,11 @@ export function ItemActionDialog({
           )}
           {action === 'delete' && <p className="text-neutral-700">{deleteText}</p>}
         </div>
-        <footer className="flex items-center justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-          <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>
+        <footer className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">
+          <button type="button" onClick={onClose} className="quiet h-11 px-4 text-[15px] font-bold">
             Cancel
           </button>
-          <button ref={submitRef} type="submit" disabled={disabled} className={`h-8 ${keycapPrimaryClass}`}>
+          <button ref={submitRef} type="submit" disabled={disabled} className={`key h-11 px-6 text-[15px] ${action === 'delete' ? 'key-danger' : 'key-primary'}`}>
             {verb}
           </button>
         </footer>

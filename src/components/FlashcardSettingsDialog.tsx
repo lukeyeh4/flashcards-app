@@ -16,7 +16,7 @@ export function FlashcardSettingsFields({
   /** Horizontal padding for rows (dialog); off on the Settings page. */
   inset?: boolean
 }) {
-  const row = `flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 py-2 text-sm ${inset ? 'px-5 last:border-b-0' : ''}`
+  const row = `flex min-h-12 items-center justify-between gap-4 py-1.5 text-[15px] font-semibold ${inset ? 'px-5' : ''}`
   return (
     <div>
       <div className={row}>

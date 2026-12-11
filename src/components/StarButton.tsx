@@ -37,7 +37,7 @@ export default function StarButton({
         strokeLinejoin="round"
         onAnimationEnd={() => setPop(false)}
         className={`transition-colors duration-150 group-active:scale-90 motion-reduce:animate-none ${
-          starred ? 'fill-neutral-700 stroke-neutral-700' : 'fill-none stroke-neutral-300 group-hover:stroke-neutral-500'
+          starred ? 'fill-[#D49B2A] stroke-[#B07E1C]' : 'fill-none stroke-neutral-400 group-hover:stroke-[#B07E1C]'
         } ${pop ? 'animate-[star-pop_350ms_cubic-bezier(0.34,1.56,0.64,1)]' : ''}`}
       >
         <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.7l5.9-.9z" />

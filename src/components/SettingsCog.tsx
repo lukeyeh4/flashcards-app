@@ -1,6 +1,4 @@
-import { keycapSurfaceClass } from './Dropdown'
-
-// Square keycap icon button. The gear springs a quarter turn on hover/focus
+// Quiet icon button. The gear springs a quarter turn on hover/focus
 // (overshoot easing) and the key presses down on click. See DESIGN.md › Motion.
 export default function SettingsCog({ onClick }: { onClick: () => void }) {
   return (
@@ -10,12 +8,12 @@ export default function SettingsCog({ onClick }: { onClick: () => void }) {
       aria-haspopup="dialog"
       aria-label="Flashcard settings"
       title="Flashcard settings"
-      className={`group inline-flex size-8 flex-none items-center justify-center px-0! text-neutral-700 hover:text-neutral-900 active:translate-y-px active:border-b! ${keycapSurfaceClass}`}
+      className="quiet group size-11 flex-none"
     >
       <svg
         aria-hidden="true"
-        width="18"
-        height="18"
+        width="21"
+        height="21"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

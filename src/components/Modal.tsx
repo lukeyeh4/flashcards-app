@@ -51,10 +51,10 @@ export default function Modal({
       }}
       // A click on the backdrop lands on the dialog element itself.
       onClick={(e) => e.target === e.currentTarget && requestClose()}
-      className={`modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col open:flex ${width} border border-neutral-300 bg-white p-0 text-neutral-900`}
+      className={`modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col open:flex ${width} paper border-0 p-0 text-neutral-900`}
     >
-      <header className="flex flex-none items-center justify-between border-b border-neutral-300 px-5 py-3">
-        <h2 id={titleId} className="font-semibold">{title}</h2>
+      <header className="flex flex-none items-center justify-between px-5 pt-5 pb-1">
+        <h2 id={titleId} className="text-xl font-extrabold">{title}</h2>
         <CloseButton onClick={requestClose} />
       </header>
       {children}

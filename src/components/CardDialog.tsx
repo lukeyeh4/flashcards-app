@@ -13,7 +13,7 @@ const RichField = lazy(() => import('./RichField'))
 // Fits the window: fields grow to a cap then scroll, and the body scrolls between header and footer.
 // Closing with unsaved text asks first.
 
-const fieldLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
+const fieldLabel = 'text-sm font-bold text-neutral-700'
 const quietKey = 'h-8 px-2 text-sm text-neutral-700 hover:bg-neutral-100'
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const submitKeys = isMac ? '⌘↵' : 'Ctrl+Enter'
@@ -24,8 +24,8 @@ function FieldPlaceholder({ label, minHeight }: { label: string; minHeight: stri
   return (
     <div className="flex flex-col gap-1.5">
       <span className={fieldLabel}>{label}</span>
-      <div className="rich-field border border-neutral-300 bg-white">
-        <div className="h-[41px] border-b border-neutral-200" />
+      <div className="rich-field inset overflow-hidden">
+        <div className="h-[41px]" />
         <div className={minHeight} />
       </div>
     </div>
@@ -159,14 +159,14 @@ export default function CardDialog({
             <Select label="Deck" value={deck} options={decks.map((d) => ({ value: d.id, label: d.name }))} onChange={setDeck} placement="up" />
           </div>
         )}
-        <footer className="flex flex-none flex-wrap items-center gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+        <footer className="flex flex-none flex-wrap items-center gap-2 px-5 pt-3 pb-5">
           {step === 'discard' ? (
             <>
               <p className="flex-1 text-sm text-neutral-700">{card ? 'Discard your changes?' : 'Discard this card?'}</p>
               <button type="button" onClick={() => setStep('form')} className={`inline-flex items-center ${keycapClass}`}>
                 Keep editing
               </button>
-              <button type="submit" className={`h-8 ${keycapPrimaryClass}`}>Discard</button>
+              <button type="submit" className={`h-10 ${keycapPrimaryClass}`}>Discard</button>
             </>
           ) : (
             <>
@@ -188,11 +188,11 @@ export default function CardDialog({
               <button
                 type="button"
                 onClick={() => (step === 'delete' ? setStep('form') : !holdClose() && onClose())}
-                className={`inline-flex items-center ${keycapClass}`}
+                className="quiet h-10 px-4 text-[15px] font-bold"
               >
                 {!card && added.length > 0 && !dirty ? 'Done' : 'Cancel'}
               </button>
-              <button type="submit" disabled={step === 'form' && !ready} className={`h-8 ${keycapPrimaryClass}`}>
+              <button type="submit" disabled={step === 'form' && !ready} className={`h-10 ${keycapPrimaryClass}`}>
                 {step === 'delete' ? 'Delete' : card ? 'Save' : 'Add card'}
               </button>
             </>

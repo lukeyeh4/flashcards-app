@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CardList from '../components/CardList'
-import { keycapClass, keycapPrimaryClass } from '../components/Dropdown'
 import Modal from '../components/Modal'
 import Segmented from '../components/Segmented'
 import SetupPanel, { setupRow } from '../components/SetupPanel'
@@ -13,6 +12,7 @@ import { useStarred } from '../study/starred'
 import { useFlashcardSettings } from '../settings/flashcardSettings'
 import { useTestResults } from '../study/testResults'
 import { useStudyTimer } from '../study/studyTime'
+import NotFound from './NotFound'
 
 // Practice test: one multiple-choice question at a time, then a score panel.
 // Same language as the study page: bare header, square panels, ruled rows, one primary action.
@@ -49,6 +49,13 @@ const letters = ['A', 'B', 'C', 'D']
 
 export default function PracticeTest() {
   const set = studySet(useParams())
+  if (!set) {
+    return (
+      <div className="desk min-h-screen px-6 py-8 md:px-10">
+        <NotFound what="deck or folder" />
+      </div>
+    )
+  }
   // Keyed by deck/folder so switching starts a fresh test.
   return <Test key={set.path} set={set} />
 }
@@ -133,20 +140,20 @@ function Test({ set }: { set: StudySet }) {
   const missed = questions.filter((qq) => !correct.includes(qq)).map((qq) => qq.card)
 
   return (
-    <div className="desk flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
-      <header className="flex items-center gap-3 border-b border-neutral-300 bg-white px-6 py-3">
-        <h1 className="min-w-0 flex-1 truncate font-semibold">
-          {set.name} <span className="font-normal text-neutral-600">· Practice test</span>
+    <div className="stage flex min-h-screen flex-col text-neutral-900">
+      <header className="flex items-center gap-2 px-4 pt-4 sm:px-6">
+        <CloseButton onClick={() => navigate(deckPath)} label="Exit test" />
+        <h1 className="min-w-0 flex-1 truncate px-2 text-[17px] font-extrabold">
+          {set.name} <span className="font-semibold text-neutral-600">· Practice test</span>
         </h1>
         {started && !submitted && (
-          <span className="text-sm text-neutral-600 tabular-nums" aria-live="polite">
+          <span className="px-2 text-[15px] font-bold text-neutral-600 tabular-nums" aria-live="polite">
             {answered} / {total} answered
           </span>
         )}
-        <CloseButton onClick={() => navigate(deckPath)} label="Exit test" />
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10">
+      <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10">
         {!started ? (
           <SetupPanel
             title="Practice test"
@@ -175,28 +182,26 @@ function Test({ set }: { set: StudySet }) {
             </div>
           </SetupPanel>
         ) : submitted ? (
-          <section aria-labelledby="result-title" className="w-full max-w-lg animate-[card-in_250ms_ease-out] border border-neutral-300 bg-white motion-reduce:animate-none">
-            <header className="border-b border-neutral-300 px-5 py-3">
-              <h2 id="result-title" className="font-semibold">Test complete</h2>
-            </header>
-            <div className="px-5 py-6 text-4xl font-semibold tabular-nums">
-              {correct.length} / {total} correct
-            </div>
-            <footer className="flex flex-wrap justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+          <section aria-labelledby="result-title" className="flex w-full max-w-lg animate-[card-in_250ms_ease-out] flex-col items-center gap-2 text-center motion-reduce:animate-none">
+            <h2 id="result-title" className="text-xl font-extrabold text-neutral-600">Done</h2>
+            <p className="text-[64px] leading-none font-extrabold tracking-tight tabular-nums">
+              {correct.length} / {total}
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
               {missed.length > 0 && (
-                <button type="button" onClick={() => setMissedOpen(true)} className={`inline-flex items-center ${keycapClass}`}>
-                  View missed ({missed.length})
+                <button type="button" onClick={() => setMissedOpen(true)} className="key h-[52px] px-7 text-base">
+                  See missed ({missed.length})
                 </button>
               )}
-              <button type="button" onClick={retake} className={`h-8 ${keycapPrimaryClass}`}>
+              <button type="button" onClick={retake} className="key key-primary h-[52px] px-7 text-base">
                 Retake
               </button>
-            </footer>
+            </div>
           </section>
         ) : (
           <>
-            {/* Question navigator: joined squares; answered = filled, current = thick bottom. */}
-            <nav aria-label="Questions" className="flex flex-wrap justify-center">
+            {/* Question navigator: answered = filled dot, current = ringed. */}
+            <nav aria-label="Questions" className="flex flex-wrap justify-center gap-1">
               {questions.map((qq, i) => (
                 <button
                   key={qq.card.id}
@@ -204,23 +209,18 @@ function Test({ set }: { set: StudySet }) {
                   onClick={() => go(i)}
                   aria-current={i === index ? 'step' : undefined}
                   aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ''}`}
-                  className={`-ml-px size-8 border border-neutral-300 text-xs tabular-nums first:ml-0 ${
-                    i === index ? 'relative z-[1] border-b-2 border-neutral-400 font-semibold' : 'text-neutral-600 hover:bg-neutral-50'
-                  } ${answers[i] !== undefined ? 'bg-neutral-100' : 'bg-white'}`}
+                  className={`size-9 rounded-full text-[13px] font-bold tabular-nums ${
+                    i === index ? 'inset text-neutral-900' : answers[i] !== undefined ? 'bg-ink/15 text-neutral-800 hover:bg-ink/25' : 'text-neutral-500 hover:bg-[rgb(90_60_30/0.08)]'
+                  }`}
                 >
                   {i + 1}
                 </button>
               ))}
             </nav>
 
-            <section aria-labelledby="q-prompt" className="w-full max-w-2xl border border-neutral-300 bg-white">
-              <header className="border-b border-neutral-300 px-5 py-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                  Question {index + 1} of {total}
-                </div>
-                <h2 id="q-prompt" className="mt-1.5 text-xl font-medium leading-snug">{q.prompt}</h2>
-              </header>
-              <div role="radiogroup" aria-labelledby="q-prompt">
+            <section aria-labelledby="q-prompt" className="flex w-full max-w-2xl flex-col items-center gap-9">
+              <h2 id="q-prompt" className="text-center text-3xl leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-[46px]">{q.prompt}</h2>
+              <div role="radiogroup" aria-labelledby="q-prompt" className="grid w-full grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
                 {q.choices.map((choice, i) => {
                   const on = answers[index] === i
                   return (
@@ -230,46 +230,42 @@ function Test({ set }: { set: StudySet }) {
                       role="radio"
                       aria-checked={on}
                       onClick={() => choose(i)}
-                      className={`flex min-h-12 w-full items-center gap-3 border-b border-neutral-200 px-5 py-2.5 text-left text-sm last:border-b-0 ${
-                        on ? 'bg-neutral-100 font-medium' : 'hover:bg-neutral-50'
-                      }`}
+                      className={`key min-h-[68px] justify-start! gap-3.5! px-4 py-3 text-left text-[17px] font-semibold! ${on ? 'outline-3 outline-offset-2 outline-ink' : ''}`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`flex size-6 flex-none items-center justify-center border text-xs font-semibold ${
-                          on ? 'border-ink-edge bg-ink text-white' : 'border-neutral-300 text-neutral-600'
-                        }`}
+                        className={`flex size-8 flex-none items-center justify-center rounded-[9px] text-sm font-extrabold ${on ? 'bg-ink text-white' : 'inset text-neutral-600'}`}
                       >
                         {letters[i]}
                       </span>
-                      {choice}
+                      <span className="[overflow-wrap:anywhere]">{choice}</span>
                     </button>
                   )
                 })}
               </div>
-              <footer className="flex items-center gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-                <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className={`inline-flex items-center ${keycapClass} disabled:opacity-40`}>
+              <div className="flex w-full items-center gap-3">
+                <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="quiet h-11 px-4 text-[15px] font-bold disabled:opacity-35">
                   Previous
                 </button>
                 <span className="flex-1" />
                 {isLast ? (
-                  <button type="button" onClick={() => submit()} className={`h-8 ${keycapPrimaryClass}`}>
+                  <button type="button" onClick={() => submit()} className="key key-primary h-12 px-8 text-base">
                     Submit
                   </button>
                 ) : (
-                  <button type="button" onClick={() => go(index + 1)} className={`inline-flex items-center ${keycapClass}`}>
+                  <button type="button" onClick={() => go(index + 1)} className={`key h-12 px-8 text-base ${answers[index] !== undefined ? 'key-primary' : ''}`}>
                     Next
                   </button>
                 )}
-              </footer>
+              </div>
             </section>
           </>
         )}
       </main>
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed questions" width="max-w-md">
-        <div className="max-h-80 overflow-y-auto">
-          <CardList cards={missed} />
+        <div className="max-h-96 overflow-y-auto px-5 pt-3 pb-4">
+          <CardList columns="" cards={missed} />
         </div>
       </Modal>
     </div>

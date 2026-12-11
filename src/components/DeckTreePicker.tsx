@@ -64,7 +64,7 @@ export default function DeckTreePicker({
     return (
       <li key={n.id}>
         <div
-          className={`flex items-center gap-2 border-b border-neutral-200 py-1.5 pr-1 text-sm ${count === 0 ? 'text-neutral-500' : ''}`}
+          className={`flex items-center gap-2 rounded-lg py-1.5 pr-1 text-sm hover:bg-neutral-100 ${count === 0 ? 'text-neutral-500' : ''}`}
           style={{ paddingLeft: depth * 20 }}
         >
           {hasChildren ? (
@@ -126,21 +126,21 @@ export default function DeckTreePicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <label className="flex h-8 flex-1 items-center gap-2 border border-neutral-300 px-2 text-sm">
+        <label className="inset flex h-10 flex-1 items-center gap-2 px-3 text-sm">
           <span className="sr-only">Search decks</span>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-4-4" />
           </svg>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search decks and sections" className="min-w-0 flex-1 outline-none" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search decks and sections" className="min-w-0 flex-1 bg-transparent outline-none" />
         </label>
-        <button type="button" onClick={() => onChange(new Set())} className="h-8 px-2 text-sm text-neutral-700 hover:bg-neutral-100">
+        <button type="button" onClick={() => onChange(new Set())} className="quiet h-10 px-3 text-sm font-bold">
           Clear
         </button>
       </div>
-      <ul aria-label="Decks" className="max-h-60 overflow-y-auto border-t border-neutral-200">
+      <ul aria-label="Decks" className="max-h-60 overflow-y-auto">
         {visible.length > 0 && (
-          <li className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 py-1.5 pr-1 text-sm">
+          <li className="flex items-center gap-2 py-1.5 pr-1 text-sm font-bold">
             <span className="size-5 flex-none" />
             <label className="flex flex-1 cursor-pointer items-center gap-2.5">
               <input

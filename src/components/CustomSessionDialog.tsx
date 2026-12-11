@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { keycapClass, keycapPrimaryClass } from './Dropdown'
+import { keycapPrimaryClass } from './Dropdown'
 import Modal from './Modal'
 import DeckTreePicker, { leafIds, selectedCardIds } from './DeckTreePicker'
 import Select, { type SelectOption } from './Select'
-import { cardById, getDeckTree, missedLastSession } from '../data/sample'
+import { cardById, getDeckTree, missedLastSession, reviewsByCard } from '../data/sample'
 import { useStarred } from '../study/starred'
 import { shuffled } from '../study/session'
 import { useFlashcardSettings, type Front } from '../settings/flashcardSettings'
@@ -14,18 +14,17 @@ export type { Front }
 export type SessionConfig = { ids: string[]; front: Front; repeatMissed: boolean; shuffled: boolean }
 
 type Sorting = 'shuffled' | 'deck' | 'weakest' | 'recent'
-type Repetition = 'once' | 'repeat-missed' | 'spaced'
+type Repetition = 'once' | 'repeat-missed'
 
 const sortingOptions: SelectOption<Sorting>[] = [
   { value: 'shuffled', label: 'Shuffled' },
   { value: 'deck', label: 'Deck order' },
   { value: 'weakest', label: 'Weakest first' },
-  { value: 'recent', label: 'Least recently studied', disabled: true },
+  { value: 'recent', label: 'Least recently studied' },
 ]
 const repetitionOptions: SelectOption<Repetition>[] = [
   { value: 'once', label: 'Once through' },
   { value: 'repeat-missed', label: 'Repeat missed until correct' },
-  { value: 'spaced', label: 'Spaced repetition', disabled: true },
 ]
 const frontOptions: SelectOption<Front>[] = [
   { value: 'term', label: 'Term' },
@@ -39,9 +38,15 @@ function weakness(id: string): number {
   return status === 'Learning' ? 1 : status === 'New' ? 2 : 3
 }
 
+/** When the card was last answered; never-studied cards sort first. */
+function lastAnswered(id: string): number {
+  return reviewsByCard.get(id)?.at(-1)?.at ?? 0
+}
+
 function sortIds(ids: string[], sorting: Sorting): string[] {
   if (sorting === 'shuffled') return shuffled(ids)
   if (sorting === 'weakest') return [...ids].sort((a, b) => weakness(a) - weakness(b))
+  if (sorting === 'recent') return [...ids].sort((a, b) => lastAnswered(a) - lastAnswered(b))
   return ids
 }
 
@@ -54,9 +59,9 @@ const includeOptions: { value: Include; label: string; test: (id: string, starre
   { value: 'starred', label: 'Starred', test: (id, starred) => starred.has(id) },
 ]
 
-const sectionLabel = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
+const sectionLabel = 'text-sm font-bold text-neutral-700'
 
-const keycapPrimary = `h-8 ${keycapPrimaryClass}`
+const keycapPrimary = `h-10 ${keycapPrimaryClass}`
 
 export default function CustomSessionDialog({
   open,
@@ -105,18 +110,18 @@ export default function CustomSessionDialog({
   return (
     <Modal open={open} onClose={onClose} title="Custom study session">
 
-      <section aria-labelledby="cs-decks" className="flex flex-col gap-3 border-b border-neutral-200 px-5 py-4">
+      <section aria-labelledby="cs-decks" className="flex flex-col gap-3 px-5 py-4">
         <h3 id="cs-decks" className={sectionLabel}>Decks</h3>
         {/* Include filter: joined square segments; it changes the counts in the tree below. */}
-        <div role="group" aria-label="Include" className="flex">
-          {includeOptions.map((o, i) => (
+        <div role="group" aria-label="Include" className="inset flex gap-1 p-1">
+          {includeOptions.map((o) => (
             <button
               key={o.value}
               type="button"
               aria-pressed={include === o.value}
               onClick={() => setInclude(o.value)}
-              className={`h-8 flex-1 whitespace-nowrap border border-neutral-300 px-2 text-xs ${i > 0 ? '-ml-px' : ''} ${
-                include === o.value ? 'relative z-[1] border-b-2 border-neutral-400 bg-neutral-100 font-semibold' : 'text-neutral-700 hover:bg-neutral-50'
+              className={`h-8 flex-1 whitespace-nowrap rounded-[9px] px-2 text-sm font-bold ${
+                include === o.value ? 'bg-linear-to-b from-white to-neutral-100 text-neutral-900 shadow-[0_2px_0_var(--n-key-edge),0_3px_6px_rgb(60_40_15/0.15)]' : 'text-neutral-600 hover:text-neutral-900'
               }`}
             >
               {o.label}
@@ -139,11 +144,11 @@ export default function CustomSessionDialog({
         <Select label="Front" value={front} options={frontOptions} onChange={setFront} placement="up" />
       </div>
 
-      <footer className="flex items-center gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
+      <footer className="flex items-center gap-2 px-5 pt-3 pb-5">
         <span className="flex-1 text-sm text-neutral-600" aria-live="polite">
           {total} {total === 1 ? 'card' : 'cards'} selected
         </span>
-        <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>Cancel</button>
+        <button type="button" onClick={onClose} className="quiet h-10 px-4 text-[15px] font-bold">Cancel</button>
         <button type="button" onClick={start} disabled={total === 0} className={keycapPrimary}>Start session</button>
       </footer>
     </Modal>

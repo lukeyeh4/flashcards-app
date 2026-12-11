@@ -44,7 +44,7 @@ export default function StartPanel({
       count={{ n: ids.length, noun: 'card' }}
       onStart={() => onStart(ids)}
       footerLeft={
-        <button type="button" onClick={onMoreOptions} className="h-8 px-2 text-sm text-neutral-700 hover:bg-neutral-100">
+        <button type="button" onClick={onMoreOptions} className="quiet h-11 px-3 text-[15px] font-bold">
           More options
         </button>
       }

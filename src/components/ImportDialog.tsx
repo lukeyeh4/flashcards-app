@@ -14,7 +14,7 @@ import Switch from './Switch'
 
 const TOP = 'top'
 const PREVIEW_ROWS = 5
-const label = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
+const label = 'text-sm font-bold text-neutral-700'
 
 export default function ImportDialog({
   open,
@@ -137,8 +137,8 @@ export default function ImportDialog({
               onDrop={onDrop}
               spellCheck={false}
               placeholder={'Paste or drop a file. One card per line:\nMayflower Compact\t1620 agreement for self-government\nJamestown - First permanent English settlement'}
-              className={`h-36 resize-y border bg-white px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-neutral-500 ${
-                dragging ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-300'
+              className={`inset h-36 resize-y px-3.5 py-2.5 font-mono text-sm leading-relaxed outline-none focus-visible:outline-2 focus-visible:outline-ink ${
+                dragging ? 'outline-2 outline-dashed outline-ink' : ''
               }`}
             />
             {error && (
@@ -170,8 +170,8 @@ export default function ImportDialog({
               </div>
 
               {/* Preview: first few cards, term | definition. */}
-              <div className="border border-neutral-300 bg-white">
-                <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-1.5">
+              <div className="inset overflow-hidden">
+                <div className="flex items-center justify-between px-4 pt-2.5 pb-1">
                   <span className={label}>
                     {cards.length} {cards.length === 1 ? 'card' : 'cards'}
                   </span>
@@ -186,7 +186,7 @@ export default function ImportDialog({
                 ) : (
                   <ol className="text-sm">
                     {cards.slice(0, PREVIEW_ROWS).map((c, i) => (
-                      <li key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-neutral-200 px-4 py-2 last:border-b-0">
+                      <li key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 py-1.5">
                         <span className="truncate font-medium" title={c.front}>{c.front}</span>
                         <span className="truncate text-neutral-700" title={c.back}>{c.back}</span>
                       </li>
@@ -206,18 +206,18 @@ export default function ImportDialog({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Progressive Era"
-                  className="h-11 border border-neutral-300 bg-white px-3 text-base outline-none focus:border-neutral-500"
+                  className="h-11 inset border-0 px-3.5 text-base outline-none focus-visible:outline-2 focus-visible:outline-ink"
                 />
               </label>
               <Select label="Folder" value={folder} options={folderOptions} onChange={setFolder} />
             </div>
           )}
         </div>
-        <footer className="flex items-center justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-          <button type="button" onClick={onClose} className={`inline-flex items-center ${keycapClass}`}>
+        <footer className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">
+          <button type="button" onClick={onClose} className="quiet h-10 px-4 text-[15px] font-bold">
             Cancel
           </button>
-          <button type="submit" disabled={!ready} className={`h-8 ${keycapPrimaryClass}`}>
+          <button type="submit" disabled={!ready} className={`h-10 ${keycapPrimaryClass}`}>
             {cards.length ? `Import ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}` : 'Import'}
           </button>
         </footer>

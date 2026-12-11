@@ -1,12 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { db, persist, type Grade, type Review, type StoredCard, type StoredDeck, type StoredFolder } from './db'
+import { db, persist, removeSampleData, requestPersistentStorage, type Grade, type Review, type StoredCard, type StoredDeck, type StoredFolder } from './db'
+import type { DeckColor } from './deckColors'
 
 // The app's data, held in memory and read synchronously by pages. loadData() fills it from
 // IndexedDB before the app renders; every edit below also writes through to the database.
-
-export const currentClass = { name: 'AP US History', short: 'AP' }
-
-export const tags = ['colonial', 'revolution', 'civil war', 'exam prep']
 
 export type CardStatus = 'New' | 'Learning' | 'Known'
 
@@ -29,7 +26,7 @@ export const decks: Deck[] = []
 export const folders: Folder[] = []
 export const cardById = new Map<string, Card>()
 /** Each card's answers, oldest first. */
-const reviewsByCard = new Map<string, Review[]>()
+export const reviewsByCard = new Map<string, Review[]>()
 /** Cards whose latest answer was Missed. */
 export const missedLastSession = new Set<string>()
 let nextPos = 0
@@ -59,7 +56,7 @@ function makeDeck(s: StoredDeck): Deck {
   }
 }
 
-const storedDeck = ({ id, name, tag, folderId, lastStudiedAt, pos }: Deck): StoredDeck => ({ id, name, tag, folderId, lastStudiedAt, pos })
+const storedDeck = ({ id, name, tag, folderId, lastStudiedAt, pos, color }: Deck): StoredDeck => ({ id, name, tag, folderId, lastStudiedAt, pos, color })
 const storedCard = ({ id, deckId, front, back, frontHtml, backHtml, type, tags, pos }: Card): StoredCard => ({ id, deckId, front, back, frontHtml, backHtml, type, tags, pos })
 const storedFolder = ({ id, name, parentId, pos }: Folder): StoredFolder => ({ id, name, parentId, pos })
 
@@ -73,6 +70,8 @@ function updateStatus(cardId: string) {
 
 /** Reads everything from IndexedDB into memory. Call once, before rendering. */
 export async function loadData() {
+  requestPersistentStorage()
+  await removeSampleData()
   const [ds, fs, cs, rs] = await Promise.all([
     db.decks.orderBy('pos').toArray(),
     db.folders.orderBy('pos').toArray(),
@@ -95,8 +94,8 @@ export function cardsForDeck(deckId: string): Card[] {
   return allCards.filter((c) => c.deckId === deckId)
 }
 
-export function deckById(id: string | undefined): Deck {
-  return decks.find((d) => d.id === id) ?? decks[0]
+export function deckById(id: string | undefined): Deck | undefined {
+  return decks.find((d) => d.id === id)
 }
 
 /** A url-safe id from a name, not already `taken`. */
@@ -108,9 +107,9 @@ function uniqueSlug(name: string, fallback: string, taken: (id: string) => boole
 }
 
 /** Add an empty deck. The id is a slug of the name, made unique. */
-export function addDeck(name: string, folderId?: string): Deck {
+export function addDeck(name: string, folderId?: string, color?: DeckColor): Deck {
   const id = uniqueSlug(name, 'deck', (x) => x === 'folder' || decks.some((d) => d.id === x))
-  const deck = makeDeck({ id, name, tag: '', folderId, pos: nextPos++ })
+  const deck = makeDeck({ id, name, tag: '', folderId, pos: nextPos++, color })
   decks.push(deck)
   persist(() => db.decks.put(storedDeck(deck)))
   changed()
@@ -198,6 +197,14 @@ export function renameItem(kind: 'deck' | 'folder', id: string, name: string) {
   changed()
 }
 
+export function setDeckColor(id: string, color: DeckColor) {
+  const deck = decks.find((d) => d.id === id)
+  if (!deck) return
+  deck.color = color
+  persist(() => db.decks.put(storedDeck(deck)))
+  changed()
+}
+
 /** Move into `to` (top level when undefined). A folder can't move into itself or its subfolders. */
 export function moveItem(kind: 'deck' | 'folder', id: string, to?: string) {
   if (kind === 'deck') {
@@ -217,9 +224,10 @@ export function moveItem(kind: 'deck' | 'folder', id: string, to?: string) {
 }
 
 /** Copy a deck and its cards into the same folder, named "… (copy)". The copy starts unstudied. */
-export function duplicateDeck(id: string): Deck {
+export function duplicateDeck(id: string): Deck | undefined {
   const source = deckById(id)
-  const copy = addDeck(`${source.name} (copy)`, source.folderId)
+  if (!source) return undefined
+  const copy = addDeck(`${source.name} (copy)`, source.folderId, source.color)
   const copies = cardsForDeck(source.id).map((c, i): Card => ({ ...c, id: `${copy.id}:${i + 1}`, deckId: copy.id, status: 'New', pos: nextPos++ }))
   copies.forEach((card) => {
     allCards.push(card)
@@ -355,13 +363,15 @@ export function decksUnder(folderId?: string): Deck[] {
 /** What a study/test session runs on: one deck, or every card in a folder (subfolders included). */
 export type StudySet = { kind: 'deck' | 'folder'; id: string; name: string; cards: Card[]; deckIds: string[]; /** Its page (exit goes here). */ path: string }
 
-export function studySet(params: { deckId?: string; folderId?: string }): StudySet {
+/** Undefined when the deck or folder doesn't exist (deleted, or an old link). */
+export function studySet(params: { deckId?: string; folderId?: string }): StudySet | undefined {
   const folder = folderById(params.folderId)
   if (folder) {
     const ds = decksUnder(folder.id)
     return { kind: 'folder', id: folder.id, name: folder.name, cards: ds.flatMap((x) => cardsForDeck(x.id)), deckIds: ds.map((x) => x.id), path: `/decks/folder/${folder.id}` }
   }
   const deck = deckById(params.deckId)
+  if (!deck) return undefined
   return { kind: 'deck', id: deck.id, name: deck.name, cards: cardsForDeck(deck.id), deckIds: [deck.id], path: `/decks/${deck.id}` }
 }
 
@@ -371,28 +381,11 @@ export function folderPath(id: string | undefined): Folder[] {
   return f ? [...folderPath(f.parentId), f] : []
 }
 
-// --- Subcategories (deck → section) and per-card study history, for the custom session picker ---
+// --- Deck tree for the custom session picker ---
 
 export type TreeNode = { id: string; name: string; cardIds: string[]; children: TreeNode[] }
 
-const sections: Record<string, Record<string, string[]>> = {
-  'colonial-america': { Settlements: ['c1', 'c2', 'c4'], 'Society & Religion': ['c3'], 'Conflict & Policy': ['c5', 'c6'] },
-  revolution: { 'Road to Revolution': ['r1', 'r2'], 'The War': ['r3'], 'Founding Documents': ['r4', 'r5'] },
-  'civil-war': { 'Sectional Crisis': ['w1', 'w2'], 'The War': ['w3'], Reconstruction: ['w4', 'w5'] },
-  'gilded-age': { 'Industry & Labor': ['g2', 'g4'], 'Politics & Reform': ['g1', 'g3'] },
-}
-
-/** Decks (with their sections) as a tree, built from the current decks. */
+/** Decks as a tree (one level: decks, each with its cards), built from the current decks. */
 export function getDeckTree(): TreeNode[] {
-  return decks.map((d) => {
-    const children = Object.entries(sections[d.id] ?? {}).map(([name, cardIds]) => ({
-      id: `${d.id}/${name}`,
-      name,
-      cardIds,
-      children: [],
-    }))
-    const cardIds = children.length ? children.flatMap((c) => c.cardIds) : cardsForDeck(d.id).map((c) => c.id)
-    return { id: d.id, name: d.name, cardIds, children }
-  })
+  return decks.map((d) => ({ id: d.id, name: d.name, cardIds: cardsForDeck(d.id).map((c) => c.id), children: [] }))
 }
-export const starredCards = new Set(['c5', 'w5', 'r2'])

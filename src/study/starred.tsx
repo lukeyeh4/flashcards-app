@@ -1,16 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { starredCards } from '../data/sample'
 
-// Starred card ids, shared app-wide and saved in localStorage (seeded from sample data).
+// Starred card ids, shared app-wide and saved in localStorage (starts empty).
 
 const KEY = 'starred-cards'
 
 function load(): Set<string> {
   try {
     const saved = localStorage.getItem(KEY)
-    return new Set(saved ? (JSON.parse(saved) as string[]) : starredCards)
+    return new Set(saved ? (JSON.parse(saved) as string[]) : [])
   } catch {
-    return new Set(starredCards)
+    return new Set<string>()
   }
 }
 

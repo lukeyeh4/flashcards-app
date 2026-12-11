@@ -14,7 +14,7 @@ export default function SearchField({
   className?: string
 }) {
   return (
-    <label className={`flex h-8 items-center gap-2 border border-neutral-300 bg-white px-2 text-sm focus-within:border-neutral-500 ${className}`}>
+    <label className={`inset flex h-10 items-center gap-2 px-3 text-sm focus-within:outline-2 focus-within:outline-ink ${className}`}>
       <span className="sr-only">{label}</span>
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500">
         <circle cx="11" cy="11" r="7" />

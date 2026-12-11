@@ -6,27 +6,26 @@ import Segmented from '../components/Segmented'
 import Switch from '../components/Switch'
 import { defaultFlashcardSettings, useFlashcardSettings, type FlashcardSettings } from '../settings/flashcardSettings'
 
-// Settings: sticky section menu (scroll-spy) + search across every row. Rows work, except Appearance
-// placeholders marked Soon (muted, inert).
+// Settings: sticky section menu (scroll-spy) + search across every row.
 // Session-only options (Repeat missed, Flip animation) live in the study cog, not here.
 // See DESIGN.md › Settings page.
 
-const sectionTitle = 'text-xl font-semibold'
-const box = 'border border-neutral-300 bg-white'
-const rowClass = 'row flex min-h-12 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-2 text-sm'
-const groupLabel = 'border-b border-neutral-200 bg-neutral-50 px-5 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600'
-const quietKey = `inline-flex items-center ${keycapClass} active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-40`
+const sectionTitle = 'text-[22px] font-extrabold tracking-tight'
+const box = 'paper py-2'
+const rowClass = 'flex min-h-12 items-center justify-between gap-4 px-6 py-1.5 text-[15px] font-semibold'
+const groupLabel = 'px-6 pt-4 pb-1 text-sm font-bold text-neutral-600'
+const quietKey = `inline-flex items-center ${keycapClass} disabled:pointer-events-none disabled:opacity-40`
 
 /** Everything the app saves in localStorage (dev-only keys excluded). */
 const SAVED_KEYS = ['flashcard-settings', 'starred-cards', 'test-results', 'study-time', 'study-days']
 
-type Row = { label: string; keywords?: string; group?: string; control: ReactNode; /** Not built yet: muted, “Soon”, control inert. */ soon?: boolean }
+type Row = { label: string; keywords?: string; group?: string; control: ReactNode}
 type Section = { id: string; title: string; rows: Row[]; /** Settings a section's Reset puts back. */ resets?: (keyof FlashcardSettings)[] }
 
 /** A key drawn as a small square keycap. */
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center border border-b-2 border-neutral-300 bg-white px-1.5 font-sans text-xs font-medium text-neutral-800">
+    <kbd className="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-linear-to-b from-white to-neutral-100 px-1.5 font-sans text-xs font-bold text-neutral-800 shadow-[0_2px_0_var(--n-key-edge)]">
       {children}
     </kbd>
   )
@@ -124,36 +123,6 @@ export default function Settings() {
               options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'System' }]}
             />
           ),
-        },
-        {
-          label: 'Accent colour',
-          keywords: 'color highlight',
-          soon: true,
-          control: (
-            <span className="flex gap-1.5">
-              {['bg-neutral-800', 'bg-blue-600', 'bg-emerald-600', 'bg-amber-500', 'bg-violet-600'].map((c, i) => (
-                <span key={c} className={`size-5 border ${i === 0 ? 'border-neutral-900 outline-2 outline-offset-1 outline-neutral-400' : 'border-transparent'} ${c}`} />
-              ))}
-            </span>
-          ),
-        },
-        {
-          label: 'Font',
-          keywords: 'typeface interface text',
-          soon: true,
-          control: <Segmented label="Font" value="inter" onChange={() => {}} options={[{ value: 'inter', label: 'Inter' }, { value: 'system', label: 'System' }, { value: 'serif', label: 'Serif' }]} />,
-        },
-        {
-          label: 'Density',
-          keywords: 'compact spacing comfortable',
-          soon: true,
-          control: <Segmented label="Density" value="comfortable" onChange={() => {}} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />,
-        },
-        {
-          label: 'Deck style',
-          keywords: 'cards boxes index card flashcard decks look',
-          soon: true,
-          control: <Segmented label="Deck style" value="flashcard" onChange={() => {}} options={[{ value: 'flashcard', label: 'Flashcard' }, { value: 'index', label: 'Index card' }, { value: 'list', label: 'List' }]} />,
         },
       ],
     },
@@ -289,7 +258,7 @@ export default function Settings() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end gap-3">
-        <h1 className="flex-1 basis-full text-3xl font-bold sm:basis-0">Settings</h1>
+        <h1 className="flex-1 basis-full text-[40px] leading-tight font-extrabold tracking-[-0.025em] sm:basis-0">Settings</h1>
         <div ref={searchWrap} className="w-full sm:w-72">
           <SearchField label="Search settings" value={query} onChange={setQuery} className="w-full" />
         </div>
@@ -305,8 +274,8 @@ export default function Settings() {
                   href={`#settings-${sec.id}`}
                   onClick={() => setActive(sec.id)}
                   aria-current={active === sec.id ? 'true' : undefined}
-                  className={`flex h-10 items-center border-l-2 px-3 text-sm ${
-                    active === sec.id ? 'nav-active border-neutral-900 bg-neutral-100 font-semibold' : 'border-transparent text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                  className={`flex h-10 items-center rounded-[11px] px-3.5 text-[15px] ${
+                    active === sec.id ? 'inset font-bold text-neutral-900' : 'font-medium text-neutral-600 hover:text-neutral-900'
                   }`}
                 >
                   <span className="nav-label">{sec.title}</span>
@@ -338,20 +307,10 @@ export default function Settings() {
                 <div className={box}>
                   {sec.rows.map((r, i) => (
                     <div key={`${r.group}-${r.label}`}>
-                      {r.group && r.group !== sec.rows[i - 1]?.group && <h3 className={`${groupLabel} ${i ? 'border-t' : ''}`}>{r.group}</h3>}
-                      <div className={`${rowClass} ${i === sec.rows.length - 1 || (sec.rows[i + 1]?.group && sec.rows[i + 1].group !== r.group) ? 'border-b-0' : ''}`}>
-                        <span className={r.soon ? 'text-neutral-500' : ''}>{r.label}</span>
-                        {r.soon ? (
-                          <span className="flex items-center gap-3">
-                            <span className="border border-neutral-300 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Soon</span>
-                            {/* Shown for its shape only: not focusable or clickable. */}
-                            <span inert className="opacity-40">
-                              {r.control}
-                            </span>
-                          </span>
-                        ) : (
-                          r.control
-                        )}
+                      {r.group && r.group !== sec.rows[i - 1]?.group && <h3 className={groupLabel}>{r.group}</h3>}
+                      <div className={`${rowClass} ${i === sec.rows.length - 1 || (sec.rows[i + 1]?.group && sec.rows[i + 1].group !== r.group) ? '' : ''}`}>
+                        <span>{r.label}</span>
+                        {r.control}
                       </div>
                     </div>
                   ))}
@@ -364,8 +323,8 @@ export default function Settings() {
 
       <Modal open={clearOpen} onClose={() => setClearOpen(false)} title="Clear saved data" width="max-w-md">
         <p className="px-5 py-4 text-sm text-neutral-700">Stars, test results, study time and settings in this browser will be deleted. Download a backup first to keep them.</p>
-        <footer className="flex items-center justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-          <button type="button" onClick={() => setClearOpen(false)} className={`inline-flex items-center ${keycapClass}`}>
+        <footer className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">
+          <button type="button" onClick={() => setClearOpen(false)} className="quiet h-10 px-4 text-[15px] font-bold">
             Cancel
           </button>
           <button
@@ -374,7 +333,7 @@ export default function Settings() {
               SAVED_KEYS.forEach((k) => localStorage.removeItem(k))
               location.reload()
             }}
-            className={`h-8 ${keycapPrimaryClass}`}
+            className={`h-10 ${keycapPrimaryClass}`}
           >
             Clear
           </button>
@@ -383,8 +342,8 @@ export default function Settings() {
 
       <Modal open={restoreError} onClose={() => setRestoreError(false)} title="Couldn’t restore" width="max-w-md">
         <p className="px-5 py-4 text-sm text-neutral-700">That file isn’t a flashcards backup. Choose a file made with Download.</p>
-        <footer className="flex items-center justify-end gap-2 border-t border-neutral-300 bg-neutral-50 px-5 py-3">
-          <button type="button" onClick={() => setRestoreError(false)} className={`h-8 ${keycapPrimaryClass}`}>
+        <footer className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">
+          <button type="button" onClick={() => setRestoreError(false)} className={`h-10 ${keycapPrimaryClass}`}>
             OK
           </button>
         </footer>

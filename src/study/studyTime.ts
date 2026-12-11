@@ -1,8 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { decks } from '../data/sample'
 
 // Time spent studying (flashcards + practice tests), seconds per local day, saved in localStorage
-// (seeded with a few samples, like test results). Per day we also keep seconds per deck/folder and
+// (starts empty). Per day we also keep seconds per deck/folder and
 // cards graded, for the Stats calendar's day details.
 
 /** "2026-12-09" → seconds studied that day. */
@@ -27,47 +26,23 @@ export function dayKey(daysAgo = 0): string {
   return keyOf(d)
 }
 
-function samples(): StudyLog {
-  const minutes = [0, 35, 20, 0, 50, 15, 40, 0, 25, 30, 45, 0, 10, 55, 20, 0, 0, 30, 40, 25, 0, 15, 60, 35, 0, 20, 45, 30, 0, 10]
-  return Object.fromEntries(
-    Array.from({ length: 70 }, (_, i) => [dayKey(i + 1), minutes[i % minutes.length] * 60] as const).filter(([, s]) => s),
-  )
-}
-
 function load(): StudyLog {
   try {
     const saved = localStorage.getItem(KEY)
-    return saved ? (JSON.parse(saved) as StudyLog) : samples()
+    return saved ? (JSON.parse(saved) as StudyLog) : {}
   } catch {
-    return samples()
+    return {}
   }
 }
 
 let log = load()
 
-/** Sample breakdowns for logged days: one or two decks, about 1.4 cards a minute, a quarter missed. */
-function sampleDetails(totals: StudyLog): Record<string, DayDetail> {
-  const ids = decks.map((d) => d.id)
-  return Object.fromEntries(
-    Object.entries(totals).map(([day, secs]) => {
-      const n = Number(day.slice(-2))
-      const a = ids[n % ids.length]
-      const b = ids[(n + 1) % ids.length]
-      const split = n % 3 === 0 ? 1 : 0.6
-      const sets = split === 1 ? { [a]: secs } : { [a]: Math.round(secs * split), [b]: secs - Math.round(secs * split) }
-      const cards = Math.round((secs / 60) * 1.4)
-      const missed = Math.round(cards / 4)
-      return [day, { sets, got: cards - missed, missed }]
-    }),
-  )
-}
-
 function loadDetails(): Record<string, DayDetail> {
   try {
     const saved = localStorage.getItem(DETAIL_KEY)
-    return saved ? (JSON.parse(saved) as Record<string, DayDetail>) : sampleDetails(log)
+    return saved ? (JSON.parse(saved) as Record<string, DayDetail>) : {}
   } catch {
-    return sampleDetails(log)
+    return {}
   }
 }
 

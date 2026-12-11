@@ -174,7 +174,7 @@ function Panel({ picking, setPicking, reset }: { picking: boolean; setPicking: (
       {open && (
         <div className="w-80 border border-neutral-800 bg-white">
           <div className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2">
-            <span className="flex-1 text-xs font-semibold uppercase tracking-wide text-neutral-600">Variants · dev</span>
+            <span className="flex-1 text-sm font-bold text-neutral-700">Variants · dev</span>
             <button type="button" onClick={reset} className={`${key} bg-white hover:bg-neutral-100`}>
               Reset
             </button>

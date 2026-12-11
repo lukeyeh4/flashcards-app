@@ -10,8 +10,8 @@ import { CloseButton } from './XIcon'
 // Stats › Time studied designs. `OptionC` (calendar) is in use; the rest are candidates, switchable in dev via <Variant>
 // (src/dev/variants.tsx) and compared side by side at /design/time.
 
-const eyebrow = 'text-xs font-semibold uppercase tracking-wide text-neutral-600'
-const box = 'border border-neutral-300 bg-white'
+const eyebrow = 'text-sm font-bold text-neutral-700'
+const box = 'paper overflow-hidden'
 
 /** "This week" / "Last week", else the period's own title. */
 function relativeTitle(view: View, offset: number, title: string) {
@@ -140,7 +140,7 @@ export function OptionB({ log }: { log: StudyLog }) {
   const p = usePeriod(log)
   return (
     <div className={box}>
-      <div role="tablist" aria-label="Range" className="flex border-b border-neutral-300">
+      <div role="tablist" aria-label="Range" className="flex">
         {(['week', 'month', 'year'] as const).map((v) => (
           <button
             key={v}
@@ -176,11 +176,11 @@ function TotalsStrip({ log }: { log: StudyLog }) {
     ['All time', Object.values(log).reduce((a, s) => a + s, 0)],
   ] as const
   return (
-    <dl className="grid grid-cols-3 border-b border-neutral-300">
-      {time.map(([label, s], i) => (
-        <div key={label} className={`border-neutral-300 px-4 py-3 ${i ? 'border-l' : ''}`}>
+    <dl className="grid grid-cols-3 px-2 pt-3">
+      {time.map(([label, s]) => (
+        <div key={label} className="px-4 py-3">
           <dt className={eyebrow}>{label}</dt>
-          <dd className="mt-1 text-2xl font-semibold tabular-nums">{formatDuration(s)}</dd>
+          <dd className="mt-1 text-[28px] leading-tight font-extrabold tabular-nums">{formatDuration(s)}</dd>
         </div>
       ))}
     </dl>
@@ -290,7 +290,7 @@ export function OptionC({ log }: { log: StudyLog }) {
                     aria-label={`${longDate(c.day)}: ${formatDuration(c.seconds)}`}
                     title={`${longDate(c.day)}: ${formatDuration(c.seconds)}`}
                     onClick={() => setSelected(isSelected ? undefined : c.key)}
-                    className={`aspect-square cursor-pointer ${shade(c.seconds)} ${ring} focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-900`}
+                    className={`aspect-square cursor-pointer rounded-[5px] ${shade(c.seconds)} ${ring} focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-900`}
                   />
                 )
               })}
@@ -300,7 +300,7 @@ export function OptionC({ log }: { log: StudyLog }) {
         <div aria-hidden="true" className={`flex items-center justify-end gap-1 ${label}`}>
           <span className="mr-1">0m</span>
           {calendarLevels.map((l) => (
-            <span key={l.fill} className={`size-3 ${l.fill}`} />
+            <span key={l.fill} className={`size-3 rounded-[3px] ${l.fill}`} />
           ))}
           <span className="ml-1">1h+</span>
         </div>
@@ -318,7 +318,7 @@ function setInfo(id: string): { name: string; to?: string } {
   return deck ? { name: deck.name, to: `/decks/${id}` } : { name: 'Deleted deck' }
 }
 
-const detailLabel = 'border-b border-neutral-200 bg-neutral-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600'
+const detailLabel = 'px-4 pt-3 pb-1 text-sm font-bold text-neutral-700'
 
 /** One day: total, cards graded, time per deck, tests taken. */
 function DayDetails({ dayKey: key, seconds, onClose }: { dayKey: string; seconds: number; onClose: () => void }) {
@@ -331,8 +331,8 @@ function DayDetails({ dayKey: key, seconds, onClose }: { dayKey: string; seconds
   const cards = detail.got + detail.missed
 
   return (
-    <section aria-label={date} className="border-t border-neutral-300">
-      <header className="flex items-center gap-3 border-b border-neutral-300 py-2 pr-2 pl-4">
+    <section aria-label={date} className="mx-4 mb-4 rounded-xl bg-neutral-50">
+      <header className="flex items-center gap-3 py-2 pr-2 pl-4">
         <h3 className="flex-1 font-semibold">{date}</h3>
         <span className="text-2xl font-semibold tabular-nums">{formatDuration(seconds)}</span>
         <CloseButton onClick={onClose} label="Close day" />
@@ -343,17 +343,17 @@ function DayDetails({ dayKey: key, seconds, onClose }: { dayKey: string; seconds
       ) : (
         <>
           {cards > 0 && (
-            <dl className="grid grid-cols-3 border-b border-neutral-300">
+            <dl className="grid grid-cols-3">
               {(
                 [
                   ['Cards', cards],
                   ['Got it', detail.got],
                   ['Missed', detail.missed],
                 ] as const
-              ).map(([label, n], i) => (
-                <div key={label} className={`border-neutral-300 px-4 py-3 ${i ? 'border-l' : ''}`}>
+              ).map(([label, n]) => (
+                <div key={label} className="px-4 py-3">
                   <dt className={eyebrow}>{label}</dt>
-                  <dd className="mt-1 text-2xl font-semibold tabular-nums">{n}</dd>
+                  <dd className="mt-1 text-[28px] leading-tight font-extrabold tabular-nums">{n}</dd>
                 </div>
               ))}
             </dl>
@@ -366,7 +366,7 @@ function DayDetails({ dayKey: key, seconds, onClose }: { dayKey: string; seconds
                 {sets.map(([id, s]) => {
                   const info = setInfo(id)
                   return (
-                    <li key={id} className={`grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 border-b border-neutral-200 px-4 py-3 ${tests.length ? '' : 'last:border-b-0'} sm:grid-cols-[minmax(0,14rem)_1fr_4rem]`}>
+                    <li key={id} className={`grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,14rem)_1fr_4rem]`}>
                       {info.to ? (
                         <Link to={info.to} className="truncate font-medium underline-offset-2 hover:underline">
                           {info.name}
@@ -390,7 +390,7 @@ function DayDetails({ dayKey: key, seconds, onClose }: { dayKey: string; seconds
               <h4 className={detailLabel}>Tests</h4>
               <ul>
                 {tests.map((t) => (
-                  <li key={t.at} className="flex items-center gap-4 border-b border-neutral-200 px-4 py-3 last:border-b-0">
+                  <li key={t.at} className="flex items-center gap-4 px-4 py-3">
                     <span className="min-w-0 flex-1 truncate font-medium">{setInfo(t.deckId).name}</span>
                     <span className="font-semibold tabular-nums">
                       {t.score} / {t.total}
@@ -412,7 +412,7 @@ export function OptionD({ log }: { log: StudyLog }) {
   const max = Math.max(1, ...p.columns.map((c) => c.seconds))
   return (
     <div className={box}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Pager label="week" back={p.back} forward={p.forward}>
           {relativeTitle('week', p.offset, p.title)}
         </Pager>
@@ -420,7 +420,7 @@ export function OptionD({ log }: { log: StudyLog }) {
       </div>
       <ol>
         {p.columns.map((c) => (
-          <li key={c.key} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 border-b border-neutral-200 px-4 py-2.5 last:border-b-0">
+          <li key={c.key} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 px-4 py-2.5">
             <span className={`text-sm ${c.current ? 'font-semibold' : c.future ? 'text-neutral-400' : 'text-neutral-700'}`}>{c.axis}</span>
             <span className="h-3 bg-neutral-100">
               <span className={`block h-full ${c.current ? 'bg-neutral-800' : 'bg-neutral-400'}`} style={{ width: `${(c.seconds / max) * 100}%` }} />

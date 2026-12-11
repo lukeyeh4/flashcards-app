@@ -1,82 +1,64 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import CardList from '../components/CardList'
-import DeckGrid from '../components/DeckGrid'
-import { keycapPrimaryClass } from '../components/Dropdown'
 import NewItemDialog from '../components/NewItemDialog'
-import SearchField from '../components/SearchField'
+import StackGrid, { layersFor, stackShadow } from '../components/Stacks'
+import { colorOf, deckPaint } from '../data/deckColors'
 import { cardsForDeck, decks, folderById, folders, useDataVersion, type Deck } from '../data/sample'
 
-// Home: pick up where you left off, real totals, recent decks; search across everything.
-// One primary action (Resume). See DESIGN.md › Home.
+// Home: a greeting, the deck you were last on (one green Study key), then your decks.
+// Searching in the top bar shows results here (/?q=…). See DESIGN.md › Home.
 
-const statuses = ['New', 'Learning', 'Known'] as const
-const sectionTitle = 'text-xl font-semibold'
+const h2 = 'text-[22px] font-extrabold tracking-tight'
 
-/** Decks you've studied, most recent first. */
-function recentDecks(): Deck[] {
-  return decks.filter((d) => d.lastStudiedAt).sort((a, b) => b.lastStudiedAt! - a.lastStudiedAt!)
+function greeting(hour = new Date().getHours()) {
+  return hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+}
+
+/** Decks you've studied most recently first, then the rest in their usual order. */
+function decksByRecent(): Deck[] {
+  return [...decks].sort((a, b) => (b.lastStudiedAt ?? 0) - (a.lastStudiedAt ?? 0))
 }
 
 export default function Home() {
-  useDataVersion() // re-render after edits from box menus
-  const [query, setQuery] = useState('')
+  useDataVersion() // re-render after edits from stack menus
+  const query = (useSearchParams()[0].get('q') ?? '').trim()
   const [newOpen, setNewOpen] = useState(false)
-  /** Folder for New deck (a folder box's "New deck here…"). */
+  /** Folder for New deck (a folder's "New deck here…"). */
   const [newIn, setNewIn] = useState<string | undefined>()
   const newDeck = (folderId?: string) => {
     setNewIn(folderId)
     setNewOpen(true)
   }
-  const q = query.trim().toLowerCase()
-  const recent = recentDecks()
-  const resume = recent[0]
-  const allCards = decks.flatMap((d) => cardsForDeck(d.id))
+  const ordered = decksByRecent()
+  const resume = ordered.find((d) => d.lastStudiedAt)
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end gap-3">
-        <h1 className="flex-1 basis-full text-3xl font-bold sm:basis-0">Home</h1>
-        <SearchField label="Search decks and cards" value={query} onChange={setQuery} className="w-full sm:w-80" />
-      </header>
-
-      {q ? (
-        <SearchResults q={q} query={query.trim()} onNewDeckIn={newDeck} />
+    <div className="flex flex-col gap-10">
+      {query ? (
+        <SearchResults query={query} onNewDeckIn={newDeck} />
       ) : (
         <>
-          {resume ? (
-            <ContinueBox deck={resume} />
-          ) : (
-            // Nothing studied yet: the primary becomes making a deck.
-            <section className="flex flex-wrap items-center gap-4 border border-neutral-300 bg-white px-5 py-4">
-              <p className="flex-1 text-sm text-neutral-700">Nothing studied yet.</p>
-              <button type="button" onClick={() => newDeck()} className={`h-11 px-5 ${keycapPrimaryClass}`}>
+          <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em]">{greeting()}</h1>
+          {resume && <ContinueStack deck={resume} />}
+          {decks.length === 0 ? (
+            <section className="flex flex-col items-start gap-5">
+              <p className="text-lg text-neutral-700">Make your first deck to start studying.</p>
+              <button type="button" onClick={() => newDeck()} className="key key-primary h-12 px-6 text-base">
                 + New deck
               </button>
             </section>
-          )}
-
-          <section aria-labelledby="overview" className="flex flex-col gap-3">
-            <h2 id="overview" className={sectionTitle}>Overview</h2>
-            <dl className="grid grid-cols-2 border border-neutral-300 bg-white sm:grid-cols-4">
-              {[['Cards', allCards.length] as const, ...statuses.map((s) => [s, allCards.filter((c) => c.status === s).length] as const)].map(([label, n], i) => (
-                <div key={label} className={`border-neutral-300 px-4 py-3 ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t sm:border-t-0' : ''} ${i === 2 ? 'sm:border-l' : ''}`}>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{label}</dt>
-                  <dd className="mt-1 text-2xl font-semibold tabular-nums">{n}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          {recent.length > 0 && (
-            <section aria-labelledby="recent" className="flex flex-col gap-3">
+          ) : (
+            <section aria-labelledby="your-decks" className="flex flex-col gap-5">
               <div className="flex items-baseline gap-3">
-                <h2 id="recent" className={`flex-1 ${sectionTitle}`}>Recent decks</h2>
-                <Link to="/decks" className="text-sm text-neutral-700 underline-offset-2 hover:text-neutral-900 hover:underline">
-                  All decks
-                </Link>
+                <h2 id="your-decks" className={`flex-1 ${h2}`}>Your decks</h2>
+                {decks.length > 6 && (
+                  <Link to="/decks" className="text-[15px] font-bold text-neutral-600 hover:text-neutral-900">
+                    All decks
+                  </Link>
+                )}
               </div>
-              <DeckGrid folders={[]} decks={recent.slice(0, 3)} context={(d) => folderOf(d)} onNewDeckIn={newDeck} />
+              <StackGrid folders={[]} decks={ordered.slice(0, 6)} context={folderOf} onNewDeckIn={newDeck} />
             </section>
           )}
         </>
@@ -92,48 +74,46 @@ function folderOf(item: { folderId?: string } | object): string | undefined {
   return 'folderId' in item && item.folderId ? folderById(item.folderId)?.name : undefined
 }
 
-/** The most recently studied deck, with its progress and the page's primary action. */
-function ContinueBox({ deck }: { deck: Deck }) {
+/** The last deck you studied, as a big stack with the page's one primary action. */
+function ContinueStack({ deck }: { deck: Deck }) {
   const cards = cardsForDeck(deck.id)
   const known = cards.filter((c) => c.status === 'Known').length
-  const learning = cards.filter((c) => c.status === 'Learning').length
-  const pct = (n: number) => `${(n / Math.max(1, cards.length)) * 100}%`
+  const layers = layersFor(cards.length)
+  const band = cards.length ? Math.round((layers * known) / cards.length) : 0
+  const p = deckPaint[colorOf(deck)]
   return (
-    <section aria-labelledby="continue" className="flex flex-wrap items-center gap-x-6 gap-y-4 border border-neutral-300 bg-white px-5 py-4">
-      <div className="flex min-w-60 flex-1 flex-col gap-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Continue</span>
-        <Link id="continue" to={`/decks/${deck.id}`} className="font-display text-lg font-semibold underline-offset-2 hover:underline">
+    <section
+      aria-labelledby="continue"
+      className="flex flex-wrap items-end gap-x-8 gap-y-5 rounded-[18px] px-8 pt-7 pb-7"
+      style={{ marginBottom: 4 * layers, color: '#2a241d', background: `linear-gradient(170deg, ${p.face}, ${p.low})`, boxShadow: `${stackShadow(layers, band, p.low, p.edge)}, inset 0 1px 0 rgb(255 255 255 / 0.8)` }}
+    >
+      <div className="flex min-w-60 flex-1 flex-col gap-2">
+        <span className="text-[13px] font-extrabold tracking-[0.08em] text-[#2f6249] uppercase">Continue</span>
+        <Link id="continue" to={`/decks/${deck.id}`} className="text-[34px] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] hover:underline">
           {deck.name}
         </Link>
-        <span className="text-sm text-neutral-600">
-          {cards.length} cards · studied {deck.lastStudied}
-        </span>
-        <span role="img" aria-label={`${known} known, ${learning} learning, ${cards.length - known - learning} new`} className="pencil mt-1.5 flex h-1.5 w-full max-w-md bg-track">
-          <span className="bg-known" style={{ width: pct(known) }} />
-          <span className="bg-learning" style={{ width: pct(learning) }} />
-        </span>
       </div>
-      <Link to={`/decks/${deck.id}/study`} className={`h-11 px-6 ${keycapPrimaryClass}`}>
-        Resume
+      <Link to={`/decks/${deck.id}/study`} className="key key-primary h-[52px] px-8 text-base">
+        Study
       </Link>
     </section>
   )
 }
 
-/** Matching decks (as boxes) and cards (as the card list). */
-function SearchResults({ q, query, onNewDeckIn }: { q: string; query: string; onNewDeckIn: (folderId: string) => void }) {
+/** Matching folders and decks (as stacks) and cards. */
+function SearchResults({ query, onNewDeckIn }: { query: string; onNewDeckIn: (folderId: string) => void }) {
+  const q = query.toLowerCase()
   const deckHits = decks.filter((d) => d.name.toLowerCase().includes(q))
   const folderHits = folders.filter((f) => f.name.toLowerCase().includes(q))
   const cardHits = decks.flatMap((d) => cardsForDeck(d.id)).filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q))
-  if (deckHits.length + folderHits.length + cardHits.length === 0) {
-    return <p className="text-sm text-neutral-600">Nothing matches “{query}”.</p>
-  }
   return (
     <>
+      <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em]">“{query}”</h1>
+      {deckHits.length + folderHits.length + cardHits.length === 0 && <p className="text-lg text-neutral-700">Nothing matches.</p>}
       {deckHits.length + folderHits.length > 0 && (
-        <section aria-labelledby="hits-decks" className="flex flex-col gap-3">
-          <h2 id="hits-decks" className={sectionTitle}>Decks</h2>
-          <DeckGrid
+        <section aria-labelledby="hits-decks" className="flex flex-col gap-5">
+          <h2 id="hits-decks" className={h2}>Decks</h2>
+          <StackGrid
             folders={folderHits}
             decks={deckHits}
             context={(item) => ('parentId' in item && item.parentId ? folderById(item.parentId)?.name : folderOf(item))}
@@ -142,11 +122,9 @@ function SearchResults({ q, query, onNewDeckIn }: { q: string; query: string; on
         </section>
       )}
       {cardHits.length > 0 && (
-        <section aria-labelledby="hits-cards" className="flex flex-col gap-3">
-          <h2 id="hits-cards" className={sectionTitle}>
-            Cards <span className="font-normal text-neutral-600 tabular-nums">{cardHits.length}</span>
-          </h2>
-          <CardList cards={cardHits} inset="px-0" />
+        <section aria-labelledby="hits-cards" className="flex flex-col gap-5">
+          <h2 id="hits-cards" className={h2}>Cards</h2>
+          <CardList cards={cardHits} />
         </section>
       )}
     </>

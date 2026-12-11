@@ -1,21 +1,19 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
-// Menu style: "ruled list" (see DESIGN.md). Rows are separated by hairlines.
+// Menu style: soft rows on a sheet of paper, no rules (see DESIGN.md › Menus).
 export const menuItemClass =
-  'flex w-full items-center justify-between gap-6 whitespace-nowrap border-b border-neutral-200 px-3 py-1.5 text-left text-[13px] font-normal text-neutral-800 outline-none last:border-b-0 hover:bg-neutral-50 focus-visible:bg-neutral-50 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
+  'flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-800 outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100 aria-disabled:cursor-default aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent'
 
-/** Keycap look without a height, for triggers that grow with their text. */
-export const keycapSurfaceClass = 'border border-b-2 border-neutral-300 bg-white px-2.5 text-sm font-medium hover:border-neutral-400'
-/** Keycap trigger (see DESIGN.md). */
-export const keycapClass = `h-8 ${keycapSurfaceClass}`
-/** Dark keycap for a view's one primary action. */
-export const keycapPrimaryClass =
-  'inline-flex items-center justify-center border border-b-2 border-ink-edge bg-ink px-3 text-sm font-medium text-white hover:bg-ink-hover disabled:opacity-40'
-/** Pressed look while the menu is open. `!` beats the base border/bg utilities. */
-export const keycapOpenClass = 'border-b! border-neutral-400 bg-neutral-50!'
+/** Key look without a height, for triggers that grow with their text (DESIGN.md › Keys). */
+export const keycapSurfaceClass = 'key px-3 text-sm'
+/** Small key (toolbars, dialog footers). */
+export const keycapClass = `h-9 ${keycapSurfaceClass}`
+/** Green key for a view's one primary action. */
+export const keycapPrimaryClass = 'key key-primary px-4 text-sm'
+/** Pressed look while a menu is open. */
+export const keycapOpenClass = ''
 
-export const menuLabelClass =
-  'border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600'
+export const menuLabelClass = 'px-3 pt-2 pb-1 text-xs font-bold text-neutral-600'
 
 /**
  * A button that opens a menu. Closes on outside click, Escape, Tab, or after
@@ -164,7 +162,7 @@ export default function Dropdown({
         popover="manual"
         data-side={placement}
         onKeyDown={onMenuKeyDown}
-        className={`fixed inset-auto m-0 w-max overflow-visible border border-neutral-300 bg-white p-0 text-neutral-900 opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-150 ease-out data-[side=down]:-translate-y-1 data-[side=up]:translate-y-1 open:translate-y-0! open:opacity-100 starting:open:opacity-0 data-[side=down]:starting:open:-translate-y-1! data-[side=up]:starting:open:translate-y-1! motion-reduce:transition-none ${
+        className={`paper fixed inset-auto m-0 w-max overflow-visible border-0 p-1.5 text-neutral-900 opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-150 ease-out data-[side=down]:-translate-y-1 data-[side=up]:translate-y-1 open:translate-y-0! open:opacity-100 starting:open:opacity-0 data-[side=down]:starting:open:-translate-y-1! data-[side=up]:starting:open:translate-y-1! motion-reduce:transition-none ${
           block ? '' : 'min-w-64'
         }`}
       >

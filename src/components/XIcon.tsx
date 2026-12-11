@@ -7,7 +7,7 @@ export function XIcon({ size = 14 }: { size?: number }) {
   )
 }
 
-/** Square 32px close button for panel and dialog headers (top right). */
+/** Quiet close button for dialog headers and full-screen pages. */
 export function CloseButton({ onClick, label = 'Close' }: { onClick: () => void; label?: string }) {
   return (
     <button
@@ -15,7 +15,7 @@ export function CloseButton({ onClick, label = 'Close' }: { onClick: () => void;
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex size-8 flex-none items-center justify-center text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+      className="quiet size-10 flex-none"
     >
       <XIcon />
     </button>

@@ -8,7 +8,7 @@ import PracticeTest from './pages/PracticeTest'
 import Tests from './pages/Tests'
 import Stats from './pages/Stats'
 import Settings from './pages/Settings'
-import Placeholder from './pages/Placeholder'
+import NotFound from './pages/NotFound'
 import ButtonOptions from './pages/ButtonOptions'
 import MenuOptions from './pages/MenuOptions'
 import TimeOptions from './pages/TimeOptions'
@@ -25,7 +25,7 @@ export default function App() {
         <Route path="/tests" element={<Tests />} />
         <Route path="/stats" element={<Stats />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Placeholder title="Page not found" />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       {/* Design exploration: compare heading button styles */}

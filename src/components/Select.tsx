@@ -1,4 +1,4 @@
-import Dropdown, { keycapSurfaceClass, menuItemClass } from './Dropdown'
+import Dropdown, { menuItemClass } from './Dropdown'
 
 // A form select built on Dropdown: keycap trigger + ruled-list menu (see DESIGN.md).
 
@@ -20,14 +20,14 @@ export default function Select<T extends string>({
   const current = options.find((o) => o.value === value) ?? options[0]
   return (
     <div className="flex h-full flex-col gap-1.5">
-      <span aria-hidden="true" className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+      <span aria-hidden="true" className="text-sm font-bold text-neutral-700">
         {label}
       </span>
       <Dropdown
         label={current.label}
         ariaLabel={`${label}: ${current.label}`}
         // Grows with its text (long options wrap); stretches to match siblings in a grid row.
-        buttonClassName={`${keycapSurfaceClass} min-h-8 py-1 text-left font-normal leading-snug`}
+        buttonClassName="inset min-h-11 w-full justify-between px-3.5 py-1 text-left text-base leading-snug"
         placement={placement}
         block
       >

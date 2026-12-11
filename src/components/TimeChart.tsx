@@ -9,7 +9,7 @@ import Segmented from './Segmented'
 export type View = 'week' | 'month' | 'year'
 export type Column = { key: string; axis: string; name: string; seconds: number; current: boolean; future: boolean }
 
-export const iconKey = `${keycapSurfaceClass} inline-flex size-8 items-center justify-center px-0! active:translate-y-px active:border-b! disabled:pointer-events-none disabled:opacity-35`
+export const iconKey = `${keycapSurfaceClass} inline-flex size-8 items-center justify-center px-0! disabled:pointer-events-none disabled:opacity-35`
 
 export function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
