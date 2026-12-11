@@ -1,7 +1,6 @@
-import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 
-// Top bar (DESIGN.md › Navigation): name, plain links (the current one sits in a recessed well),
-// and search. Searching from any page shows results on Home (/?q=…).
+// Top bar (DESIGN.md › Navigation): name and plain links (the current one sits in a recessed well).
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -12,10 +11,6 @@ const links = [
 ]
 
 export default function TopNav() {
-  const [params] = useSearchParams()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const q = params.get('q') ?? ''
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 pt-5 pb-2 sm:px-6 md:px-10">
       <span className="text-[22px] font-extrabold tracking-tight">Flashcards</span>
@@ -33,23 +28,6 @@ export default function TopNav() {
           </NavLink>
         ))}
       </nav>
-      <label className="inset ml-auto flex h-11 w-full items-center gap-2 px-3.5 text-neutral-600 focus-within:outline-2 focus-within:outline-ink sm:w-60">
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-4-4" />
-        </svg>
-        <span className="sr-only">Search decks and cards</span>
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => {
-            const v = e.target.value
-            navigate(v ? `/?q=${encodeURIComponent(v)}` : '/', { replace: pathname === '/' })
-          }}
-          placeholder="Search"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 outline-none [&::-webkit-search-cancel-button]:appearance-none"
-        />
-      </label>
     </header>
   )
 }

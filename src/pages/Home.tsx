@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import CardList from '../components/CardList'
+import { Link } from 'react-router-dom'
 import NewItemDialog from '../components/NewItemDialog'
 import StackGrid, { layersFor, stackShadow } from '../components/Stacks'
 import { colorOf, deckPaint } from '../data/deckColors'
-import { cardsForDeck, decks, folderById, folders, useDataVersion, type Deck } from '../data/sample'
+import { cardsForDeck, decks, folderById, useDataVersion, type Deck } from '../data/sample'
 
 // Home: a greeting, the deck you were last on (one green Study key), then your decks.
-// Searching in the top bar shows results here (/?q=…). See DESIGN.md › Home.
+// See DESIGN.md › Home.
 
 const h2 = 'text-[22px] font-extrabold tracking-tight'
 
@@ -22,7 +21,6 @@ function decksByRecent(): Deck[] {
 
 export default function Home() {
   useDataVersion() // re-render after edits from stack menus
-  const query = (useSearchParams()[0].get('q') ?? '').trim()
   const [newOpen, setNewOpen] = useState(false)
   /** Folder for New deck (a folder's "New deck here…"). */
   const [newIn, setNewIn] = useState<string | undefined>()
@@ -35,33 +33,27 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-10">
-      {query ? (
-        <SearchResults query={query} onNewDeckIn={newDeck} />
+      <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em]">{greeting()}</h1>
+      {resume && <ContinueStack deck={resume} />}
+      {decks.length === 0 ? (
+        <section className="flex flex-col items-start gap-5">
+          <p className="text-lg text-neutral-700">Make your first deck to start studying.</p>
+          <button type="button" onClick={() => newDeck()} className="key key-primary h-12 px-6 text-base">
+            + New deck
+          </button>
+        </section>
       ) : (
-        <>
-          <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em]">{greeting()}</h1>
-          {resume && <ContinueStack deck={resume} />}
-          {decks.length === 0 ? (
-            <section className="flex flex-col items-start gap-5">
-              <p className="text-lg text-neutral-700">Make your first deck to start studying.</p>
-              <button type="button" onClick={() => newDeck()} className="key key-primary h-12 px-6 text-base">
-                + New deck
-              </button>
-            </section>
-          ) : (
-            <section aria-labelledby="your-decks" className="flex flex-col gap-5">
-              <div className="flex items-baseline gap-3">
-                <h2 id="your-decks" className={`flex-1 ${h2}`}>Your decks</h2>
-                {decks.length > 6 && (
-                  <Link to="/decks" className="text-[15px] font-bold text-neutral-600 hover:text-neutral-900">
-                    All decks
-                  </Link>
-                )}
-              </div>
-              <StackGrid folders={[]} decks={ordered.slice(0, 6)} context={folderOf} onNewDeckIn={newDeck} />
-            </section>
-          )}
-        </>
+        <section aria-labelledby="your-decks" className="flex flex-col gap-5">
+          <div className="flex items-baseline gap-3">
+            <h2 id="your-decks" className={`flex-1 ${h2}`}>Your decks</h2>
+            {decks.length > 6 && (
+              <Link to="/decks" className="text-[15px] font-bold text-neutral-600 hover:text-neutral-900">
+                All decks
+              </Link>
+            )}
+          </div>
+          <StackGrid folders={[]} decks={ordered.slice(0, 6)} context={folderOf} onNewDeckIn={newDeck} />
+        </section>
       )}
 
       <NewItemDialog kind="deck" open={newOpen} onClose={() => setNewOpen(false)} folderId={newIn} />
@@ -97,36 +89,5 @@ function ContinueStack({ deck }: { deck: Deck }) {
         Study
       </Link>
     </section>
-  )
-}
-
-/** Matching folders and decks (as stacks) and cards. */
-function SearchResults({ query, onNewDeckIn }: { query: string; onNewDeckIn: (folderId: string) => void }) {
-  const q = query.toLowerCase()
-  const deckHits = decks.filter((d) => d.name.toLowerCase().includes(q))
-  const folderHits = folders.filter((f) => f.name.toLowerCase().includes(q))
-  const cardHits = decks.flatMap((d) => cardsForDeck(d.id)).filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q))
-  return (
-    <>
-      <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em]">“{query}”</h1>
-      {deckHits.length + folderHits.length + cardHits.length === 0 && <p className="text-lg text-neutral-700">Nothing matches.</p>}
-      {deckHits.length + folderHits.length > 0 && (
-        <section aria-labelledby="hits-decks" className="flex flex-col gap-5">
-          <h2 id="hits-decks" className={h2}>Decks</h2>
-          <StackGrid
-            folders={folderHits}
-            decks={deckHits}
-            context={(item) => ('parentId' in item && item.parentId ? folderById(item.parentId)?.name : folderOf(item))}
-            onNewDeckIn={onNewDeckIn}
-          />
-        </section>
-      )}
-      {cardHits.length > 0 && (
-        <section aria-labelledby="hits-cards" className="flex flex-col gap-5">
-          <h2 id="hits-cards" className={h2}>Cards</h2>
-          <CardList cards={cardHits} />
-        </section>
-      )}
-    </>
   )
 }

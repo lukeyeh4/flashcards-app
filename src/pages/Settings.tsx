@@ -318,8 +318,9 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end gap-3">
-        <h1 className="flex-1 basis-full text-[40px] leading-tight font-extrabold tracking-[-0.025em] sm:basis-0">Settings</h1>
+      {/* Same columns as the body below, so search lines up with the section boxes. */}
+      <header className="grid items-end gap-3 md:grid-cols-[11rem_minmax(0,42rem)] md:gap-8">
+        <h1 className="text-[40px] leading-tight font-extrabold tracking-[-0.025em] whitespace-nowrap">Settings</h1>
         <div ref={searchWrap} className="w-full sm:w-72">
           <SearchField label="Search settings" value={query} onChange={setQuery} className="w-full" />
         </div>

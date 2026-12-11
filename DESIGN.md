@@ -56,7 +56,7 @@ Figtree 400–800. h1 40/800 −0.025em · h2 22/800 · deck/card names 21/800 �
 - **Colour picker** (`DeckColorPicker`): mini stacks, chosen = 3px green outline. New deck and Edit deck.
 
 ## Pages
-- **Top bar** (`TopNav`): "Flashcards" · Home / Decks / Tests / Stats / Settings (current = inset) · search (right; results on Home, `/?q=`).
+- **Top bar** (`TopNav`): "Flashcards" · Home / Decks / Tests / Stats / Settings (current = inset). No global search.
 - **Home:** greeting h1 · Continue stack (last studied deck, big, green Study) · Your decks (6 stacks, most recent first; All decks link past 6). No decks: one line + New deck.
 - **Decks / folder:** h1 (breadcrumb on folders) · Study folder (folders) · `+ New` (New deck, New folder, Import cards…) · one grid: folders then decks.
 - **Deck:** breadcrumb, h1 · ⋯ (Import cards…, Edit deck…, Delete deck…) · Practice test (the one testing button) · Study. Cards: h2 · search · eye (hide definitions; 40px, 12px radius, icon centred; on = `inset` + eye-off) · + Add card · card grid.
@@ -69,7 +69,7 @@ Figtree 400–800. h1 40/800 −0.025em · h2 22/800 · deck/card names 21/800 �
   - See missed: wrong Timeline questions as marked lists (date, definition 2 lines, ✓ green / X terracotta; right = largest set in order relative to each other), then missed cards.
 - **Tests:** deck tiles in their colours with Take test · recent results on paper.
 - **Stats:** Time studied (paper: totals + calendar, green shades) · Known (count / total + bar) · Decks (tiles in their colours, known bar).
-- **Settings:** inset section menu; sections are paper with rows, no rules. A row may carry a grey note under its label (13px); such rows wrap, control below on phones. API key: password field + Save, then `…last4` + Remove.
+- **Settings:** header on the body's grid (title over the menu, search starts at the boxes' left edge); inset section menu; sections are paper with rows, no rules. A row may carry a grey note under its label (13px); such rows wrap, control below on phones. API key: password field + Save, then `…last4` + Remove.
 
 ## Motion
 - Pages: by depth (deeper from the right; back from the left; same level: rise). 180–240ms.
