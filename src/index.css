@@ -117,3 +117,16 @@ dialog.modal[open]::backdrop {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Formatted card text (CardText, and the card editor's fields). Lists and code blocks keep their
+   own left alignment inside centred study cards. */
+@layer components {
+  .rich > * + * { margin-top: 0.4em; }
+  .rich ul, .rich ol { display: inline-block; padding-left: 1.25em; text-align: left; }
+  .rich ul { list-style: disc; }
+  .rich ol { list-style: decimal; }
+  .rich li > * + * { margin-top: 0.2em; }
+  .rich code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-neutral-100); padding: 0.05em 0.3em; border-radius: 4px; }
+  .rich pre { display: block; text-align: left; white-space: pre-wrap; overflow-x: auto; font-size: 0.8em; background: var(--color-neutral-100); padding: 0.5em 0.75em; border-radius: 8px; }
+  .rich pre code { background: none; padding: 0; font-size: inherit; }
+}

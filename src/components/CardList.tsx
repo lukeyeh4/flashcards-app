@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Card } from '../data/sample'
 import { useStarred } from '../study/starred'
+import CardText from './CardText'
 import StarButton from './StarButton'
 
 // The one way to show cards as a list (dialogs, deck pages, …). See DESIGN.md › Card list.
@@ -12,6 +13,7 @@ export default function CardList({
   hideBacks = false,
   inset = 'px-5',
   empty = 'No cards.',
+  onEdit,
 }: {
   cards: Card[]
   /** Blur every definition; hover/focus to peek, click to keep one shown. */
@@ -19,6 +21,8 @@ export default function CardList({
   /** Padding around the list: match the container (`px-5` in dialogs). */
   inset?: string
   empty?: string
+  /** Shows an edit (pencil) key on each card. */
+  onEdit?: (card: Card) => void
 }) {
   const { starred, toggleStar } = useStarred()
   const [peeked, setPeeked] = useState<Set<string>>(new Set())
@@ -41,7 +45,9 @@ export default function CardList({
         return (
           <li key={c.id} className="flex items-start gap-3 border border-neutral-300 bg-white py-3 pr-2 pl-4">
             <div className="grid min-w-0 flex-1 gap-3 py-0.5 sm:grid-cols-[2fr_1px_3fr]">
-              <span className="font-medium">{c.front}</span>
+              <div className="min-w-0 font-medium">
+                <CardText text={c.front} html={c.frontHtml} />
+              </div>
               <span aria-hidden="true" className="h-px bg-neutral-200 sm:h-auto" />
               {hideBacks ? (
                 <button
@@ -52,13 +58,31 @@ export default function CardList({
                     covered ? 'cursor-pointer blur-[6px] select-none hover:blur-none focus-visible:blur-none' : ''
                   }`}
                 >
-                  {c.back}
+                  <CardText text={c.back} html={c.backHtml} />
                 </button>
               ) : (
-                <span className="text-neutral-700">{c.back}</span>
+                <div className="min-w-0 text-neutral-700">
+                  <CardText text={c.back} html={c.backHtml} />
+                </div>
               )}
             </div>
-            <StarButton starred={starred.has(c.id)} onToggle={() => toggleStar(c.id)} className="-my-1.5 flex-none" />
+            <div className="-my-1.5 flex flex-none">
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(c)}
+                  aria-label={`Edit ${c.front}`}
+                  title="Edit"
+                  className="group flex size-9 items-center justify-center text-neutral-300 hover:text-neutral-600 focus-visible:text-neutral-600"
+                >
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className="group-active:scale-90">
+                    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+                    <path d="M13.5 6.5l4 4" />
+                  </svg>
+                </button>
+              )}
+              <StarButton starred={starred.has(c.id)} onToggle={() => toggleStar(c.id)} className="flex-none" />
+            </div>
           </li>
         )
       })}

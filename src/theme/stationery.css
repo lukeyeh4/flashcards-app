@@ -109,18 +109,16 @@ h1 {
   border-color: var(--color-manila-edge);
 }
 
-/* Index card: red header line, then blue rules (study card faces, deck cards). */
+/* Study card faces: red header line, no rules. The term side (.ruled-blank) is set in Fraunces,
+   the definition side in Inter. */
 .ruled {
-  background-image:
-    linear-gradient(var(--color-margin), var(--color-margin)),
-    repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--color-rule) calc(2rem - 1px) 2rem);
-  background-size: 100% 2px, 100% calc(100% - 3.5rem);
-  background-position: 0 3rem, 0 3.5rem;
+  background-image: linear-gradient(var(--color-margin), var(--color-margin));
+  background-size: 100% 2px;
+  background-position: 0 3rem;
   background-repeat: no-repeat;
 }
-/* Front of an index card: header line, no rules (the term side). */
-.ruled.ruled-blank {
-  background-size: 100% 2px, 0 0;
+.ruled:not(.ruled-blank) {
+  font-family: var(--font-sans);
 }
 /* Small cards: header line only. */
 .ruled-top {

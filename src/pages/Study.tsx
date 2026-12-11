@@ -4,18 +4,20 @@ import { btnPrimary, card } from '../components/ui'
 import CustomSessionDialog, { type Front, type SessionConfig } from '../components/CustomSessionDialog'
 import Dropdown, { keycapClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass, menuLabelClass } from '../components/Dropdown'
 import Modal from '../components/Modal'
+import CardDialog from '../components/CardDialog'
 import CardList from '../components/CardList'
+import CardText from '../components/CardText'
 import SettingsCog from '../components/SettingsCog'
 import StarButton from '../components/StarButton'
 import StartPanel from '../components/StartPanel'
-import { XIcon } from '../components/XIcon'
+import { CloseButton, XIcon } from '../components/XIcon'
 import { useStarred } from '../study/starred'
 import { studyMethods } from '../study/methods'
 import FlashcardSettingsDialog from '../components/FlashcardSettingsDialog'
 import { useFlashcardSettings, type FlashcardSettings, type TextSize } from '../settings/flashcardSettings'
-import { cardById, decks, studySet, type Card, type StudySet } from '../data/sample'
+import { cardById, decks, recordAnswer, removeAnswer, studySet, type Card, type StudySet } from '../data/sample'
 import { isDone, missedIds, sessionReducer, shuffled, startSession, type SessionState } from '../study/session'
-import { recordReview, useStudyTimer } from '../study/studyTime'
+import { recordReview, unrecordReview, useStudyTimer } from '../study/studyTime'
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60)
@@ -90,6 +92,13 @@ function StudySession({ set }: { set: StudySet }) {
   }, [settings.readAloud, settings.front, showingId, state.index, state.flipped])
   const current = done ? undefined : cardById.get(state.order[state.index])
   const [settingsOpen, setSettingsOpen] = useState(false)
+  /** Card being edited (E), in the card dialog over the session. */
+  const [editing, setEditing] = useState<Card | null>(null)
+  function closeEditor() {
+    // Deleted from the dialog: skip it for the rest of the session.
+    if (editing && !cardById.has(editing.id)) dispatch({ type: 'drop', id: editing.id })
+    setEditing(null)
+  }
   const front: Front = settings.front
   /** The session's cards in their unshuffled order. */
   const baseIds = custom?.ids ?? deckIds
@@ -141,18 +150,38 @@ function StudySession({ set }: { set: StudySet }) {
   currentIdRef.current = current?.id
 
   /** Copy of the card being graded, sliding off over the next one (right = got, left = missed). */
-  const [leaving, setLeaving] = useState<{ key: number; text: string; dir: 'left' | 'right' } | null>(null)
+  const [leaving, setLeaving] = useState<{ key: number; text: string; html?: string; dir: 'left' | 'right' } | null>(null)
   function grade(g: 'missed' | 'got') {
     // Grading needs the answer seen first (same rule as the reducer).
     if (!current || !state.flipped) return
     // The flipped card shows its back, or its front when Front is Definition.
-    const text = front === 'definition' ? current.front : current.back
-    setLeaving((l) => ({ key: (l?.key ?? 0) + 1, text, dir: g === 'got' ? 'right' : 'left' }))
+    const [text, html] = front === 'definition' ? [current.front, current.frontHtml] : [current.back, current.backHtml]
+    setLeaving((l) => ({ key: (l?.key ?? 0) + 1, text, html, dir: g === 'got' ? 'right' : 'left' }))
     dispatch({ type: 'grade', grade: g })
     recordReview(g)
+    answerIds.current.push(recordAnswer(current.id, g) ?? '')
+  }
+
+  // Review-log ids for this round's grades, in order, so undo can take the last one back.
+  const answerIds = useRef<string[]>([])
+  const stateRef = useRef(state)
+  stateRef.current = state
+  // A restart (or undoing every grade) empties the round.
+  useEffect(() => {
+    if (state.grades.length === 0) answerIds.current = []
+  }, [state.grades.length])
+  function undo() {
+    const last = stateRef.current.grades.at(-1)
+    if (!last) return
+    dispatch({ type: 'undo' })
+    unrecordReview(last)
+    const id = answerIds.current.pop()
+    if (id) removeAnswer(id)
   }
   const gradeRef = useRef(grade)
   gradeRef.current = grade
+  const undoRef = useRef(undo)
+  undoRef.current = undo
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -168,9 +197,9 @@ function StudySession({ set }: { set: StudySet }) {
       if (key === ' ' || key === 'enter') dispatch({ type: 'flip' })
       else if (key === '1' || key === 'arrowleft') gradeRef.current('missed')
       else if (key === '2' || key === 'arrowright') gradeRef.current('got')
-      else if (key === 'z') dispatch({ type: 'undo' })
+      else if (key === 'z') undoRef.current()
       else if (key === 's' && currentIdRef.current) toggleStar(currentIdRef.current)
-      else if (key === 'e') navigate(`/decks/${cardById.get(currentIdRef.current ?? '')?.deckId ?? set.id}/cards/new`)
+      else if (key === 'e' && currentIdRef.current) setEditing(cardById.get(currentIdRef.current) ?? null)
       else if (key === 'escape') navigate(deckPath)
       else return
       // Stop Space/Enter from also clicking a focused button or scrolling.
@@ -250,6 +279,7 @@ function StudySession({ set }: { set: StudySet }) {
           </Dropdown>
         </h1>
         <SettingsCog onClick={() => setSettingsOpen(true)} />
+        <CloseButton onClick={() => navigate(deckPath)} label="Exit study" />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
@@ -261,7 +291,6 @@ function StudySession({ set }: { set: StudySet }) {
             cards={set.cards}
             onStart={startBasic}
             onMoreOptions={() => setCustomOpen(true)}
-            onExit={() => navigate(deckPath)}
           />
         ) : current ? (
           <>
@@ -290,7 +319,7 @@ function StudySession({ set }: { set: StudySet }) {
                       : 'animate-[card-out-left_300ms_ease-in_forwards]'
                   }`}
                 >
-                  {leaving.text}
+                  <CardText text={leaving.text} html={leaving.html} />
                 </div>
               )}
             </div>
@@ -316,7 +345,7 @@ function StudySession({ set }: { set: StudySet }) {
 
       <Modal open={missedOpen} onClose={() => setMissedOpen(false)} title="Missed cards" width="max-w-md">
         <div className="max-h-80 overflow-y-auto">
-          <CardList cards={missedIds(state).map((id) => cardById.get(id)!)} />
+          <CardList cards={missedIds(state).flatMap((id) => cardById.get(id) ?? [])} />
         </div>
         <footer className="flex justify-end border-t border-neutral-300 bg-neutral-50 px-5 py-3">
           <button
@@ -331,14 +360,12 @@ function StudySession({ set }: { set: StudySet }) {
           </button>
         </footer>
       </Modal>
+      <CardDialog open={editing !== null} onClose={closeEditor} deckId={editing?.deckId ?? set.id} card={editing ?? undefined} />
       <FlashcardSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} />
       <CustomSessionDialog open={customOpen} onClose={() => setCustomOpen(false)} onStart={startCustom} deckIds={set.deckIds} />
     </div>
   )
 }
-
-/** Answers longer than this get the `long-text` hook class. */
-const LONG_TEXT = 120
 
 /** Card text by Settings › Card text size (medium is the original size). */
 const cardText: Record<TextSize, string> = {
@@ -376,7 +403,7 @@ function FlipCard({
   onToggleStar: () => void
 }) {
   // "Front: Definition" swaps which side is shown first.
-  const c = front === 'definition' ? { front: card.back, back: card.front } : card
+  const c = front === 'definition' ? { front: card.back, frontHtml: card.backHtml, back: card.front, backHtml: card.frontHtml } : card
   // Each face shows only its own text: nothing else on the card.
   const face = `relative col-start-1 row-start-1 backface-hidden ${cardSurface(textSize)}`
   // Each face carries its own star so it turns with the card. Buttons can't nest, so the flip
@@ -397,12 +424,11 @@ function FlipCard({
         className={`pointer-events-none grid aspect-[3/2] transform-3d ${animate ? 'transition-transform duration-500 motion-reduce:transition-none' : ''} ${flipped ? 'rotate-y-180' : ''}`}
       >
         <div className={`${face} ruled-blank`}>
-          {c.front}
+          <CardText text={c.front} html={c.frontHtml} />
           {star(!flipped)}
         </div>
-        {/* long-text: themes may set long answers differently (Rustic keeps them printed). */}
-        <div className={`${face} rotate-y-180 ${c.back.length > LONG_TEXT ? 'long-text' : ''}`}>
-          {c.back}
+        <div className={`${face} rotate-y-180`}>
+          <CardText text={c.back} html={c.backHtml} />
           {star(flipped)}
         </div>
       </div>
@@ -464,7 +490,7 @@ function EmptyDeck({ set }: { set: StudySet }) {
     <div className={`${card} flex max-w-md flex-col items-center gap-4 p-8 text-center`}>
       <p className="text-neutral-700">This {set.kind} has no cards yet.</p>
       {set.kind === 'deck' ? (
-        <Link to={`${set.path}/cards/new`} className={btnPrimary}>+ Add card</Link>
+        <Link to={set.path} className={btnPrimary}>Go to deck to add cards</Link>
       ) : (
         <Link to={set.path} className={btnPrimary}>Back to folder</Link>
       )}

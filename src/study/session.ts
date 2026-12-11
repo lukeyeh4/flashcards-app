@@ -23,6 +23,7 @@ export type SessionAction =
   | { type: 'restart'; ids: string[]; repeatMissed?: boolean }
   | { type: 'unshuffle'; ids: string[] }
   | { type: 'setRepeatMissed'; on: boolean }
+  | { type: 'drop'; id: string }
 
 export function startSession(ids: string[], repeatMissed = false): SessionState {
   return { order: [...ids], index: 0, flipped: false, grades: [], repeatMissed }
@@ -84,6 +85,14 @@ export function sessionReducer(s: SessionState, action: SessionAction): SessionS
       const rest = [...s.order.slice(s.index + 1)].sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0))
       return { ...s, order: [...s.order.slice(0, s.index + 1), ...rest] }
     }
+    case 'drop':
+      // A card was deleted mid-session: take it out of what's still to come (graded rounds stay).
+      if (isDone(s)) return s
+      return {
+        ...s,
+        order: [...s.order.slice(0, s.index), ...s.order.slice(s.index).filter((id) => id !== action.id)],
+        flipped: s.order[s.index] === action.id ? false : s.flipped,
+      }
     case 'setRepeatMissed':
       return { ...s, repeatMissed: action.on }
     case 'restart':

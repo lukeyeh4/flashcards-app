@@ -97,6 +97,12 @@ export function recordReview(grade: 'got' | 'missed') {
   save()
 }
 
+/** Takes back a graded flashcard (undo). */
+export function unrecordReview(grade: 'got' | 'missed') {
+  updateToday((d) => ({ ...d, [grade]: Math.max(0, d[grade] - 1) }))
+  save()
+}
+
 const EMPTY: DayDetail = { sets: {}, got: 0, missed: 0 }
 
 /** A day's breakdown (empty if nothing was logged). */

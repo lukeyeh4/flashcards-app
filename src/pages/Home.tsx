@@ -13,19 +13,9 @@ import { cardsForDeck, decks, folderById, folders, useDataVersion, type Deck } f
 const statuses = ['New', 'Learning', 'Known'] as const
 const sectionTitle = 'text-xl font-semibold'
 
-/** Hours since a "last studied" label ("2h ago", "yesterday", "3d ago", "1w ago", "never"), for sorting. */
-function hoursAgo(label: string): number {
-  const n = Number(label.match(/\d+/)?.[0] ?? 1)
-  if (label === 'yesterday') return 24
-  if (label.includes('h ago')) return n
-  if (label.includes('d ago')) return n * 24
-  if (label.includes('w ago')) return n * 168
-  return Infinity
-}
-
 /** Decks you've studied, most recent first. */
 function recentDecks(): Deck[] {
-  return decks.filter((d) => hoursAgo(d.lastStudied) < Infinity).sort((a, b) => hoursAgo(a.lastStudied) - hoursAgo(b.lastStudied))
+  return decks.filter((d) => d.lastStudiedAt).sort((a, b) => b.lastStudiedAt! - a.lastStudiedAt!)
 }
 
 export default function Home() {

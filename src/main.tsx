@@ -1,27 +1,7 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App'
-import { DevVariantsProvider } from './dev/variants'
-import { FlashcardSettingsProvider } from './settings/flashcardSettings'
-import { StarredProvider } from './study/starred'
-import ThemeLayers from './theme/ThemeLayers'
-import { TestResultsProvider } from './study/testResults'
-import './index.css'
+import { loadData } from './data/sample'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <FlashcardSettingsProvider>
-        <StarredProvider>
-          <TestResultsProvider>
-            <DevVariantsProvider>
-              <ThemeLayers />
-              <App />
-            </DevVariantsProvider>
-          </TestResultsProvider>
-        </StarredProvider>
-      </FlashcardSettingsProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+// Load decks, cards and answers from IndexedDB before any page module runs:
+// pages and helpers read the data synchronously (some at import time).
+loadData()
+  .catch((e) => console.error('Loading data failed', e))
+  .then(() => import('./root'))

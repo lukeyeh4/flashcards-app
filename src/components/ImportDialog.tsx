@@ -10,7 +10,7 @@ import Switch from './Switch'
 
 // Import cards: paste text or choose/drop a file (.txt .csv .tsv .json, Anki plain-text export).
 // Live preview, separator auto-detected (overridable), optional side swap. Makes a new deck
-// (name + folder) or, with `intoDeck`, adds to that deck. Wireframe: lasts until reload.
+// (name + folder) or, with `intoDeck`, adds to that deck.
 
 const TOP = 'top'
 const PREVIEW_ROWS = 5

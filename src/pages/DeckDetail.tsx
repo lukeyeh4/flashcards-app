@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CardDialog from '../components/CardDialog'
 import CardList from '../components/CardList'
 import Dropdown, { keycapOpenClass, keycapPrimaryClass, keycapSurfaceClass, menuItemClass } from '../components/Dropdown'
 import ImportDialog from '../components/ImportDialog'
 import SearchField from '../components/SearchField'
-import { cardsForDeck, deckById, folderPath, useDataVersion } from '../data/sample'
+import { cardsForDeck, deckById, folderPath, useDataVersion, type Card } from '../data/sample'
 
 // Deck page: title + one primary action (Study), real counts, then the cards. See DESIGN.md.
 
@@ -19,6 +20,8 @@ export default function DeckDetail() {
   const [query, setQuery] = useState('')
   const [hideBacks, setHideBacks] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  /** Card dialog: 'new' to add, a card to edit, null when closed. */
+  const [editing, setEditing] = useState<Card | 'new' | null>(null)
 
   const q = query.trim().toLowerCase()
   const shown = q ? cards.filter((c) => `${c.front} ${c.back}`.toLowerCase().includes(q)) : cards
@@ -90,7 +93,7 @@ export default function DeckDetail() {
           <button type="button" aria-pressed={hideBacks} onClick={() => setHideBacks((h) => !h)} className={`${toolKey} ${hideBacks ? keycapOpenClass : ''}`}>
             Hide definitions
           </button>
-          <Link to={`/decks/${deck.id}/cards/new`} className={toolKey}>+ Add card</Link>
+          <button type="button" onClick={() => setEditing('new')} className={toolKey}>+ Add card</button>
         </div>
 
         <CardList
@@ -98,10 +101,17 @@ export default function DeckDetail() {
           hideBacks={hideBacks}
           inset="px-0"
           empty={query ? `No cards match “${query}”.` : 'No cards yet.'}
+          onEdit={setEditing}
         />
       </section>
 
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} intoDeck={deck} />
+      <CardDialog
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        deckId={deck.id}
+        card={editing === 'new' || editing === null ? undefined : editing}
+      />
     </div>
   )
 }

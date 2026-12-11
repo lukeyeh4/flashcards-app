@@ -7,7 +7,6 @@ import Study from './pages/Study'
 import PracticeTest from './pages/PracticeTest'
 import Tests from './pages/Tests'
 import Stats from './pages/Stats'
-import CardEditor from './pages/CardEditor'
 import Settings from './pages/Settings'
 import Placeholder from './pages/Placeholder'
 import ButtonOptions from './pages/ButtonOptions'
@@ -39,7 +38,6 @@ export default function App() {
       <Route path="/decks/:deckId/test" element={<PracticeTest />} />
       <Route path="/decks/folder/:folderId/study" element={<Study />} />
       <Route path="/decks/folder/:folderId/test" element={<PracticeTest />} />
-      <Route path="/decks/:deckId/cards/new" element={<CardEditor />} />
     </Routes>
   )
 }

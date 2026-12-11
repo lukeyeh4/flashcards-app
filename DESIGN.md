@@ -26,7 +26,7 @@ Layers, in `src/index.css` import order. Markup stays plain Tailwind (`neutral-*
 - Don't `color-mix()` with `var(--color-neutral-*)` in theme files: the build inlines the default palette. Use plain vars or hex.
 
 ### Hook classes (no effect without the theme)
-`desk` (page background) · `sheet` (paper shadow) · `manila` / `manila-dark` (folders) · `ruled` / `ruled-blank` / `ruled-top` (index-card lines) · `nav-active` + `nav-label` (current nav item) · `seg-on` / `segmented` (Segmented) · `row` (label + control rows) · `pencil` (progress bars) · `marker` (inline highlighter) · `sidebar` · `long-text` (answers > 120 chars) · `bg-ink` (primary).
+`desk` (page background) · `sheet` (paper shadow) · `manila` / `manila-dark` (folders) · `ruled` (study card face: header line; definition side in Inter) / `ruled-blank` (term side) / `ruled-top` (deck card header line) · `nav-active` + `nav-label` (current nav item) · `seg-on` / `segmented` (Segmented) · `row` (label + control rows) · `pencil` (progress bars) · `marker` (inline highlighter) · `sidebar` · `bg-ink` (primary).
 
 ## Tokens
 | Role | Token | Light | Dark |
@@ -46,7 +46,7 @@ Layers, in `src/index.css` import order. Markup stays plain Tailwind (`neutral-*
 
 ## Type
 - Fraunces (`font-display`): h1/h2, deck and folder names, study card text, ring number. h1 `text-3xl` with a pen squiggle under it.
-- Inter: UI. Caveat (`--font-hand`): small uppercase labels become handwritten ink notes (Continue, Known, Today, group labels, Soon); the study card's definition side.
+- Inter: UI. Caveat (`--font-hand`): small uppercase labels become handwritten ink notes (Continue, Known, Today, group labels, Soon). Not on the study card.
 - Fonts from Google Fonts in `index.html`; fall back to Georgia / system sans / cursive.
 
 ## Surfaces (Sheets)
@@ -63,22 +63,23 @@ Layers, in `src/index.css` import order. Markup stays plain Tailwind (`neutral-*
 ## Signature details
 - **Highlighter:** current nav item (sidebar, Settings menu), chosen options.
 - **Pencil progress:** dotted baseline; known = hatched ink, learning = hatched highlighter, round ends.
-- **Handwriting:** labels and the definition side (see Type).
+- **Handwriting:** labels only (see Type).
 - **Desk:** warm vignette and long paper fibres; the Home Continue note is taped down, rotated −0.4°.
 - Keep it to these. No paper clips, stains or doodles.
 
 ## Cards and folders
-- **Study card:** 3:2, max 672px, `rounded-2xl`, paper shadow. Term side: blank card with a red header line. Definition side: red header + blue rules, handwritten in ink (`font-size-adjust`, so Card text size S/M/L still applies); over 120 characters stays printed. Star top-right on each face.
+- **Study card:** 3:2, max 672px, `rounded-2xl`, paper shadow. Term side: blank card with a red header line. Definition side: same red header line, no rules, Inter. Star top-right on each face.
 - **Deck card** (default layout `S · Stationery`, `DeckGrid`): 5:3 `rounded-2xl` index card, red header line, name centred in Fraunces; a pile behind (0–3 by size) that fans on hover; card lifts 4px. Click = open deck; bottom-right dog-ear (28px, 44px on hover) = Study. ⋯ menu hidden until hover/focus; right-click opens it at the pointer.
 - **Folder** (`ManilaFolder`): back panel with a tab, up to 3 deck sheets peeking (slide up on hover), front panel with the name. Click = open; ⋯ / right-click = Study folder + actions.
 - Names keep "1–3" and " ·" together (`keepRanges`).
-- **Card list** (`CardList`, every list of cards): one slip per card, term │ definition (2:3, stacked on phones), star. Hide definitions blurs them; hover/focus peeks.
+- **Card list** (`CardList`, every list of cards): one slip per card, term │ definition (2:3, stacked on phones), pencil (edit, where the list allows it) + star at the right. Hide definitions blurs them; hover/focus peeks.
 
 ## Pages
 - **Home:** title + search (decks, folders, cards; results replace the page). Continue note (most recent deck, bar, Resume = primary). Overview: Cards / New / Learning / Known (2×2 on phones). Recent decks: 3 deck cards.
 - **Decks / folder pages:** title (breadcrumb on folders), Import · New folder · + New deck (primary); search within the folder; folders then decks. Rename / Move / Duplicate / Delete dialogs `max-w-md`; deleting a folder moves its contents up.
-- **Deck page:** title + Practice test · Study (primary) · ⋯ (Import cards…); New / Learning / Known strip; Cards with search, Hide definitions, + Add card.
-- **Study:** start panel (Cards / Front / Shuffle, More options → custom session) → card + Missed / Got it (40% until flipped) → summary (score, time; Restart = primary). Graded card slides off (Got it → right, Missed → left). Cog = session options (Front, Shuffle, Repeat missed, Flip animation).
+- **Deck page:** title + Practice test · Study (primary) · ⋯ (Import cards…); New / Learning / Known strip; Cards with search, Hide definitions, + Add card (card dialog); pencil on a card edits it.
+- **Card dialog** (`CardDialog`, `max-w-lg`): Term, Definition (`RichField`: TipTap, toolbar of 32px keys B · I · U · S · code · • list · 1. list · code block; keys skip Tab, shortcuts in titles), Deck (Select). Add: stays open for the next card; footer shows ⌘↵ hint, then “Added ‘…’ · N so far”; Done. Fields grow to 40dvh then scroll; the body scrolls between fixed header/footer. Same-term note (case-insensitive, per deck). Unsaved text: Esc / X / backdrop / Cancel ask “Discard this card?” (Keep editing · Discard) in the footer. Edit: Delete… (quiet, left; confirm step in the same dialog) · Cancel · Save. Ctrl/⌘+Enter submits. Also opens over a study session with `E`.
+- **Study:** header: deck · method menus, cog, X (exit to deck; `Esc`; the start panel has no X of its own). Start panel (Cards / Front / Shuffle, More options → custom session) → card + Missed / Got it (40% until flipped) → summary (score, time; Restart = primary). Graded card slides off (Got it → right, Missed → left). Cog = session options (Front, Shuffle, Repeat missed, Flip animation).
 - **Practice test:** setup (Cards / Prompt / Questions) → numbered question squares, choices as rows with A–D keys, Previous / Next, Submit on the last → result.
 - **Tests:** decks with best score / last taken; recent results.
 - **Stats:** Time studied (Today / This week / All time + calendar: one square per day, ~22px, weeks fit the width; shades of ink by time; click a day for its details) · Progress (ring on known/learning/new, legend) · Decks (name │ bar │ known/total).
@@ -93,7 +94,7 @@ Layers, in `src/index.css` import order. Markup stays plain Tailwind (`neutral-*
 - All off under reduced motion.
 
 ## Components (where things live)
-- Shells: `Modal.tsx` (every dialog), `Dropdown.tsx` (menus, key classes), `Select.tsx` (no native `<select>`), `SetupPanel.tsx` / `StartPanel.tsx`, `Segmented.tsx`, `Switch.tsx`, `SearchField.tsx`, `XIcon.tsx` (`XIcon`, `CloseButton`), `StarButton.tsx`, `SettingsCog.tsx`.
+- Shells: `Modal.tsx` (every dialog; never taller than the window; `guard` can hold a close), `Dropdown.tsx` (menus, key classes), `Select.tsx` (no native `<select>`), `SetupPanel.tsx` / `StartPanel.tsx`, `Segmented.tsx`, `Switch.tsx`, `SearchField.tsx`, `XIcon.tsx` (`XIcon`, `CloseButton`), `StarButton.tsx`, `SettingsCog.tsx`, `CardDialog.tsx` + `RichField.tsx` (lazy), `CardText.tsx` (a card side: HTML or plain text with line breaks; `.rich` styles in `index.css`).
 - Decks: `DeckGrid.tsx` (layouts, `ManilaFolder`, dog-ear cards), `DeckList.tsx` (Tests rows), `ItemActions.tsx` (⋯ menu + dialogs), `NewItemDialog.tsx`, `ImportDialog.tsx`, `DeckTreePicker.tsx` + `CustomSessionDialog.tsx`.
 - Stats: `TimeStudiedOptions.tsx` (calendar in use), `TimeChart.tsx`.
 - Settings data: `src/settings/flashcardSettings.tsx` (one saved copy: study, test defaults, text size, auto-flip, read aloud, reduce motion, theme).
@@ -108,5 +109,5 @@ Layers, in `src/index.css` import order. Markup stays plain Tailwind (`neutral-*
 - Directions considered but not built: Editorial / Swiss, Soft modern app, Retro terminal.
 
 ## Not yet restyled
-- Card editor (`/decks/:id/cards/new`) and the study page's empty-deck message (legacy `ui.ts`).
+- The study page's empty-deck message (legacy `ui.ts`).
 - Design exploration pages (unlinked): `/design/buttons`, `/design/menus`, `/design/time`.

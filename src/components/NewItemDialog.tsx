@@ -5,7 +5,7 @@ import Modal from './Modal'
 import Select, { type SelectOption } from './Select'
 import { addDeck, addFolder, folderPath, folders } from '../data/sample'
 
-// "+ New deck" / "New folder": a name and where it goes, then open it. Wireframe: lasts until reload.
+// "+ New deck" / "New folder": a name and where it goes, then open it.
 
 const TOP = 'top'
 

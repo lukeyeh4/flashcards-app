@@ -1,7 +1,7 @@
 /* Rustic layers over the Stationery theme (DESIGN.md › Rustic layers).
    Each block hangs off a class on <html> set by src/theme/ThemeLayers.tsx, so any can be switched off:
    .rustic-edges      imperfect edges: pen-drawn outlines, uneven corners, ink rules, cards set down by hand
-   .rustic-hand       handwriting: Caveat for small labels and the definition side, a squiggle under titles
+   .rustic-hand       handwriting: Caveat for small labels, a squiggle under titles
    .rustic-materials  kraft sidebar, lamp-lit desk with paper fibres, speckled ink-stamp buttons, taped note
    Unlayered like stationery.css, so it beats Tailwind utilities. Dev UI ([data-variant-menu]) is left alone. */
 
@@ -106,16 +106,6 @@
   color: var(--color-ink);
 }
 
-/* The definition side is written by hand; the term stays printed. font-size-adjust keeps
-   Card text size working: Caveat is scaled up to the printed text's x-height. */
-.rustic-hand .ruled:not(.ruled-blank) {
-  font-family: var(--font-hand);
-  font-size-adjust: 0.56;
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--color-ink);
-}
-
 /* A pen squiggle under each page title. */
 .rustic-hand .desk > main h1::after {
   content: "";
@@ -205,10 +195,3 @@
   rotate: none !important;
 }
 
-/* Long definitions stay printed: handwriting is for short answers. */
-.rustic-hand .ruled.long-text {
-  font-family: var(--font-display);
-  font-size-adjust: none;
-  font-weight: 500;
-  color: inherit;
-}

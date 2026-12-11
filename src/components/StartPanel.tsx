@@ -26,15 +26,12 @@ export default function StartPanel({
   cards,
   onStart,
   onMoreOptions,
-  onExit,
 }: {
   title: string
   cards: Card[]
   /** Ids to study, in deck order (the caller applies Shuffle). */
   onStart: (ids: string[]) => void
   onMoreOptions: () => void
-  /** Leave the study page (back to the deck). */
-  onExit: () => void
 }) {
   const { settings, update } = useFlashcardSettings()
   const { starred } = useStarred()
@@ -44,7 +41,6 @@ export default function StartPanel({
   return (
     <SetupPanel
       title={title}
-      onExit={onExit}
       count={{ n: ids.length, noun: 'card' }}
       onStart={() => onStart(ids)}
       footerLeft={
